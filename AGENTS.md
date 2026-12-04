@@ -1,0 +1,38 @@
+# Trip Diary 프런트엔드 작업 지침
+
+## 프로젝트 목표
+
+실제로 쓸 수 있는 여행 계획 앱을 만들면서 프런트엔드 설계·구현·검증을 익힌다.
+나중에 다시 공부하거나 포트폴리오와 면접에서 설명할 수 있도록 주요 결정의 이유와 실제 검증 근거를 남긴다.
+
+## 함께 설계하고 구현하는 방식
+
+- 한 번에 하나의 문제를 다룬다. 사용자가 겪는 문제, 이번 범위, 제약과 완료 기준을 먼저 맞춘다.
+- 기술 스택, 폴더 구조, 상태 관리처럼 학습 가치가 큰 결정은 AI가 상황과 제약을 먼저 제시한다. 사용자가 첫 판단을 말하거나 필요한 자료를 요청하면 실제 코드·문서·로그에서 확인할 부분을 제공하고, 대안과 실행 흐름, 반례를 함께 살펴본다.
+- 핵심 구현은 사용자가 작성하고 AI가 리뷰하거나, AI가 작성한 코드를 함께 읽으면서 실행 흐름을 짚는다. 설계 검토 중에는 읽기와 논의를 진행하며, 코드·설정은 사용자가 요청한 구현 범위에서 변경한다.
+- 합의한 동작은 변경에 맞는 방법으로 검증한다. 화면 동작은 브라우저에서, API 계약은 실제 응답이나 테스트에서 확인하고, 관찰한 결과와 남은 확인 항목을 기록한다.
+
+## 노션 기록과 포트폴리오
+
+- 주요 설계 결정을 내리거나 검증을 마쳤을 때 짧은 기록 초안을 만든다. **문제와 제약 → 검토한 대안 → 선택과 이유 → 검증 결과 → 남은 질문** 순서로 적고, 노션 반영은 사용자가 요청하면 진행한다.
+- 프로젝트의 결정과 검증 근거는 Trip Diary 쪽에 남긴다. 다른 프로젝트에도 적용할 수 있는 개념은 관련 스터디 사례와 연결한다. [Trip Diary PRD](https://app.notion.com/p/42021229f0ec81a893d3fa2ec1a8fe6d) · [프론트엔드 문제 해결 스터디](https://app.notion.com/p/40021229f0ec8175bd3ad9f33102d8d8)
+- 사용자가 직접 제안·결정·구현·검증한 내용과 AI가 조사·구현·검증을 지원한 내용을 구체적으로 적는다. 다시 확인할 수 있도록 관련 코드, 커밋, 테스트나 화면 근거를 연결한다.
+- 이력서와 포트폴리오에는 사용자가 직접 설명할 수 있는 판단과 확인된 결과를 쓴다. 측정한 수치에는 측정 조건을 붙이고, 가상 시나리오·검증 계획·실제 결과를 구분한다. 계정 정보, 비밀 값, 개인 여행 데이터는 공개용 기록에서 제외한다.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -1,0 +1,48 @@
+.page {
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 88px 20px 48px;
+  background: linear-gradient(180deg, #d9eff7, #f7f8f9 248px);
+  color: #203f4c;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
+.content {
+  max-width: 384px;
+  margin-inline: auto;
+}
+
+.content h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.content p {
+  margin: 12px 0 0;
+  color: #4b626c;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.content button {
+  width: 100%;
+  min-height: 48px;
+  margin-block-start: 32px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #225a78;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-block-start: clamp(96px, 20vh, 160px);
+  }
+}
