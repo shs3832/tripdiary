@@ -1,11 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import styles from "./page.module.css";
+
+function LoginCallbackNotice() {
+  const searchParams = useSearchParams();
+
+  if (!searchParams.has("error")) return null;
+
+  return (
+    <p className={styles.error} role="alert">
+      Google 로그인이 완료되지 않았어요. 다시 시도해 주세요.
+    </p>
+  );
+}
 
 export function GoogleLoginButton() {
   const [status, setStatus] = useState<"idle" | "pending" | "error">("idle");
   const isPending = status === "pending";
+
+  useEffect(() => {
+    function resetAfterBack(event: PageTransitionEvent) {
+      if (event.persisted) setStatus("idle");
+    }
+
+    window.addEventListener("pageshow", resetAfterBack);
+    return () => window.removeEventListener("pageshow", resetAfterBack);
+  }, []);
 
   async function startLogin() {
     if (isPending) return;
@@ -17,7 +39,7 @@ export function GoogleLoginButton() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           provider: "google",
-          callbackURL: "/",
+          callbackURL: "/trips",
           errorCallbackURL: "/login",
           disableRedirect: true,
         }),
@@ -45,6 +67,11 @@ export function GoogleLoginButton() {
       <button type="button" onClick={startLogin} disabled={isPending}>
         {isPending ? "Google로 이동 중…" : "Google로 계속하기"}
       </button>
+      {status === "idle" && (
+        <Suspense fallback={null}>
+          <LoginCallbackNotice />
+        </Suspense>
+      )}
       {status === "error" && (
         <p className={styles.error} role="alert">
           Google 로그인을 시작하지 못했어요. 다시 시도해 주세요.

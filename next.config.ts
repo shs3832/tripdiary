@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     const origin = new URL(backendOrigin).origin;
     return [
       { source: "/api/auth/:path*", destination: `${origin}/api/auth/:path*` },
+      { source: "/api/trips", destination: `${origin}/api/trips` },
     ];
   },
 };

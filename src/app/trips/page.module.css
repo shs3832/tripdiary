@@ -1,0 +1,127 @@
+.page {
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 28px 20px 48px;
+  background: linear-gradient(180deg, #d9eff7, #f7f8f9 196px);
+  color: #203f4c;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
+.content {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.logout {
+  max-width: 192px;
+  text-align: end;
+}
+
+.logout button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #a7c2cd;
+  border-radius: 8px;
+  background: #fff;
+  color: #203f4c;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.logout button:focus-visible {
+  outline: 2px solid #225a78;
+  outline-offset: 2px;
+}
+
+.logout button:disabled {
+  cursor: wait;
+}
+
+.logout p {
+  margin: 8px 0 0;
+  color: #a12626;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.brand {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.content h1 {
+  margin: 36px 0 0;
+  font-size: 32px;
+  line-height: 1.25;
+}
+
+.message,
+.list {
+  margin: 48px 0 0;
+}
+
+.message {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.message p {
+  margin: 0;
+}
+
+.retry {
+  min-height: 48px;
+  margin-block-start: 12px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #225a78;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.retry:focus-visible {
+  outline: 2px solid #225a78;
+  outline-offset: 3px;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid #d4e3e8;
+  border-radius: 12px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.card p {
+  margin: 8px 0 0;
+  color: #4b626c;
+  font-size: 14px;
+  line-height: 1.5;
+}
