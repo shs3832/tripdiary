@@ -3,12 +3,20 @@
 import { useState } from "react";
 import styles from "./page.module.css";
 
-export function LogoutButton() {
+export function LogoutButton({
+  disabled = false,
+  confirmSignOut,
+  onSignedOut,
+}: {
+  disabled?: boolean;
+  confirmSignOut?: () => boolean;
+  onSignedOut?: () => void;
+} = {}) {
   const [status, setStatus] = useState<"idle" | "pending" | "error">("idle");
   const isPending = status === "pending";
 
   async function signOut() {
-    if (isPending) return;
+    if (isPending || disabled || confirmSignOut?.() === false) return;
     setStatus("pending");
 
     try {
@@ -21,6 +29,7 @@ export function LogoutButton() {
         throw new Error("Unexpected sign-out response");
       }
 
+      onSignedOut?.();
       window.location.replace("/login");
     } catch {
       setStatus("error");
@@ -29,7 +38,7 @@ export function LogoutButton() {
 
   return (
     <div className={styles.logout}>
-      <button type="button" onClick={signOut} disabled={isPending}>
+      <button type="button" onClick={signOut} disabled={disabled || isPending}>
         {isPending ? "로그아웃 중…" : "로그아웃"}
       </button>
       {status === "error" && (

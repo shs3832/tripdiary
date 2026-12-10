@@ -1,0 +1,356 @@
+.page.page {
+  padding-top: 13px;
+  padding-bottom: 36px;
+}
+
+.content {
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.header.header {
+  min-height: 44px;
+  align-items: center;
+}
+
+.header button {
+  font-weight: 700;
+}
+
+.back {
+  display: inline-flex;
+  min-height: 44px;
+  padding: 0;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.back[aria-disabled="true"] {
+  cursor: wait;
+}
+
+.backIcon,
+.periodBackIcon,
+.calendarIcon,
+.chevronIcon,
+.previousMonthIcon,
+.nextMonthIcon {
+  display: inline-block;
+  flex: none;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.backIcon {
+  width: 18px;
+  height: 16px;
+  background-image: url("/trip-creation/back.svg");
+}
+
+.periodBackIcon {
+  width: 16px;
+  height: 14px;
+  background-image: url("/trip-creation/period-back.svg");
+}
+
+.content h1 {
+  margin: 30px 0 0;
+  font-size: 32px;
+  line-height: 1.25;
+}
+
+.content h1:focus {
+  outline: none;
+}
+
+.intro {
+  margin: 6px 0 0;
+  color: #4b626c;
+  line-height: 1.5;
+}
+
+.form {
+  margin-top: 26px;
+}
+
+.fields {
+  display: grid;
+  gap: 14px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field label,
+.label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.field input,
+.dateButton {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid #8499a4;
+  border-radius: 8px;
+  background: #fff;
+  color: #203f4c;
+  font: inherit;
+}
+
+.field input::placeholder {
+  color: #60747f;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #a12626;
+}
+
+.dateButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #60747f;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dateButton:disabled {
+  cursor: default;
+}
+
+.selectedPeriod {
+  color: #203f4c;
+}
+
+.calendarIcon {
+  width: 16px;
+  height: 16px;
+  background-image: url("/trip-creation/calendar.svg");
+}
+
+.chevronIcon {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: auto;
+  background-image: url("/trip-creation/chevron.svg");
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.hint {
+  color: #4b626c;
+}
+
+.error {
+  color: #a12626;
+}
+
+.form > .error {
+  margin-top: 14px;
+}
+
+.loginLink {
+  display: inline-flex;
+  margin-top: 8px;
+  color: #225a78;
+}
+
+.primary {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #225a78;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  background: #dbe5ea;
+  color: #4b626c;
+  cursor: default;
+}
+
+.content :is(button, input, a):focus-visible {
+  outline: 2px solid #225a78;
+  outline-offset: 3px;
+}
+
+.periodContent {
+  display: flex;
+  min-height: calc(100svh - 49px);
+  flex-direction: column;
+}
+
+.dateFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.dateFields button,
+.monthHeader button {
+  border: 1px solid #a7c2cd;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dateFields button {
+  display: grid;
+  gap: 3px;
+  min-height: 64px;
+  padding: 8px 10px;
+  align-content: center;
+  text-align: start;
+}
+
+.dateFields button[aria-pressed="true"] {
+  border-color: #225a78;
+  box-shadow: inset 0 0 0 1px #225a78;
+}
+
+.dateFields button:disabled {
+  cursor: default;
+}
+
+.dateFields span {
+  color: #4b626c;
+  font-size: 12px;
+}
+
+.monthHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  font-weight: 700;
+}
+
+.monthHeader button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+
+.previousMonthIcon,
+.nextMonthIcon {
+  width: 12px;
+  height: 12px;
+  background-image: url("/trip-creation/month-arrows.svg");
+  background-position: left center;
+}
+
+.nextMonthIcon {
+  background-position: right center;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.weekday {
+  color: #4b626c;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 30px;
+}
+
+.calendar button {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.calendar button.inPeriod {
+  background: #e4f1f7;
+}
+
+.calendar button[aria-pressed="true"] {
+  background: #225a78;
+  color: #fff;
+}
+
+.calendar button:disabled:not([aria-pressed="true"]) {
+  color: #73838b;
+  cursor: default;
+}
+
+.periodSummary {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid #d4e3e8;
+  font-size: 14px;
+}
+
+.periodSummary p {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.periodSummary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #4b626c;
+}
+
+.periodActions {
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.clearDates {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #225a78;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

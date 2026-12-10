@@ -79,7 +79,14 @@
   margin: 0;
 }
 
-.retry {
+.empty {
+  padding: 36px 16px;
+  text-align: center;
+}
+
+.retry,
+.createTrip {
+  box-sizing: border-box;
   min-height: 48px;
   margin-block-start: 12px;
   padding: 8px 16px;
@@ -89,10 +96,20 @@
   color: #fff;
   font: inherit;
   font-weight: 700;
+}
+
+.retry {
   cursor: pointer;
 }
 
-.retry:focus-visible {
+.createTrip {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.retry:focus-visible,
+.createTrip:focus-visible {
   outline: 2px solid #225a78;
   outline-offset: 3px;
 }
@@ -104,11 +121,25 @@
   list-style: none;
 }
 
-.card {
-  padding: 16px;
+.listAction {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.listAction + .list {
+  margin-top: 16px;
+}
+
+.card,
+.empty {
   border: 1px solid #d4e3e8;
   border-radius: 12px;
   background: #fff;
+}
+
+.card {
+  padding: 16px;
   overflow-wrap: anywhere;
 }
 
@@ -119,9 +150,41 @@
   white-space: pre-line;
 }
 
+.card h2 a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 .card p {
   margin: 8px 0 0;
   color: #4b626c;
   font-size: 14px;
   line-height: 1.5;
+}
+
+.backToTrips {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: inherit;
+  font-weight: 700;
+}
+
+.tripDetails,
+.notes > p {
+  color: #4b626c;
+}
+
+.notes {
+  margin-top: 32px;
+}
+
+.notes > h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.notes > .list {
+  margin-top: 12px;
 }

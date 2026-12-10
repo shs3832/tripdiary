@@ -1,33 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import styles from "./page.module.css";
-
-type TripSummary = {
-  id: string;
-  title: string;
-  destination: string | null;
-  startDate: string | null;
-  endDate: string | null;
-};
+import { isTripSummary, type TripSummary } from "./trip-summary";
 
 type TripsState =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; trips: TripSummary[] };
-
-function isTripSummary(value: unknown): value is TripSummary {
-  if (typeof value !== "object" || value === null) return false;
-
-  const trip = value as Record<string, unknown>;
-  return (
-    typeof trip.id === "string" &&
-    typeof trip.title === "string" &&
-    [trip.destination, trip.startDate, trip.endDate].every(
-      (field) => field === null || typeof field === "string",
-    )
-  );
-}
 
 export function TripsList() {
   const [state, setState] = useState<TripsState>({ status: "loading" });
@@ -100,31 +81,50 @@ export function TripsList() {
     );
   }
 
+  const createLink = (
+    <Link href="/trips/new" prefetch={false} className={styles.createTrip} onNavigate={(event) => {
+      event.preventDefault();
+      window.location.assign("/trips/new");
+    }}>
+      새 여행 만들기
+    </Link>
+  );
+
   if (state.trips.length === 0) {
-    return <p className={styles.message}>아직 만든 여행이 없어요.</p>;
+    return (
+      <div className={`${styles.message} ${styles.empty}`}>
+        <p>아직 만든 여행이 없어요.</p>
+        {createLink}
+      </div>
+    );
   }
 
   return (
-    <ul className={styles.list} role="list">
-      {state.trips.map((trip) => (
-        <li className={styles.card} key={trip.id}>
-          <h2>{trip.title}</h2>
-          {trip.destination && <p>{trip.destination}</p>}
-          <p>
-            {trip.startDate && trip.endDate ? (
-              <>
-                <time dateTime={trip.startDate}>{trip.startDate.replaceAll("-", ".")}</time>
-                {trip.endDate !== trip.startDate && (
-                  <>
-                    {" ~ "}
-                    <time dateTime={trip.endDate}>{trip.endDate.replaceAll("-", ".")}</time>
-                  </>
-                )}
-              </>
-            ) : "날짜 미정"}
-          </p>
-        </li>
-      ))}
-    </ul>
+    <>
+      <div className={styles.listAction}>
+        {createLink}
+      </div>
+      <ul className={styles.list} role="list">
+        {state.trips.map((trip) => (
+          <li className={styles.card} key={trip.id}>
+            <h2><Link href={`/trips/${encodeURIComponent(trip.id)}`}>{trip.title}</Link></h2>
+            {trip.destination && <p>{trip.destination}</p>}
+            <p>
+              {trip.startDate && trip.endDate ? (
+                <>
+                  <time dateTime={trip.startDate}>{trip.startDate.replaceAll("-", ".")}</time>
+                  {trip.endDate !== trip.startDate && (
+                    <>
+                      {" ~ "}
+                      <time dateTime={trip.endDate}>{trip.endDate.replaceAll("-", ".")}</time>
+                    </>
+                  )}
+                </>
+              ) : "날짜 미정"}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
