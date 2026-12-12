@@ -1,0 +1,165 @@
+.content {
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.content h1 {
+  margin: 30px 0 0;
+  font-size: 32px;
+  line-height: 1.25;
+}
+
+.context {
+  margin: 6px 0 0;
+  color: #4b626c;
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #8499a4;
+  border-radius: 8px;
+  background: #fff;
+  color: #203f4c;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.title {
+  min-height: 48px;
+  field-sizing: content;
+}
+
+.description {
+  min-height: 120px;
+}
+
+.field textarea[aria-invalid="true"] {
+  border-color: #a12626;
+}
+
+.hint,
+.error,
+.review p,
+.dialog p {
+  margin: 0;
+  color: #4b626c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.error {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  color: #a12626;
+}
+
+.error p {
+  margin: 0;
+}
+
+.error a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #225a78;
+  font-weight: 700;
+}
+
+.save,
+.secondary {
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.save {
+  background: #225a78;
+  color: #fff;
+}
+
+.secondary {
+  border-color: #a7c2cd;
+  background: #fff;
+  color: #203f4c;
+}
+
+.save:disabled,
+.secondary:disabled {
+  background: #e7ecef;
+  color: #516570;
+  cursor: default;
+}
+
+.content :is(a, button, textarea):focus-visible {
+  outline: 2px solid #225a78;
+  outline-offset: 2px;
+}
+
+.review {
+  padding: 16px;
+  border: 1px solid #c6d7df;
+  border-radius: 12px;
+  background: #f1f7f9;
+}
+
+.review h2,
+.dialog h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.review dt {
+  font-weight: 700;
+}
+
+.review dd {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 40px), 420px);
+  padding: 20px;
+  border: 1px solid #c6d7df;
+  border-radius: 16px;
+  color: #203f4c;
+}
+
+.dialog::backdrop {
+  background: rgb(32 63 76 / 40%);
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}

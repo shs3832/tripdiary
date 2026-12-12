@@ -1,53 +1,29 @@
 "use client";
 
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { LogoutButton } from "../logout-button";
 import styles from "../page.module.css";
-import { formatTripPeriod, isTripSummary, type TripSummary } from "../trip-summary";
+import { formatTripPeriod } from "../trip-summary";
 import noteStyles from "./trip-workspace.module.css";
+import { useWorkspaceUi } from "./workspace-provider";
+import { reloadWorkspace, requestTimeout, signInMessage, workspacePath, workspaceQuery, WorkspaceRequestError } from "./workspace-query";
 
-type Note = { id: string; title: string; scheduledDate: string | null };
-type ReadyWorkspace = { status: "ready"; trip: TripSummary; notes: Note[] };
-type WorkspaceState = { status: "loading" | "error" | "missing" } | ReadyWorkspace;
 type Submission =
   | { status: "idle" | "saving" | "refreshing" | "added" }
   | { status: "retry-save" | "retry-refresh"; message: string; signIn?: boolean; lockEdits?: boolean }
   | { status: "input-error" | "blocked"; message: string; fieldError?: boolean };
 
-const requestTimeout = 15_000;
 const retryWindow = 24 * 60 * 60 * 1000;
-const signInMessage = "로그인 세션이 만료됐어요. 새 탭에서 로그인한 뒤 다시 시도해 주세요.";
-
-function isNote(value: unknown): value is Note {
-  if (!value || typeof value !== "object") return false;
-  const note = value as Partial<Note>;
-  return typeof note.id === "string" && typeof note.title === "string" &&
-    (note.scheduledDate === null || typeof note.scheduledDate === "string");
-}
-
-async function readWorkspace(tripId: string, signal: AbortSignal): Promise<
-  ReadyWorkspace | { status: "unauthenticated" } | { status: "missing" }
-> {
-  const response = await fetch(`/api/trips/${encodeURIComponent(tripId)}`, {
-    cache: "no-store", signal,
-  });
-  if (response.status === 401) return { status: "unauthenticated" };
-  if (response.status === 404) return { status: "missing" };
-  if (!response.ok) throw new Error("Could not load workspace");
-
-  const { data } = await response.json() as { data?: { trip?: unknown; cards?: unknown } };
-  if (!isTripSummary(data?.trip) || data.trip.id !== tripId ||
-      !Array.isArray(data.cards) || !data.cards.every(isNote)) {
-    throw new Error("Unexpected workspace response");
-  }
-  return { status: "ready", trip: data.trip, notes: data.cards.filter((card) => card.scheduledDate === null) };
-}
 
 export function TripWorkspace({ tripId }: { tripId: string }) {
-  const [state, setState] = useState<WorkspaceState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
-  const [title, setTitle] = useState("");
+  const queryClient = useQueryClient();
+  const query = useQuery(workspaceQuery(tripId));
+  const [missing, setMissing] = useState(false);
+  const title = useWorkspaceUi((state) => state.quickTitle);
+  const setTitle = useWorkspaceUi((state) => state.setQuickTitle);
+  const setEditorFromNotes = useWorkspaceUi((state) => state.setEditorFromNotes);
   const [submission, setSubmission] = useState<Submission>({ status: "idle" });
   const pendingRequest = useRef<{ key: string; body: string; startedAt: number } | null>(null);
   const inFlight = useRef(false);
@@ -56,40 +32,28 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     submission.status === "input-error" || submission.status === "retry-save";
   const error = "message" in submission ? submission : null;
   const hasTitleError = submission.status === "input-error" && submission.fieldError;
+  const responseStatus = query.error instanceof WorkspaceRequestError ? query.error.status : null;
+  const workspace = missing || responseStatus === 404 ? null : query.data;
+  const notes = workspace?.cards.filter((card) => card.scheduledDate === null) ?? [];
+  const canOpenEditor = submission.status !== "saving" && submission.status !== "refreshing" &&
+    !(submission.status === "retry-save" && submission.lockEdits);
 
   useEffect(() => {
-    const controller = new AbortController();
+    if (!query.data && responseStatus === 401) window.location.replace("/login");
+  }, [query.data, responseStatus]);
 
-    function reload() {
-      setState({ status: "loading" });
-      setAttempt((previous) => previous + 1);
-    }
-
+  useEffect(() => {
     function refreshAfterBack(event: PageTransitionEvent) {
-      if (event.persisted && !inFlight.current) reload();
-    }
-
-    async function loadWorkspace() {
-      try {
-        const workspace = await readWorkspace(tripId, controller.signal);
-        if (controller.signal.aborted) return;
-        if (workspace.status === "unauthenticated") {
-          window.location.replace("/login");
-          return;
-        }
-        setState(workspace);
-      } catch {
-        if (!controller.signal.aborted) setState({ status: "error" });
+      if (event.persisted && !inFlight.current) {
+        void reloadWorkspace(queryClient, tripId).catch((error: unknown) => {
+          if (error instanceof WorkspaceRequestError && error.status === 401) window.location.replace("/login");
+        });
       }
     }
 
-    void loadWorkspace();
     window.addEventListener("pageshow", refreshAfterBack);
-    return () => {
-      controller.abort();
-      window.removeEventListener("pageshow", refreshAfterBack);
-    };
-  }, [attempt, tripId]);
+    return () => window.removeEventListener("pageshow", refreshAfterBack);
+  }, [queryClient, tripId]);
 
   useEffect(() => {
     if (submission.status !== "added") return;
@@ -100,15 +64,14 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   async function refreshAfterSave() {
     setSubmission({ status: "refreshing" });
     try {
-      const workspace = await readWorkspace(tripId, AbortSignal.timeout(requestTimeout));
-      if (workspace.status === "unauthenticated") {
+      await reloadWorkspace(queryClient, tripId);
+      setSubmission({ status: "added" });
+    } catch (error) {
+      if (error instanceof WorkspaceRequestError && error.status === 401) {
         setSubmission({ status: "retry-refresh", signIn: true, message: "카드를 저장했어요. " + signInMessage });
-        return;
+      } else {
+        setSubmission({ status: "retry-refresh", message: "카드는 저장했지만 목록을 불러오지 못했어요." });
       }
-      setState(workspace);
-      setSubmission({ status: workspace.status === "ready" ? "added" : "idle" });
-    } catch {
-      setSubmission({ status: "retry-refresh", message: "카드는 저장했지만 목록을 불러오지 못했어요." });
     }
   }
 
@@ -139,7 +102,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     inFlight.current = true;
     setSubmission({ status: "saving" });
     try {
-      const response = await fetch(`/api/trips/${encodeURIComponent(tripId)}/cards`, {
+      const response = await fetch(`/api${workspacePath(tripId)}/cards`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Idempotency-Key": request.key },
         body: request.body,
@@ -156,7 +119,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         return;
       }
       if (response.status === 404) {
-        setState({ status: "missing" });
+        setMissing(true);
         return;
       }
       if (response.status === 409) {
@@ -193,25 +156,22 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
       <div className={styles.content}>
         <header className={styles.header}>
           <Link href="/trips" className={styles.backToTrips}>← 내 여행</Link>
-          {state.status === "ready" && <LogoutButton />}
+          {workspace && <LogoutButton onSignedOut={() => { setTitle(""); queryClient.clear(); }} />}
         </header>
-        <h1>{state.status === "ready" ? state.trip.title : "여행 노트"}</h1>
-        {state.status === "loading" && <p className={styles.message} role="status">여행을 불러오는 중…</p>}
-        {state.status === "missing" && <p className={styles.message} role="alert">여행을 찾을 수 없어요.</p>}
-        {state.status === "error" && (
+        <h1>{workspace?.trip.title ?? "여행 노트"}</h1>
+        {!workspace && query.isFetching && <p className={styles.message} role="status">여행을 불러오는 중…</p>}
+        {(missing || responseStatus === 404) && <p className={styles.message} role="alert">여행을 찾을 수 없어요.</p>}
+        {!workspace && !missing && responseStatus !== 401 && responseStatus !== 404 && query.isError && !query.isFetching && (
           <div className={styles.message}>
             <p role="alert">여행을 불러오지 못했어요.</p>
-            <button type="button" className={styles.retry} onClick={() => {
-              setState({ status: "loading" });
-              setAttempt((previous) => previous + 1);
-            }}>다시 시도</button>
+            <button type="button" className={styles.retry} onClick={() => void query.refetch()}>다시 시도</button>
           </div>
         )}
-        {state.status === "ready" && (
+        {workspace && (
           <>
             <p className={styles.tripDetails}>
-              {state.trip.destination && <>{state.trip.destination} · </>}
-              {formatTripPeriod(state.trip.startDate, state.trip.endDate)}
+              {workspace.trip.destination && <>{workspace.trip.destination} · </>}
+              {formatTripPeriod(workspace.trip.startDate, workspace.trip.endDate)}
             </p>
             <section className={noteStyles.notes} aria-labelledby="trip-notes-title">
               <h2 id="trip-notes-title" className={noteStyles.heading}>여행 노트</h2>
@@ -250,12 +210,22 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
               </form>
               <div className={noteStyles.listHeading}>
                 <h3>미배정 노트</h3>
-                <span>{state.notes.length}개</span>
+                <span>{notes.length}개</span>
               </div>
-              {state.notes.length ? (
+              {notes.length ? (
                 <ul className={`${styles.list} ${noteStyles.list}`}>
-                  {state.notes.map((note) => (
-                    <li className={`${styles.card} ${noteStyles.card}`} key={note.id}>{note.title}</li>
+                  {notes.map((note) => (
+                    <li className={`${styles.card} ${noteStyles.card}`} key={note.id}>
+                      {canOpenEditor ? (
+                        <Link
+                          className={noteStyles.cardLink}
+                          href={`${workspacePath(tripId)}/cards/${encodeURIComponent(note.id)}/edit`}
+                          onNavigate={() => setEditorFromNotes(note.id)}
+                        >
+                          {note.title}
+                        </Link>
+                      ) : <span className={noteStyles.cardLink}>{note.title}</span>}
+                    </li>
                   ))}
                 </ul>
               ) : (
