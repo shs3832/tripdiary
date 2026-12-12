@@ -1,0 +1,154 @@
+.notes {
+  margin-top: 32px;
+}
+
+.heading,
+.listHeading h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.form {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.form label {
+  font-weight: 700;
+}
+
+.form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 80px;
+  padding: 12px;
+  border: 1px solid #8499a4;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.form textarea::placeholder {
+  color: #60747f;
+}
+
+.form textarea[aria-invalid="true"] {
+  border-color: #a12626;
+}
+
+.addButton {
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #225a78;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.addButton:disabled {
+  background: #e7ecef;
+  color: #516570;
+  cursor: default;
+}
+
+.form :is(textarea, button, a):focus-visible {
+  outline: 2px solid #225a78;
+  outline-offset: 2px;
+}
+
+.hint,
+.error,
+.empty p,
+.listHeading span {
+  color: #4b626c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hint,
+.error p {
+  margin: 0;
+}
+
+.error {
+  color: #a12626;
+}
+
+.error a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #225a78;
+  font-weight: 700;
+}
+
+.listHeading {
+  display: flex;
+  margin-top: 18px;
+  padding-top: 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #d4e3e8;
+}
+
+.notes .list {
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.notes .card {
+  border-color: #c6d7df;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.empty {
+  box-sizing: border-box;
+  min-height: 100px;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid #c6d7df;
+  border-radius: 12px;
+  background: #f1f7f9;
+}
+
+.empty p {
+  margin: 8px 0 0;
+}
+
+.toast {
+  position: fixed;
+  inset-inline: 20px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  box-sizing: border-box;
+  max-width: 720px;
+  min-height: 48px;
+  margin-inline: auto;
+  padding: 10px 16px;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  background: #203f4c;
+  color: #fff;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.toast::before {
+  width: 12.8px;
+  height: 9.3px;
+  flex: none;
+  background: url("/trip-notes/card-added.svg") center no-repeat;
+  content: "";
+}

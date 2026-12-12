@@ -171,20 +171,6 @@
   font-weight: 700;
 }
 
-.tripDetails,
-.notes > p {
+.tripDetails {
   color: #4b626c;
-}
-
-.notes {
-  margin-top: 32px;
-}
-
-.notes > h2 {
-  margin: 0;
-  font-size: 20px;
-}
-
-.notes > .list {
-  margin-top: 12px;
 }
