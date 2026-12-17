@@ -25,6 +25,7 @@ npm run dev
 - [여행 노트에 첫 카드 추가](docs/quick-card.md)
 - [미배정 카드 상세 편집](docs/card-edit.md)
 - [미배정 카드의 첫 일정 배치](docs/card-placement.md)
+- [여행 화면 구조 정리와 Pretendard 웹폰트 검증](docs/frontend-structure.md)
 
 ## 검사
 
