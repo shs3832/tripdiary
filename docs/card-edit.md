@@ -1,6 +1,6 @@
 # 미배정 카드 상세 편집
 
-구현 커밋 `3b3fa20b3fcb154099edecc6f775f0797ec26b75` · [Notion 구현·검증 기록](https://app.notion.com/p/43421229f0ec812bbf85fd8789901cd5?pvs=204)
+[구현 커밋 3b3fa20](https://github.com/shs3832/tripdiary/commit/3b3fa20b3fcb154099edecc6f775f0797ec26b75) · [Notion 구현·검증 기록](https://app.notion.com/p/43421229f0ec812bbf85fd8789901cd5?pvs=204)
 
 ## 사용자 흐름과 완료 기준
 

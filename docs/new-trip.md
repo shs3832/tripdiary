@@ -1,5 +1,7 @@
 # 새 여행 만들기 결정과 검증
 
+[구현 커밋 891f19e](https://github.com/shs3832/tripdiary/commit/891f19e55507a4bb679594b9d8b7f4a2a7d90f56) · [Notion 구현·검증 기록](https://app.notion.com/p/43221229f0ec81fd8e98f3cbf24f5f6f?pvs=204)
+
 ## 문제와 제약
 
 첫 사용자가 빈 여행 목록에서 자연스럽게 여행을 만들고, 이름만 입력해도 바로 여행 노트를 열 수 있어야 한다. 여행지와 기간은 선택 입력이다. 응답 유실이나 세션 만료가 생겨도 다시 시도할 수 있어야 한다. [PRD](https://app.notion.com/p/42021229f0ec81a893d3fa2ec1a8fe6d) · [모바일 생성 화면](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=38-171)
