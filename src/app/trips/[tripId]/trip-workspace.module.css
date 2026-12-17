@@ -1,8 +1,16 @@
 .notes {
-  margin-top: 32px;
+  margin-top: 24px;
 }
 
-.heading,
+.heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .listHeading h3 {
   margin: 0;
   font-size: 20px;
@@ -12,7 +20,6 @@
 .form {
   display: grid;
   gap: 10px;
-  margin-top: 16px;
 }
 
 .form label {

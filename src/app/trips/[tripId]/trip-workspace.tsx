@@ -2,13 +2,17 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { LogoutButton } from "../logout-button";
 import styles from "../page.module.css";
 import { formatTripPeriod } from "../trip-summary";
 import noteStyles from "./trip-workspace.module.css";
+import { PlacementDialog } from "./placement-dialog";
+import { tripDays } from "./trip-days";
+import { TripSchedule } from "./trip-schedule";
+import scheduleStyles from "./trip-schedule.module.css";
 import { useWorkspaceUi } from "./workspace-provider";
-import { reloadWorkspace, requestTimeout, signInMessage, workspacePath, workspaceQuery, WorkspaceRequestError } from "./workspace-query";
+import { reloadWorkspace, requestTimeout, signInMessage, type TripCard, workspacePath, workspaceQuery, WorkspaceRequestError } from "./workspace-query";
 
 type Submission =
   | { status: "idle" | "saving" | "refreshing" | "added" }
@@ -16,6 +20,40 @@ type Submission =
   | { status: "input-error" | "blocked"; message: string; fieldError?: boolean };
 
 const retryWindow = 24 * 60 * 60 * 1000;
+type WorkspaceTab = "notes" | "schedule";
+
+function CardActions({ title, onPlace }: { title: string; onPlace: (trigger: HTMLElement) => void }) {
+  const details = useRef<HTMLDetailsElement>(null);
+  const summary = useRef<HTMLElement>(null);
+
+  return (
+    <details
+      className={scheduleStyles.cardActions}
+      ref={details}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && event.currentTarget.open) {
+          event.preventDefault();
+          event.currentTarget.open = false;
+          summary.current?.focus();
+        }
+      }}
+    >
+      <summary aria-label={`${title} 카드 메뉴`} ref={summary}>
+        <span aria-hidden="true"><i /><i /><i /></span>
+      </summary>
+      <button type="button" onClick={() => {
+        if (details.current) details.current.open = false;
+        if (summary.current) {
+          summary.current.focus();
+          onPlace(summary.current);
+        }
+      }}>일정에 배치</button>
+    </details>
+  );
+}
 
 export function TripWorkspace({ tripId }: { tripId: string }) {
   const queryClient = useQueryClient();
@@ -25,6 +63,13 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const setTitle = useWorkspaceUi((state) => state.setQuickTitle);
   const setEditorFromNotes = useWorkspaceUi((state) => state.setEditorFromNotes);
   const [submission, setSubmission] = useState<Submission>({ status: "idle" });
+  const [tab, setTab] = useState<WorkspaceTab>("notes");
+  const [placement, setPlacement] = useState<TripCard | null>(null);
+  const [placementToast, setPlacementToast] = useState<number | null>(null);
+  const [needsTripPeriod, setNeedsTripPeriod] = useState(false);
+  const notesTab = useRef<HTMLButtonElement>(null);
+  const scheduleTab = useRef<HTMLButtonElement>(null);
+  const placementTrigger = useRef<HTMLElement | null>(null);
   const pendingRequest = useRef<{ key: string; body: string; startedAt: number } | null>(null);
   const inFlight = useRef(false);
 
@@ -37,6 +82,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const notes = workspace?.cards.filter((card) => card.scheduledDate === null) ?? [];
   const canOpenEditor = submission.status !== "saving" && submission.status !== "refreshing" &&
     !(submission.status === "retry-save" && submission.lockEdits);
+  const canPlace = canOpenEditor && submission.status !== "retry-refresh";
 
   useEffect(() => {
     if (!query.data && responseStatus === 401) window.location.replace("/login");
@@ -60,6 +106,44 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     const timer = window.setTimeout(() => setSubmission({ status: "idle" }), 4000);
     return () => window.clearTimeout(timer);
   }, [submission.status]);
+
+  useEffect(() => {
+    if (placementToast === null) return;
+    notesTab.current?.focus({ preventScroll: true });
+    const timer = window.setTimeout(() => setPlacementToast(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [placementToast]);
+
+  function switchView(event: KeyboardEvent<HTMLButtonElement>) {
+    let next: WorkspaceTab;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") next = tab === "notes" ? "schedule" : "notes";
+    else if (event.key === "Home") next = "notes";
+    else if (event.key === "End") next = "schedule";
+    else return;
+    event.preventDefault();
+    setTab(next);
+    (next === "notes" ? notesTab : scheduleTab).current?.focus();
+  }
+
+  function openPlacement(card: TripCard, trigger: HTMLElement) {
+    if (!workspace || !canPlace || inFlight.current) return;
+    if (!tripDays(workspace.trip)) {
+      setNeedsTripPeriod(true);
+      return;
+    }
+    placementTrigger.current = trigger;
+    setNeedsTripPeriod(false);
+    setPlacementToast(null);
+    setPlacement(card);
+  }
+
+  function closePlacement() {
+    setPlacement(null);
+    const trigger = placementTrigger.current;
+    placementTrigger.current = null;
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    else notesTab.current?.focus({ preventScroll: true });
+  }
 
   async function refreshAfterSave() {
     setSubmission({ status: "refreshing" });
@@ -88,7 +172,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   async function addCard(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmedTitle = title.trim();
-    if (inFlight.current || !canSubmit || !trimmedTitle) return;
+    if (inFlight.current || placement || !canSubmit || !trimmedTitle) return;
 
     const previousRequest = pendingRequest.current;
     if (previousRequest && Date.now() - previousRequest.startedAt >= retryWindow) {
@@ -100,6 +184,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     };
 
     inFlight.current = true;
+    setPlacementToast(null);
     setSubmission({ status: "saving" });
     try {
       const response = await fetch(`/api${workspacePath(tripId)}/cards`, {
@@ -173,7 +258,15 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
               {workspace.trip.destination && <>{workspace.trip.destination} · </>}
               {formatTripPeriod(workspace.trip.startDate, workspace.trip.endDate)}
             </p>
-            <section className={noteStyles.notes} aria-labelledby="trip-notes-title">
+            <div role="tablist" aria-label="여행 작업공간" className={scheduleStyles.tabs}>
+              <button type="button" role="tab" id="notes-tab" ref={notesTab} aria-controls="notes-panel"
+                aria-selected={tab === "notes"} tabIndex={tab === "notes" ? 0 : -1}
+                onKeyDown={switchView} onClick={() => setTab("notes")}>여행 노트</button>
+              <button type="button" role="tab" id="schedule-tab" ref={scheduleTab} aria-controls="schedule-panel"
+                aria-selected={tab === "schedule"} tabIndex={tab === "schedule" ? 0 : -1}
+                onKeyDown={switchView} onClick={() => setTab("schedule")}>일정</button>
+            </div>
+            <section className={noteStyles.notes} id="notes-panel" role="tabpanel" aria-labelledby="notes-tab" hidden={tab !== "notes"}>
               <h2 id="trip-notes-title" className={noteStyles.heading}>여행 노트</h2>
               <form className={noteStyles.form} onSubmit={addCard}>
                 <label htmlFor="note-title">이번 여행에서 하고 싶은 것은?</label>
@@ -212,10 +305,13 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
                 <h3>미배정 노트</h3>
                 <span>{notes.length}개</span>
               </div>
+              {needsTripPeriod && !tripDays(workspace.trip) && (
+                <p className={scheduleStyles.periodNotice} role="alert">일정에 배치하려면 여행 기간을 먼저 정해 주세요.</p>
+              )}
               {notes.length ? (
                 <ul className={`${styles.list} ${noteStyles.list}`}>
                   {notes.map((note) => (
-                    <li className={`${styles.card} ${noteStyles.card}`} key={note.id}>
+                    <li className={`${styles.card} ${noteStyles.card} ${scheduleStyles.note}`} key={note.id}>
                       {canOpenEditor ? (
                         <Link
                           className={noteStyles.cardLink}
@@ -225,6 +321,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
                           {note.title}
                         </Link>
                       ) : <span className={noteStyles.cardLink}>{note.title}</span>}
+                      {canPlace && <CardActions title={note.title} onPlace={(trigger) => openPlacement(note, trigger)} />}
                     </li>
                   ))}
                 </ul>
@@ -234,10 +331,30 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
                   <p>위 입력창에서 첫 카드를 추가해 보세요.</p>
                 </div>
               )}
-              <div role="status" className={submission.status === "added" ? noteStyles.toast : undefined}>
-                {submission.status === "added" && "카드를 추가했어요."}
-              </div>
             </section>
+            <section id="schedule-panel" role="tabpanel" aria-labelledby="schedule-tab" hidden={tab !== "schedule"}>
+              <TripSchedule workspace={workspace} />
+            </section>
+            <div role="status" className={placementToast !== null
+              ? `${noteStyles.toast} ${scheduleStyles.placementToast}`
+              : submission.status === "added" ? noteStyles.toast : undefined}>
+              {placementToast !== null ? `DAY ${placementToast}에 배치했어요.` :
+                submission.status === "added" ? "카드를 추가했어요." : null}
+            </div>
+            {placement && (
+              <PlacementDialog
+                key={placement.id}
+                card={placement}
+                workspace={workspace}
+                onClose={closePlacement}
+                onPlaced={(dayNumber) => {
+                  setPlacement(null);
+                  setPlacementToast(dayNumber);
+                  setTab("notes");
+                  placementTrigger.current = null;
+                }}
+              />
+            )}
           </>
         )}
       </div>

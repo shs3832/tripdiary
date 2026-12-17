@@ -1,0 +1,67 @@
+import { useState } from "react";
+import type { Workspace } from "./workspace-query";
+import { daysPerPage, tripDayPage, tripDays } from "./trip-days";
+import styles from "./trip-schedule.module.css";
+
+export function DaysPagination({ count, page, onChange }: {
+  count: number; page: number; onChange: (page: number) => void;
+}) {
+  const pageCount = Math.ceil(count / daysPerPage);
+  if (pageCount <= 1) return null;
+  return (
+    <nav className={styles.pagination} aria-label="여행 날짜 목록">
+      <button type="button" disabled={page === 0} onClick={() => onChange(page - 1)}>이전 날짜</button>
+      <span>DAY {page * daysPerPage + 1}–{Math.min((page + 1) * daysPerPage, count)}</span>
+      <button type="button" disabled={page >= pageCount - 1} onClick={() => onChange(page + 1)}>다음 날짜</button>
+    </nav>
+  );
+}
+
+export function TripSchedule({ workspace }: { workspace: Workspace }) {
+  const [page, setPage] = useState(0);
+  const period = tripDays(workspace.trip);
+  if (!period) {
+    return (
+      <div className={styles.unset}>
+        <h2>여행 날짜가 아직 없어요</h2>
+        <p>여행 기간을 정하면 날짜별 일정을 볼 수 있어요.</p>
+      </div>
+    );
+  }
+
+  const visiblePage = Math.min(page, Math.ceil(period.count / daysPerPage) - 1);
+  return (
+    <div className={styles.schedule}>
+      <DaysPagination count={period.count} page={visiblePage} onChange={setPage} />
+      {tripDayPage(period, visiblePage).map((day) => {
+        const cards = workspace.cards.filter(({ scheduledDate }) => scheduledDate === day.date);
+        return (
+          <section key={day.date} className={styles.day} aria-labelledby={`day-${day.date}`}>
+            <div className={styles.dayHeading}>
+              <h2 id={`day-${day.date}`}>
+                <span>DAY {day.number}</span><time dateTime={day.date}>{day.label}</time>
+              </h2>
+              <span>{cards.length}개</span>
+            </div>
+            {cards.length ? (
+              <ul className={styles.cards}>
+                {cards.map((card) => (
+                  <li key={card.id} className={styles.card}>
+                    <strong>{card.title}</strong>
+                    {card.content && <p>{card.content}</p>}
+                    {card.links.length > 0 && <p>참고 링크 {card.links.length}개</p>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className={styles.empty}>
+                <strong>아직 배치한 카드가 없어요.</strong>
+                <p>여행 노트에서 카드를 배치할 수 있어요.</p>
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}

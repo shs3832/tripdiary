@@ -88,12 +88,23 @@ export async function reloadWorkspace(client: QueryClient, tripId: string) {
 
 export type CardEditInput = Pick<TripCard, "title" | "content" | "links">;
 
-export async function saveCard(tripId: string, cardId: string, version: string, input: CardEditInput) {
-  const response = await fetch(`/api${workspacePath(tripId)}/cards/${encodeURIComponent(cardId)}`, {
+async function patchCard(
+  tripId: string, cardId: string, version: string, input: CardEditInput | { scheduledDate: string },
+  endpoint: "" | "/placement",
+) {
+  const response = await fetch(`/api${workspacePath(tripId)}/cards/${encodeURIComponent(cardId)}${endpoint}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json", "Trip-Version": version },
     body: JSON.stringify(input),
     signal: AbortSignal.timeout(requestTimeout),
   });
   return parseWorkspace(response, tripId);
+}
+
+export function saveCard(tripId: string, cardId: string, version: string, input: CardEditInput) {
+  return patchCard(tripId, cardId, version, input, "");
+}
+
+export function placeCard(tripId: string, cardId: string, version: string, scheduledDate: string) {
+  return patchCard(tripId, cardId, version, { scheduledDate }, "/placement");
 }

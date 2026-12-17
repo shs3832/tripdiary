@@ -1,0 +1,411 @@
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 28px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #d4e9ef;
+}
+
+.tabs button {
+  min-height: 40px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #4b626c;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tabs button[aria-selected="true"] {
+  background: #fff;
+  color: #203f4c;
+  font-weight: 700;
+}
+
+.tabs button:focus-visible,
+.cardActions :is(summary, button):focus-visible,
+.pagination button:focus-visible,
+.sheet :is(button, a):focus-visible {
+  outline: 2px solid #225a78;
+  outline-offset: 2px;
+}
+
+.note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.cardActions {
+  position: relative;
+  margin-inline-end: 4px;
+}
+
+.cardActions[open] {
+  z-index: 1;
+}
+
+.cardActions summary {
+  display: grid;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.cardActions summary::-webkit-details-marker {
+  display: none;
+}
+
+.cardActions summary span {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cardActions summary i {
+  width: 3px;
+  height: 3px;
+  background: url("/trip-notes/menu-dot.svg") center no-repeat;
+}
+
+.cardActions[open] summary,
+.cardActions summary:hover {
+  background-color: #e5f2f7;
+}
+
+.cardActions button {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  width: max-content;
+  min-width: 140px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #c6d7df;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.schedule,
+.unset {
+  margin-top: 24px;
+}
+
+.day + .day {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #d4e3e8;
+}
+
+.dayHeading,
+.dayHeading h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.dayHeading {
+  justify-content: space-between;
+}
+
+.dayHeading h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.dayHeading h2 span,
+.dateOption small {
+  color: #225a78;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dayHeading > span,
+.caption,
+.card p,
+.empty p,
+.unset p,
+.periodNotice {
+  color: #4b626c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.empty,
+.unset {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px dashed #8499a4;
+  border-radius: 12px;
+  background: #f1f7f9;
+}
+
+.unset {
+  margin-top: 24px;
+}
+
+.unset h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.empty p,
+.unset p,
+.card p {
+  margin: 4px 0 0;
+}
+
+.cards {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 12px 16px;
+  border: 1px solid #c6d7df;
+  border-radius: 12px;
+  background: #fff;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.periodNotice {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #e5f2f7;
+}
+
+.pagination {
+  display: flex;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.pagination button,
+.secondary {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #a7c2cd;
+  border-radius: 8px;
+  background: #fff;
+  color: #225a78;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pagination button:disabled,
+.secondary:disabled {
+  color: #60747f;
+  cursor: default;
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  width: min(100%, 500px);
+  max-width: 100%;
+  max-height: 90dvh;
+  margin: 0 auto;
+  padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: #fff;
+  color: #203f4c;
+  font: inherit;
+}
+
+.sheet::backdrop {
+  background: rgb(32 63 76 / 48%);
+}
+
+.grip {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 12px;
+  border-radius: 4px;
+  background: #aebfc8;
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheetHeader h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 8px;
+  background: #fff url("/trip-notes/placement-close.svg") center no-repeat;
+  cursor: pointer;
+}
+
+.caption {
+  margin: 4px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.selectedCard {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #f1f7f9;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.placementForm {
+  display: grid;
+  gap: 8px;
+}
+
+.dateOptions {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+.dateOptions legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dateOption {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 6px 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #8499a4;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.dateOption input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.dateOption small,
+.dateOption strong {
+  display: block;
+}
+
+.dateOption:has(input:checked) {
+  border-color: #225a78;
+  background: #e5f2f7;
+  box-shadow: inset 0 0 0 1px #225a78;
+}
+
+.dateOption:has(input:checked)::after {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: url("/trip-notes/placement-selected.svg") center no-repeat;
+  content: "";
+}
+
+.dateOption:has(input:focus-visible) {
+  outline: 2px solid #225a78;
+  outline-offset: 2px;
+}
+
+.dateOption:has(input:disabled) {
+  cursor: default;
+}
+
+.confirm,
+.cancel {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.confirm {
+  min-height: 48px;
+  background: #225a78;
+  color: #fff;
+}
+
+.confirm:disabled {
+  background: #e7ecef;
+  color: #516570;
+  cursor: default;
+}
+
+.cancel {
+  background: transparent;
+  color: #4b626c;
+}
+
+.notice {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.notice p {
+  margin: 0;
+  color: #a12626;
+  line-height: 1.5;
+}
+
+.notice a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #225a78;
+  font-weight: 700;
+}
+
+.placementToast::before {
+  width: 14px;
+  height: 11px;
+  background-image: url("/trip-notes/card-placed.svg");
+}
