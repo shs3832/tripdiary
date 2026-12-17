@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import tripStyles from "../page.module.css";
-import { formatTripPeriod } from "../trip-summary";
-import styles from "./page.module.css";
+import tripStyles from "@/features/trips/presentation/trip-page.module.css";
+import { formatTripPeriod } from "@/features/trips/trip-summary";
+import styles from "@/features/trips/presentation/trip-form.module.css";
 
 export type TripPeriod = { startDate: string; endDate: string };
 

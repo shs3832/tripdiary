@@ -1,18 +1,7 @@
-import { queryOptions, type QueryClient } from "@tanstack/react-query";
-import { isTripSummary, type TripSummary } from "../trip-summary";
+import type { CardEditInput, CardLink, TripCard, Workspace } from "@/types/trip";
+import { isTripSummary } from "../trip-summary";
 
-export type CardLink = { id: string; url: string; label: string | null };
-export type TripCard = {
-  id: string;
-  title: string;
-  content: string | null;
-  scheduledDate: string | null;
-  links: CardLink[];
-};
-export type Workspace = { trip: TripSummary; version: string; cards: TripCard[] };
-
-export const requestTimeout = 15_000;
-export const signInMessage = "로그인 세션이 만료됐어요. 새 탭에서 로그인한 뒤 다시 시도해 주세요.";
+const requestTimeout = 15_000;
 
 export class WorkspaceRequestError extends Error {
   constructor(
@@ -63,30 +52,29 @@ async function parseWorkspace(response: Response, tripId: string): Promise<Works
   return { trip: data.trip, version: data.version, cards: data.cards };
 }
 
-export function workspaceQuery(tripId: string) {
-  return queryOptions({
-    queryKey: ["trip-workspace", tripId],
-    queryFn: async ({ signal }) => {
-      const response = await fetch(`/api${workspacePath(tripId)}`, {
-        cache: "no-store",
-        signal: AbortSignal.any([signal, AbortSignal.timeout(requestTimeout)]),
-      });
-      return parseWorkspace(response, tripId);
-    },
-    staleTime: 30_000,
-    retry: false,
-    networkMode: "always",
-    refetchOnWindowFocus: false,
+export async function getWorkspace(tripId: string, signal: AbortSignal) {
+  const response = await fetch(`/api${workspacePath(tripId)}`, {
+    cache: "no-store",
+    signal: AbortSignal.any([signal, AbortSignal.timeout(requestTimeout)]),
   });
+  return parseWorkspace(response, tripId);
 }
 
-export async function reloadWorkspace(client: QueryClient, tripId: string) {
-  const options = workspaceQuery(tripId);
-  await client.cancelQueries({ queryKey: options.queryKey, exact: true });
-  return client.fetchQuery({ ...options, staleTime: 0 });
-}
+export async function createCard(tripId: string, request: { key: string; body: string }) {
+  const response = await fetch(`/api${workspacePath(tripId)}/cards`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": request.key },
+    body: request.body,
+    signal: AbortSignal.timeout(requestTimeout),
+  });
 
-export type CardEditInput = Pick<TripCard, "title" | "content" | "links">;
+  const { status } = response;
+  if (status !== 400 && status !== 403) return { status };
+
+  const result = await response.json().catch(() => null) as { fieldErrors?: { title?: unknown } } | null;
+  const titleError = result?.fieldErrors?.title;
+  return { status, titleError: typeof titleError === "string" ? titleError : undefined };
+}
 
 async function patchCard(
   tripId: string, cardId: string, version: string, input: CardEditInput | { scheduledDate: string },

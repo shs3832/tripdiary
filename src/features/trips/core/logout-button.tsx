@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import styles from "./page.module.css";
+import { signOut } from "../data/auth-api";
+import styles from "../presentation/trip-page.module.css";
 
 export function LogoutButton({
   disabled = false,
@@ -15,19 +16,12 @@ export function LogoutButton({
   const [status, setStatus] = useState<"idle" | "pending" | "error">("idle");
   const isPending = status === "pending";
 
-  async function signOut() {
+  async function handleSignOut() {
     if (isPending || disabled || confirmSignOut?.() === false) return;
     setStatus("pending");
 
     try {
-      const response = await fetch("/api/auth/sign-out", { method: "POST" });
-
-      if (!response.ok) throw new Error("Could not sign out");
-
-      const result = (await response.json()) as { success?: unknown };
-      if (result?.success !== true) {
-        throw new Error("Unexpected sign-out response");
-      }
+      await signOut();
 
       onSignedOut?.();
       window.location.replace("/login");
@@ -38,7 +32,7 @@ export function LogoutButton({
 
   return (
     <div className={styles.logout}>
-      <button type="button" onClick={signOut} disabled={disabled || isPending}>
+      <button type="button" onClick={handleSignOut} disabled={disabled || isPending}>
         {isPending ? "로그아웃 중…" : "로그아웃"}
       </button>
       {status === "error" && (

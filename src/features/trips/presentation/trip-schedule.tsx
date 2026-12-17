@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { Workspace } from "./workspace-query";
-import { daysPerPage, tripDayPage, tripDays } from "./trip-days";
+import type { TripCard } from "@/types/trip";
+import { daysPerPage, tripDayPage, type TripDays } from "../trip-days";
 import styles from "./trip-schedule.module.css";
 
 export function DaysPagination({ count, page, onChange }: {
@@ -17,9 +17,8 @@ export function DaysPagination({ count, page, onChange }: {
   );
 }
 
-export function TripSchedule({ workspace }: { workspace: Workspace }) {
+export function TripSchedule({ period, cards }: { period: TripDays | null; cards: TripCard[] }) {
   const [page, setPage] = useState(0);
-  const period = tripDays(workspace.trip);
   if (!period) {
     return (
       <div className={styles.unset}>
@@ -34,18 +33,18 @@ export function TripSchedule({ workspace }: { workspace: Workspace }) {
     <div className={styles.schedule}>
       <DaysPagination count={period.count} page={visiblePage} onChange={setPage} />
       {tripDayPage(period, visiblePage).map((day) => {
-        const cards = workspace.cards.filter(({ scheduledDate }) => scheduledDate === day.date);
+        const dayCards = cards.filter(({ scheduledDate }) => scheduledDate === day.date);
         return (
           <section key={day.date} className={styles.day} aria-labelledby={`day-${day.date}`}>
             <div className={styles.dayHeading}>
               <h2 id={`day-${day.date}`}>
                 <span>DAY {day.number}</span><time dateTime={day.date}>{day.label}</time>
               </h2>
-              <span>{cards.length}개</span>
+              <span>{dayCards.length}개</span>
             </div>
-            {cards.length ? (
+            {dayCards.length ? (
               <ul className={styles.cards}>
-                {cards.map((card) => (
+                {dayCards.map((card) => (
                   <li key={card.id} className={styles.card}>
                     <strong>{card.title}</strong>
                     {card.content && <p>{card.content}</p>}

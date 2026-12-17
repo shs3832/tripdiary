@@ -1,4 +1,4 @@
-import type { TripSummary } from "../trip-summary";
+import type { TripSummary } from "@/types/trip";
 
 const dayMs = 86_400_000;
 const dayLabel = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "UTC" });

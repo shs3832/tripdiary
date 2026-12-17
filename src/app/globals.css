@@ -1,3 +1,8 @@
 body {
   margin: 0;
+  font-family: var(--font-pretendard), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
+:where(button, input, select, textarea) {
+  font-family: inherit;
 }

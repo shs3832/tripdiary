@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import styles from "./page.module.css";
-import { isTripSummary, type TripSummary } from "./trip-summary";
+import styles from "@/features/trips/presentation/trip-page.module.css";
+import { isTripSummary } from "@/features/trips/trip-summary";
+import type { TripSummary } from "@/types/trip";
 
 type TripsState =
   | { status: "loading" }

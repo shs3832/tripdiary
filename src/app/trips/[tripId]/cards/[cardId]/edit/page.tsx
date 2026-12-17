@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CardEditor } from "./card-editor";
+import { CardEditor } from "@/features/trips/core/card-editor";
 
 export const metadata: Metadata = { title: "카드 편집 | Trip Diary" };
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { WorkspaceProvider } from "./workspace-provider";
+import { WorkspaceProvider } from "@/features/trips/core/workspace-provider";
 
 export default async function WorkspaceLayout({ children, params }: {
   children: ReactNode;

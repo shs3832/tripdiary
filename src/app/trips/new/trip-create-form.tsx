@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { LogoutButton } from "../logout-button";
-import tripStyles from "../page.module.css";
-import { formatTripPeriod } from "../trip-summary";
-import styles from "./page.module.css";
+import { LogoutButton } from "@/features/trips/core/logout-button";
+import tripStyles from "@/features/trips/presentation/trip-page.module.css";
+import { formatTripPeriod } from "@/features/trips/trip-summary";
+import styles from "@/features/trips/presentation/trip-form.module.css";
 import { type TripPeriod, TripPeriodPicker } from "./trip-period-picker";
 
 type FieldErrors = Partial<Record<"title" | "destination" | "startDate" | "endDate", string>>;

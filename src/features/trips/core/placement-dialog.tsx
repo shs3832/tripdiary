@@ -1,12 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
-import { type FormEvent, useEffect, useRef, useState } from "react";
-import { DaysPagination } from "./trip-schedule";
-import { daysPerPage, tripDayNumber, tripDayPage, tripDays } from "./trip-days";
-import styles from "./trip-schedule.module.css";
-import {
-  placeCard, reloadWorkspace, signInMessage, type TripCard, type Workspace, workspaceQuery, WorkspaceRequestError,
-} from "./workspace-query";
+import { useEffect, useRef, useState } from "react";
+import type { TripCard, Workspace } from "@/types/trip";
+import { signInMessage } from "../data/auth-api";
+import { placeCard, WorkspaceRequestError } from "../data/workspace-api";
+import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
+import { PlacementDialogView } from "../presentation/placement-dialog-view";
+import { daysPerPage, tripDayNumber, tripDayPage, tripDays } from "../trip-days";
 
 type Notice = {
   message: string;
@@ -97,8 +96,7 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
     }
   }
 
-  async function confirmPlacement(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function confirmPlacement() {
     if (inFlight.current || !selectedDay || notice?.blocked || notice?.verify) return;
     inFlight.current = true;
     setNotice(null);
@@ -137,52 +135,23 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
   }
 
   return (
-    <dialog
-      className={styles.sheet}
-      aria-labelledby="placement-title"
-      ref={dialog}
-      onCancel={(event) => { event.preventDefault(); closeDialog(); }}
-    >
-      <div className={styles.grip} aria-hidden="true" />
-      <header className={styles.sheetHeader}>
-        <h2 id="placement-title">일정에 배치</h2>
-        <button type="button" aria-label="닫기" className={styles.close} disabled={busy} onClick={closeDialog} />
-      </header>
-      <p className={styles.caption}>선택한 카드</p>
-      <p className={styles.selectedCard}>{card.title}</p>
-      <form className={styles.placementForm} onSubmit={confirmPlacement}>
-        {period && (
-          <fieldset className={styles.dateOptions} disabled={busy || notice?.blocked || Boolean(notice?.verify)}>
-            <legend>배치할 날짜를 선택하세요.</legend>
-            <DaysPagination count={period.count} page={visiblePage} onChange={setPage} />
-            {days.map((day) => (
-              <label className={styles.dateOption} key={day.date}>
-                <input type="radio" name="placement-date" value={day.date} checked={selected === day.date} onChange={() => {
-                  setSelected(day.date);
-                  setNotice(null);
-                }} />
-                <span><small>DAY {day.number}</small><strong>{day.label}</strong></span>
-              </label>
-            ))}
-            {selectedDay && !days.some((day) => day.date === selected) && (
-              <p className={styles.caption}>현재 선택은 DAY {selectedDay}입니다.</p>
-            )}
-          </fieldset>
-        )}
-        {notice && (
-          <div className={styles.notice}>
-            <p role="alert">{notice.message}</p>
-            {notice.signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
-            {notice.verify && (
-              <button type="button" className={styles.secondary} disabled={busy} onClick={retryVerification}>배치 상태 다시 확인</button>
-            )}
-          </div>
-        )}
-        <button type="submit" className={styles.confirm} disabled={!selectedDay || busy || notice?.blocked || Boolean(notice?.verify)}>
-          {checking ? "배치 상태 확인 중…" : mutation.isPending ? "배치하는 중…" : "선택"}
-        </button>
-        <button type="button" className={styles.cancel} disabled={busy} onClick={closeDialog}>취소</button>
-      </form>
-    </dialog>
+    <PlacementDialogView
+      dialog={dialog}
+      cardTitle={card.title}
+      days={days}
+      dayCount={period?.count ?? 0}
+      page={visiblePage}
+      selected={selected}
+      selectedDay={selectedDay}
+      notice={notice}
+      needsVerification={Boolean(notice?.verify)}
+      busy={busy}
+      confirmLabel={checking ? "배치 상태 확인 중…" : mutation.isPending ? "배치하는 중…" : "선택"}
+      onClose={closeDialog}
+      onPageChange={setPage}
+      onSelectDate={(date) => { setSelected(date); setNotice(null); }}
+      onConfirm={confirmPlacement}
+      onVerify={retryVerification}
+    />
   );
 }

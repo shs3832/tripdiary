@@ -1,10 +1,4 @@
-export type TripSummary = {
-  id: string;
-  title: string;
-  destination: string | null;
-  startDate: string | null;
-  endDate: string | null;
-};
+import type { TripSummary } from "@/types/trip";
 
 export function isTripSummary(value: unknown): value is TripSummary {
   if (typeof value !== "object" || value === null) return false;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { LogoutButton } from "./logout-button";
+import { LogoutButton } from "@/features/trips/core/logout-button";
 import { TripsList } from "./trips-list";
-import styles from "./page.module.css";
+import styles from "@/features/trips/presentation/trip-page.module.css";
 
 export const metadata: Metadata = {
   title: "내 여행 | Trip Diary",

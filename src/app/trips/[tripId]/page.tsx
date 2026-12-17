@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TripWorkspace } from "./trip-workspace";
+import { TripWorkspace } from "@/features/trips/core/trip-workspace";
 
 export const metadata: Metadata = {
   title: "여행 노트 | Trip Diary",

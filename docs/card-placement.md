@@ -1,6 +1,6 @@
 # 미배정 카드의 첫 일정 배치
 
-[구현 커밋 626c15e](https://github.com/shs3832/tripdiary/commit/626c15e65e68ec72060736ab15f2b50df436d0cd) · [Notion 구현·검증 기록](https://app.notion.com/p/43421229f0ec8162b120c18e83e9a162?pvs=204) · [날짜 선택 및 저장 코드](../src/app/trips/%5BtripId%5D/placement-dialog.tsx) · [일정 목록 코드](../src/app/trips/%5BtripId%5D/trip-schedule.tsx)
+[구현 커밋 626c15e](https://github.com/shs3832/tripdiary/commit/626c15e65e68ec72060736ab15f2b50df436d0cd) · [Notion 구현·검증 기록](https://app.notion.com/p/43421229f0ec8162b120c18e83e9a162?pvs=204) · [날짜 선택 및 저장 코드](../src/features/trips/core/placement-dialog.tsx) · [일정 목록 코드](../src/features/trips/presentation/trip-schedule.tsx)
 
 ## 사용자 흐름과 완료 기준
 
