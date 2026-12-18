@@ -1,4 +1,4 @@
-import type { CardEditInput, CardLink, TripCard, Workspace } from "@/types/trip";
+import type { CardEditInput, CardLink, TripCard, TripPeriod, Workspace } from "@/types/trip";
 import { isTripSummary } from "../trip-summary";
 
 const requestTimeout = 15_000;
@@ -35,7 +35,7 @@ function isCard(value: unknown): value is TripCard {
     Array.isArray(card.links) && card.links.every(isCardLink);
 }
 
-async function parseWorkspace(response: Response, tripId: string): Promise<Workspace> {
+async function readData(response: Response): Promise<unknown> {
   if (!response.ok) {
     const error = await response.json().catch(() => null) as {
       code?: string; fieldErrors?: Record<string, unknown>;
@@ -43,13 +43,42 @@ async function parseWorkspace(response: Response, tripId: string): Promise<Works
     throw new WorkspaceRequestError(response.status, error?.code, error?.fieldErrors);
   }
 
-  const body = await response.json() as { data?: { trip?: unknown; version?: unknown; cards?: unknown } } | null;
-  const data = body?.data;
+  const body = await response.json() as { data?: unknown } | null;
+  return body?.data;
+}
+
+async function parseWorkspace(response: Response, tripId: string): Promise<Workspace> {
+  const data = await readData(response) as { trip?: unknown; version?: unknown; cards?: unknown } | null;
   if (!isTripSummary(data?.trip) || data.trip.id !== tripId || typeof data.version !== "string" ||
       !Array.isArray(data.cards) || !data.cards.every(isCard)) {
     throw new Error("Unexpected workspace response");
   }
   return { trip: data.trip, version: data.version, cards: data.cards };
+}
+
+export async function previewTripPeriod(tripId: string, period: TripPeriod) {
+  const response = await fetch(`/api${workspacePath(tripId)}/period-preview`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(period),
+    signal: AbortSignal.timeout(requestTimeout),
+  });
+  const data = await readData(response) as { version?: unknown; unassignmentCount?: unknown } | null;
+  if (typeof data?.version !== "string" || typeof data.unassignmentCount !== "number" ||
+      !Number.isInteger(data.unassignmentCount) || data.unassignmentCount < 0) {
+    throw new Error("Unexpected trip period preview response");
+  }
+  return { version: data.version, unassignmentCount: data.unassignmentCount };
+}
+
+export async function saveTripPeriod(tripId: string, period: TripPeriod, version: string) {
+  const response = await fetch(`/api${workspacePath(tripId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", "Trip-Version": version },
+    body: JSON.stringify(period),
+    signal: AbortSignal.timeout(requestTimeout),
+  });
+  return parseWorkspace(response, tripId);
 }
 
 export async function getWorkspace(tripId: string, signal: AbortSignal) {

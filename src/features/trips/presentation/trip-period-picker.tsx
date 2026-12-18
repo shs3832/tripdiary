@@ -1,9 +1,15 @@
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import tripStyles from "@/features/trips/presentation/trip-page.module.css";
-import { formatTripPeriod } from "@/features/trips/trip-summary";
-import styles from "@/features/trips/presentation/trip-form.module.css";
+import type { TripPeriod } from "@/types/trip";
+import { formatTripPeriod } from "../trip-summary";
+import styles from "./trip-form.module.css";
+import tripStyles from "./trip-page.module.css";
 
-export type TripPeriod = { startDate: string; endDate: string };
+type PeriodFeedback = {
+  message: string;
+  signIn?: boolean;
+  action?: { label: string; onClick: () => void };
+};
 
 const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -19,10 +25,20 @@ export function TripPeriodPicker({
   period,
   onCancel,
   onConfirm,
+  backLabel = "새 여행 만들기",
+  confirmLabel = "날짜 선택 완료",
+  busy = false,
+  confirmationBlocked = false,
+  feedback,
 }: {
   period: TripPeriod | null;
   onCancel: () => void;
   onConfirm: (period: TripPeriod | null) => void;
+  backLabel?: string;
+  confirmLabel?: string;
+  busy?: boolean;
+  confirmationBlocked?: boolean;
+  feedback?: PeriodFeedback;
 }) {
   const [startDate, setStartDate] = useState(period?.startDate ?? "");
   const [endDate, setEndDate] = useState(period?.endDate ?? "");
@@ -38,6 +54,7 @@ export function TripPeriodPicker({
   const firstWeekday = month.getDay();
   const lastDay = new Date(year, monthIndex + 1, 0).getDate();
   const canConfirm = Boolean(startDate && endDate);
+  const datesDisabled = busy || confirmationBlocked;
   const duration = canConfirm ? Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000) + 1 : 0;
 
   useEffect(() => { heading.current?.focus(); }, []);
@@ -68,28 +85,28 @@ export function TripPeriodPicker({
     <main className={`${tripStyles.page} ${styles.page}`}>
       <div className={`${styles.content} ${styles.periodContent}`}>
         <header className={`${tripStyles.header} ${styles.header}`}>
-          <button type="button" className={styles.back} onClick={onCancel}>
-            <span className={styles.periodBackIcon} aria-hidden="true" /> 새 여행 만들기
+          <button type="button" className={styles.back} disabled={busy} onClick={onCancel}>
+            <span className={styles.periodBackIcon} aria-hidden="true" /> {backLabel}
           </button>
         </header>
         <h1 ref={heading} tabIndex={-1}>여행 기간 설정</h1>
         <p className={styles.intro}>여행 시작일과 종료일을 선택해 주세요.</p>
 
         <div className={styles.dateFields} aria-label="여행 기간" role="group">
-          <button type="button" aria-pressed={active === "start"} onClick={() => chooseField("start")}>
+          <button type="button" aria-pressed={active === "start"} disabled={datesDisabled} onClick={() => chooseField("start")}>
             <span>시작일</span><strong>{displayDate(startDate)}</strong>
           </button>
-          <button type="button" aria-pressed={active === "end"} disabled={!startDate} onClick={() => chooseField("end")}>
+          <button type="button" aria-pressed={active === "end"} disabled={datesDisabled || !startDate} onClick={() => chooseField("end")}>
             <span>종료일</span><strong>{displayDate(endDate)}</strong>
           </button>
         </div>
 
         <div className={styles.monthHeader}>
-          <button type="button" aria-label="이전 달" onClick={() => changeMonth(-1)} disabled={year === 1 && monthIndex === 0}>
+          <button type="button" aria-label="이전 달" onClick={() => changeMonth(-1)} disabled={datesDisabled || (year === 1 && monthIndex === 0)}>
             <span className={styles.previousMonthIcon} aria-hidden="true" />
           </button>
           <p aria-live="polite">{year}년 {monthIndex + 1}월</p>
-          <button type="button" aria-label="다음 달" onClick={() => changeMonth(1)} disabled={year === 9999 && monthIndex === 11}>
+          <button type="button" aria-label="다음 달" onClick={() => changeMonth(1)} disabled={datesDisabled || (year === 9999 && monthIndex === 11)}>
             <span className={styles.nextMonthIcon} aria-hidden="true" />
           </button>
         </div>
@@ -103,7 +120,7 @@ export function TripPeriodPicker({
             const isBoundary = date === startDate || date === endDate;
             return (
               <button type="button" key={date} aria-label={`${year}년 ${monthIndex + 1}월 ${day}일`}
-                aria-pressed={isBoundary} disabled={active === "end" && date < startDate}
+                aria-pressed={isBoundary} disabled={datesDisabled || (active === "end" && date < startDate)}
                 className={date > startDate && date < endDate ? styles.inPeriod : undefined}
                 onClick={() => selectDate(date)}>{day}</button>
             );
@@ -118,10 +135,22 @@ export function TripPeriodPicker({
           </div>
         </div>
 
+        {feedback && (
+          <div className={styles.error}>
+            <p role="alert">{feedback.message}</p>
+            {feedback.signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
+            {feedback.action && (
+              <button type="button" className={styles.clearDates} disabled={busy} onClick={feedback.action.onClick}>
+                {feedback.action.label}
+              </button>
+            )}
+          </div>
+        )}
+
         <div className={styles.periodActions}>
-          {period && <button type="button" className={styles.clearDates} onClick={() => onConfirm(null)}>날짜 미정으로 두기</button>}
-          <button type="button" className={styles.primary} disabled={!canConfirm} onClick={() => onConfirm({ startDate, endDate })}>
-            날짜 선택 완료
+          {period && <button type="button" className={styles.clearDates} disabled={datesDisabled} onClick={() => onConfirm(null)}>날짜 미정으로 두기</button>}
+          <button type="button" className={styles.primary} disabled={!canConfirm || datesDisabled} onClick={() => onConfirm({ startDate, endDate })}>
+            {busy ? "기간 확인 중…" : confirmLabel}
           </button>
         </div>
       </div>

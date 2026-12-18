@@ -41,6 +41,7 @@ function CardActions({ title, onPlace }: { title: string; onPlace: (trigger: HTM
 }
 
 type TripWorkspaceViewProps = {
+  hidden: boolean;
   trip: TripSummary | null;
   tripHref: string;
   notes: TripCard[];
@@ -58,7 +59,7 @@ type TripWorkspaceViewProps = {
     onOpenEditor: (cardId: string) => void;
     onPlace: (card: TripCard, trigger: HTMLElement) => void;
   };
-  needsTripPeriod: boolean;
+  placementNotice: string | null;
   placementToast: number | null;
   cardAdded: boolean;
   quickCardForm: ReactNode;
@@ -68,11 +69,11 @@ type TripWorkspaceViewProps = {
 };
 
 export function TripWorkspaceView({
-  trip, tripHref, notes, load, tabs, notesTabRef, scheduleTabRef, actions, needsTripPeriod, placementToast, cardAdded,
+  hidden, trip, tripHref, notes, load, tabs, notesTabRef, scheduleTabRef, actions, placementNotice, placementToast, cardAdded,
   quickCardForm, logout, schedule, placementDialog,
 }: TripWorkspaceViewProps) {
   return (
-    <main className={styles.page}>
+    <main className={styles.page} hidden={hidden}>
       <div className={styles.content}>
         <header className={styles.header}>
           <Link href="/trips" className={styles.backToTrips}>← 내 여행</Link>
@@ -108,8 +109,8 @@ export function TripWorkspaceView({
                 <h3>미배정 노트</h3>
                 <span>{notes.length}개</span>
               </div>
-              {needsTripPeriod && (
-                <p className={scheduleStyles.periodNotice} role="alert">일정에 배치하려면 여행 기간을 먼저 정해 주세요.</p>
+              {placementNotice && (
+                <p className={scheduleStyles.periodNotice} role="alert">{placementNotice}</p>
               )}
               {notes.length ? (
                 <ul className={`${styles.list} ${noteStyles.list}`}>

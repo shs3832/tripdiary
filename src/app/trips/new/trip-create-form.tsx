@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { LogoutButton } from "@/features/trips/core/logout-button";
+import { TripPeriodPicker } from "@/features/trips/presentation/trip-period-picker";
 import tripStyles from "@/features/trips/presentation/trip-page.module.css";
 import { formatTripPeriod } from "@/features/trips/trip-summary";
 import styles from "@/features/trips/presentation/trip-form.module.css";
-import { type TripPeriod, TripPeriodPicker } from "./trip-period-picker";
+import type { TripPeriod } from "@/types/trip";
 
 type FieldErrors = Partial<Record<"title" | "destination" | "startDate" | "endDate", string>>;
 type Submission =
