@@ -14,8 +14,8 @@ export function CardEditorStatus({ notesHref, status, message, onRetry }: {
   return (
     <main className={`${tripStyles.page} ${creationStyles.page}`}>
       <div className={styles.content}>
-        <Link href={notesHref} className={creationStyles.back}>
-          <span className={creationStyles.backIcon} aria-hidden="true" />여행 노트
+        <Link href={notesHref} className={tripStyles.back}>
+          <span className={tripStyles.backIcon} aria-hidden="true" /> 여행 노트
         </Link>
         <h1>카드 편집</h1>
         {status === "loading" && (
@@ -59,9 +59,9 @@ export function CardEditorView({
   return (
     <main className={`${tripStyles.page} ${creationStyles.page}`}>
       <div className={styles.content}>
-        <header className={`${tripStyles.header} ${creationStyles.header}`}>
-          <button type="button" className={creationStyles.back} disabled={busy} onClick={onRequestLeave}>
-            <span className={creationStyles.backIcon} aria-hidden="true" />여행 노트
+        <header className={`${tripStyles.header} ${tripStyles.actionHeader}`}>
+          <button type="button" className={tripStyles.back} disabled={busy} onClick={onRequestLeave}>
+            <span className={tripStyles.backIcon} aria-hidden="true" /> 여행 노트
           </button>
           {logout}
         </header>

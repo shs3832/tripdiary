@@ -18,12 +18,44 @@
   gap: 12px;
 }
 
+.actionHeader {
+  min-height: 44px;
+}
+
+.back {
+  display: inline-flex;
+  min-height: 44px;
+  padding: 0;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.back:is(:disabled, [aria-disabled="true"]) {
+  cursor: wait;
+}
+
+.backIcon {
+  width: 18px;
+  height: 16px;
+  flex: none;
+  background: url("/trip-creation/back.svg") center no-repeat;
+}
+
 .logout {
   max-width: 192px;
   text-align: end;
 }
 
 .logout button {
+  min-width: 80px;
   min-height: 44px;
   padding: 6px 12px;
   border: 1px solid #a7c2cd;
@@ -32,9 +64,11 @@
   color: #203f4c;
   font: inherit;
   font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
 }
 
+.back:focus-visible,
 .logout button:focus-visible {
   outline: 2px solid #225a78;
   outline-offset: 2px;
@@ -149,10 +183,21 @@
   white-space: pre-line;
 }
 
-.card h2 a {
+.tripLink {
+  display: block;
   color: inherit;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration: none;
+}
+
+.tripLink:focus-visible {
+  outline: 2px solid #225a78;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .tripLink:hover {
+    border-color: #225a78;
+  }
 }
 
 .card p {
@@ -160,14 +205,6 @@
   color: #4b626c;
   font-size: 14px;
   line-height: 1.5;
-}
-
-.backToTrips {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: inherit;
-  font-weight: 700;
 }
 
 .tripDetails {

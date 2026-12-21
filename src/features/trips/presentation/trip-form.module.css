@@ -8,37 +8,6 @@
   margin-inline: auto;
 }
 
-.header.header {
-  min-height: 44px;
-  align-items: center;
-}
-
-.header button {
-  font-weight: 700;
-}
-
-.back {
-  display: inline-flex;
-  min-height: 44px;
-  padding: 0;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.back[aria-disabled="true"] {
-  cursor: wait;
-}
-
-.backIcon,
-.periodBackIcon,
 .calendarIcon,
 .chevronIcon,
 .previousMonthIcon,
@@ -47,18 +16,6 @@
   flex: none;
   background-repeat: no-repeat;
   background-position: center;
-}
-
-.backIcon {
-  width: 18px;
-  height: 16px;
-  background-image: url("/trip-creation/back.svg");
-}
-
-.periodBackIcon {
-  width: 16px;
-  height: 14px;
-  background-image: url("/trip-creation/period-back.svg");
 }
 
 .content h1 {
@@ -212,6 +169,10 @@
   flex-direction: column;
 }
 
+.periodBody {
+  display: contents;
+}
+
 .dateFields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -353,4 +314,44 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+@media (max-height: 740px) {
+  .periodPage.periodPage {
+    height: 100dvh;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .periodContent {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .periodBody {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin-inline: -14px;
+    padding: 13px 14px 8px;
+    overflow-y: auto;
+  }
+
+  .periodBody > *,
+  .periodContent > .error,
+  .periodActions {
+    flex-shrink: 0;
+  }
+
+  .periodActions {
+    margin-top: 0;
+    padding-top: 8px;
+    border-top: 1px solid #d4e3e8;
+  }
+
+  .periodActions .primary {
+    margin-top: 0;
+  }
 }

@@ -187,8 +187,10 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           tripId={tripId}
           cardId={flow.entry.from === "card" ? flow.entry.cardId : undefined}
           initialVersion={flow.version}
+          hasQuickDraft={Boolean(quickCard.form.title.trim())}
           onCancel={closeFlow}
           onComplete={finishPeriodSetup}
+          onSignedOut={clearWorkspace}
         />
       )}
     </>

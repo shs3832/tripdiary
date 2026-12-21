@@ -7,10 +7,12 @@ import styles from "../presentation/trip-page.module.css";
 export function LogoutButton({
   disabled = false,
   confirmSignOut,
+  onPendingChange,
   onSignedOut,
 }: {
   disabled?: boolean;
   confirmSignOut?: () => boolean;
+  onPendingChange?: (pending: boolean) => void;
   onSignedOut?: () => void;
 } = {}) {
   const [status, setStatus] = useState<"idle" | "pending" | "error">("idle");
@@ -19,6 +21,7 @@ export function LogoutButton({
   async function handleSignOut() {
     if (isPending || disabled || confirmSignOut?.() === false) return;
     setStatus("pending");
+    onPendingChange?.(true);
 
     try {
       await signOut();
@@ -27,6 +30,7 @@ export function LogoutButton({
       window.location.replace("/login");
     } catch {
       setStatus("error");
+      onPendingChange?.(false);
     }
   }
 

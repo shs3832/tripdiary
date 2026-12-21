@@ -201,10 +201,10 @@ export function TripCreateForm() {
   return (
     <main className={`${tripStyles.page} ${styles.page}`}>
       <div className={styles.content}>
-        <header className={`${tripStyles.header} ${styles.header}`}>
+        <header className={`${tripStyles.header} ${tripStyles.actionHeader}`}>
           <Link
             href="/trips"
-            className={styles.back}
+            className={tripStyles.back}
             aria-disabled={isPending}
             onNavigate={(event) => {
               if (submitting.current) {
@@ -214,7 +214,7 @@ export function TripCreateForm() {
               }
             }}
           >
-            <span className={styles.backIcon} aria-hidden="true" /> 내 여행
+            <span className={tripStyles.backIcon} aria-hidden="true" /> 내 여행
           </Link>
           {session === "ready" && (
             <LogoutButton

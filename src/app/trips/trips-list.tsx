@@ -107,22 +107,25 @@ export function TripsList() {
       </div>
       <ul className={styles.list} role="list">
         {state.trips.map((trip) => (
-          <li className={styles.card} key={trip.id}>
-            <h2><Link href={`/trips/${encodeURIComponent(trip.id)}`}>{trip.title}</Link></h2>
-            {trip.destination && <p>{trip.destination}</p>}
-            <p>
-              {trip.startDate && trip.endDate ? (
-                <>
-                  <time dateTime={trip.startDate}>{trip.startDate.replaceAll("-", ".")}</time>
-                  {trip.endDate !== trip.startDate && (
-                    <>
-                      {" ~ "}
-                      <time dateTime={trip.endDate}>{trip.endDate.replaceAll("-", ".")}</time>
-                    </>
-                  )}
-                </>
-              ) : "날짜 미정"}
-            </p>
+          <li key={trip.id}>
+            <Link href={`/trips/${encodeURIComponent(trip.id)}`} className={`${styles.card} ${styles.tripLink}`}
+              aria-label={trip.title}>
+              <h2>{trip.title}</h2>
+              {trip.destination && <p>{trip.destination}</p>}
+              <p>
+                {trip.startDate && trip.endDate ? (
+                  <>
+                    <time dateTime={trip.startDate}>{trip.startDate.replaceAll("-", ".")}</time>
+                    {trip.endDate !== trip.startDate && (
+                      <>
+                        {" ~ "}
+                        <time dateTime={trip.endDate}>{trip.endDate.replaceAll("-", ".")}</time>
+                      </>
+                    )}
+                  </>
+                ) : "날짜 미정"}
+              </p>
+            </Link>
           </li>
         ))}
       </ul>

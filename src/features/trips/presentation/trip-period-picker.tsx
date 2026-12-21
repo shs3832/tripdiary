@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { TripPeriod } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
 import styles from "./trip-form.module.css";
@@ -28,8 +28,10 @@ export function TripPeriodPicker({
   backLabel = "새 여행 만들기",
   confirmLabel = "날짜 선택 완료",
   busy = false,
+  disabled = false,
   confirmationBlocked = false,
   feedback,
+  renderLogout,
 }: {
   period: TripPeriod | null;
   onCancel: () => void;
@@ -37,8 +39,10 @@ export function TripPeriodPicker({
   backLabel?: string;
   confirmLabel?: string;
   busy?: boolean;
+  disabled?: boolean;
   confirmationBlocked?: boolean;
   feedback?: PeriodFeedback;
+  renderLogout?: (hasDraft: boolean) => ReactNode;
 }) {
   const [startDate, setStartDate] = useState(period?.startDate ?? "");
   const [endDate, setEndDate] = useState(period?.endDate ?? "");
@@ -54,7 +58,7 @@ export function TripPeriodPicker({
   const firstWeekday = month.getDay();
   const lastDay = new Date(year, monthIndex + 1, 0).getDate();
   const canConfirm = Boolean(startDate && endDate);
-  const datesDisabled = busy || confirmationBlocked;
+  const datesDisabled = busy || disabled || confirmationBlocked;
   const duration = canConfirm ? Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000) + 1 : 0;
 
   useEffect(() => { heading.current?.focus(); }, []);
@@ -82,56 +86,59 @@ export function TripPeriodPicker({
   }
 
   return (
-    <main className={`${tripStyles.page} ${styles.page}`}>
+    <main className={`${tripStyles.page} ${styles.page} ${styles.periodPage}`}>
       <div className={`${styles.content} ${styles.periodContent}`}>
-        <header className={`${tripStyles.header} ${styles.header}`}>
-          <button type="button" className={styles.back} disabled={busy} onClick={onCancel}>
-            <span className={styles.periodBackIcon} aria-hidden="true" /> {backLabel}
-          </button>
-        </header>
-        <h1 ref={heading} tabIndex={-1}>여행 기간 설정</h1>
-        <p className={styles.intro}>여행 시작일과 종료일을 선택해 주세요.</p>
+        <div className={styles.periodBody}>
+          <header className={`${tripStyles.header} ${tripStyles.actionHeader}`}>
+            <button type="button" className={tripStyles.back} disabled={busy || disabled} onClick={onCancel}>
+              <span className={tripStyles.backIcon} aria-hidden="true" /> {backLabel}
+            </button>
+            {renderLogout?.(Boolean(startDate))}
+          </header>
+          <h1 ref={heading} tabIndex={-1}>여행 기간 설정</h1>
+          <p className={styles.intro}>여행 시작일과 종료일을 선택해 주세요.</p>
 
-        <div className={styles.dateFields} aria-label="여행 기간" role="group">
-          <button type="button" aria-pressed={active === "start"} disabled={datesDisabled} onClick={() => chooseField("start")}>
-            <span>시작일</span><strong>{displayDate(startDate)}</strong>
-          </button>
-          <button type="button" aria-pressed={active === "end"} disabled={datesDisabled || !startDate} onClick={() => chooseField("end")}>
-            <span>종료일</span><strong>{displayDate(endDate)}</strong>
-          </button>
-        </div>
+          <div className={styles.dateFields} aria-label="여행 기간" role="group">
+            <button type="button" aria-pressed={active === "start"} disabled={datesDisabled} onClick={() => chooseField("start")}>
+              <span>시작일</span><strong>{displayDate(startDate)}</strong>
+            </button>
+            <button type="button" aria-pressed={active === "end"} disabled={datesDisabled || !startDate} onClick={() => chooseField("end")}>
+              <span>종료일</span><strong>{displayDate(endDate)}</strong>
+            </button>
+          </div>
 
-        <div className={styles.monthHeader}>
-          <button type="button" aria-label="이전 달" onClick={() => changeMonth(-1)} disabled={datesDisabled || (year === 1 && monthIndex === 0)}>
-            <span className={styles.previousMonthIcon} aria-hidden="true" />
-          </button>
-          <p aria-live="polite">{year}년 {monthIndex + 1}월</p>
-          <button type="button" aria-label="다음 달" onClick={() => changeMonth(1)} disabled={datesDisabled || (year === 9999 && monthIndex === 11)}>
-            <span className={styles.nextMonthIcon} aria-hidden="true" />
-          </button>
-        </div>
+          <div className={styles.monthHeader}>
+            <button type="button" aria-label="이전 달" onClick={() => changeMonth(-1)} disabled={datesDisabled || (year === 1 && monthIndex === 0)}>
+              <span className={styles.previousMonthIcon} aria-hidden="true" />
+            </button>
+            <p aria-live="polite">{year}년 {monthIndex + 1}월</p>
+            <button type="button" aria-label="다음 달" onClick={() => changeMonth(1)} disabled={datesDisabled || (year === 9999 && monthIndex === 11)}>
+              <span className={styles.nextMonthIcon} aria-hidden="true" />
+            </button>
+          </div>
 
-        <div className={styles.calendar} role="group" aria-label={active === "start" ? "시작일 선택" : "종료일 선택"}>
-          {weekdays.map((day) => <span className={styles.weekday} key={day} aria-hidden="true">{day}</span>)}
-          {Array.from({ length: firstWeekday }, (_, index) => <span key={`blank-${index}`} aria-hidden="true" />)}
-          {Array.from({ length: lastDay }, (_, index) => {
-            const day = index + 1;
-            const date = dateValue(year, monthIndex + 1, day);
-            const isBoundary = date === startDate || date === endDate;
-            return (
-              <button type="button" key={date} aria-label={`${year}년 ${monthIndex + 1}월 ${day}일`}
-                aria-pressed={isBoundary} disabled={datesDisabled || (active === "end" && date < startDate)}
-                className={date > startDate && date < endDate ? styles.inPeriod : undefined}
-                onClick={() => selectDate(date)}>{day}</button>
-            );
-          })}
-        </div>
+          <div className={styles.calendar} role="group" aria-label={active === "start" ? "시작일 선택" : "종료일 선택"}>
+            {weekdays.map((day) => <span className={styles.weekday} key={day} aria-hidden="true">{day}</span>)}
+            {Array.from({ length: firstWeekday }, (_, index) => <span key={`blank-${index}`} aria-hidden="true" />)}
+            {Array.from({ length: lastDay }, (_, index) => {
+              const day = index + 1;
+              const date = dateValue(year, monthIndex + 1, day);
+              const isBoundary = date === startDate || date === endDate;
+              return (
+                <button type="button" key={date} aria-label={`${year}년 ${monthIndex + 1}월 ${day}일`}
+                  aria-pressed={isBoundary} disabled={datesDisabled || (active === "end" && date < startDate)}
+                  className={date > startDate && date < endDate ? styles.inPeriod : undefined}
+                  onClick={() => selectDate(date)}>{day}</button>
+              );
+            })}
+          </div>
 
-        <div className={styles.periodSummary} aria-live="polite">
-          <p>선택한 여행 기간</p>
-          <div>
-            <span>{canConfirm ? formatTripPeriod(startDate, endDate) : "시작일과 종료일을 선택해 주세요."}</span>
-            {canConfirm && <strong>{duration}일</strong>}
+          <div className={styles.periodSummary} aria-live="polite">
+            <p>선택한 여행 기간</p>
+            <div>
+              <span>{canConfirm ? formatTripPeriod(startDate, endDate) : "시작일과 종료일을 선택해 주세요."}</span>
+              {canConfirm && <strong>{duration}일</strong>}
+            </div>
           </div>
         </div>
 
@@ -140,7 +147,7 @@ export function TripPeriodPicker({
             <p role="alert">{feedback.message}</p>
             {feedback.signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
             {feedback.action && (
-              <button type="button" className={styles.clearDates} disabled={busy} onClick={feedback.action.onClick}>
+              <button type="button" className={styles.clearDates} disabled={busy || disabled} onClick={feedback.action.onClick}>
                 {feedback.action.label}
               </button>
             )}

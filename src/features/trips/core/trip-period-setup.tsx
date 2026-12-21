@@ -6,6 +6,7 @@ import { previewTripPeriod, saveTripPeriod, WorkspaceRequestError } from "../dat
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { TripPeriodPicker } from "../presentation/trip-period-picker";
 import { formatTripPeriod } from "../trip-summary";
+import { LogoutButton } from "./logout-button";
 
 type PeriodCheck = { kind: "conflict" } | { kind: "save" | "continue"; period: TripPeriod };
 type Notice =
@@ -13,19 +14,21 @@ type Notice =
   | { kind: "verify"; check: PeriodCheck; message: string; signIn: boolean }
   | { kind: "latest"; period: TripPeriod; message: string };
 
-export function TripPeriodSetup({ tripId, cardId, initialVersion, onCancel, onComplete }: {
+export function TripPeriodSetup({ tripId, cardId, initialVersion, hasQuickDraft, onCancel, onComplete, onSignedOut }: {
   tripId: string;
   cardId?: string;
   initialVersion: string;
+  hasQuickDraft: boolean;
   onCancel: () => void;
   onComplete: (workspace: Workspace) => void;
+  onSignedOut: () => void;
 }) {
   const fromCard = cardId !== undefined;
   const client = useQueryClient();
   const { queryKey } = workspaceQuery(tripId);
   const [version, setVersion] = useState(initialVersion);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"period" | "logout" | null>(null);
   const inFlight = useRef(false);
   const mutation = useMutation({
     mutationFn: ({ period, version }: { period: TripPeriod; version: string }) =>
@@ -82,16 +85,17 @@ export function TripPeriodSetup({ tripId, cardId, initialVersion, onCancel, onCo
   async function run(task: () => Promise<void>) {
     if (inFlight.current) return;
     inFlight.current = true;
-    setBusy(true);
+    setPending("period");
     try {
       await task();
     } finally {
       inFlight.current = false;
-      setBusy(false);
+      setPending(null);
     }
   }
 
   const confirmationBlocked = notice !== null && notice.kind !== "error";
+  const needsSignIn = notice !== null && "signIn" in notice && notice.signIn;
 
   function confirmPeriod(period: TripPeriod | null) {
     if (!period || confirmationBlocked) return;
@@ -154,9 +158,23 @@ export function TripPeriodSetup({ tripId, cardId, initialVersion, onCancel, onCo
       period={null}
       backLabel={fromCard ? "여행 노트" : "일정"}
       confirmLabel="이 기간으로 설정"
-      busy={busy}
+      busy={pending === "period"}
+      disabled={pending === "logout"}
       confirmationBlocked={confirmationBlocked}
       feedback={feedback}
+      renderLogout={needsSignIn ? undefined : (hasDateDraft) => (
+        <LogoutButton
+          disabled={pending === "period"}
+          confirmSignOut={() => !inFlight.current && (
+            !(hasQuickDraft || hasDateDraft) || window.confirm("입력한 내용을 저장하지 않고 로그아웃할까요?")
+          )}
+          onPendingChange={(isPending) => {
+            inFlight.current = isPending;
+            setPending(isPending ? "logout" : null);
+          }}
+          onSignedOut={onSignedOut}
+        />
+      )}
       onCancel={() => { if (!inFlight.current) onCancel(); }}
       onConfirm={confirmPeriod}
     />

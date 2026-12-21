@@ -75,8 +75,10 @@ export function TripWorkspaceView({
   return (
     <main className={styles.page} hidden={hidden}>
       <div className={styles.content}>
-        <header className={styles.header}>
-          <Link href="/trips" className={styles.backToTrips}>← 내 여행</Link>
+        <header className={`${styles.header} ${styles.actionHeader}`}>
+          <Link href="/trips" className={styles.back}>
+            <span className={styles.backIcon} aria-hidden="true" /> 내 여행
+          </Link>
           {logout}
         </header>
         <h1>{trip?.title ?? "여행 노트"}</h1>
