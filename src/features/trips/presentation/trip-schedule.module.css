@@ -27,6 +27,7 @@
 .tabs button:focus-visible,
 .cardActions :is(summary, button):focus-visible,
 .pagination button:focus-visible,
+.setPeriod:focus-visible,
 .sheet :is(button, a):focus-visible {
   outline: 2px solid #225a78;
   outline-offset: 2px;
@@ -157,6 +158,10 @@
 .unset h2 {
   margin: 0;
   font-size: 18px;
+}
+
+.setPeriod {
+  margin-top: 12px;
 }
 
 .empty p,
@@ -355,6 +360,7 @@
 }
 
 .confirm,
+.setPeriod,
 .cancel {
   min-height: 44px;
   padding: 6px 16px;
@@ -365,13 +371,15 @@
   cursor: pointer;
 }
 
-.confirm {
+.confirm,
+.setPeriod {
   min-height: 48px;
   background: #225a78;
   color: #fff;
 }
 
-.confirm:disabled {
+.confirm:disabled,
+.setPeriod:disabled {
   background: #e7ecef;
   color: #516570;
   cursor: default;

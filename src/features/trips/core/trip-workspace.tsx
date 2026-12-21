@@ -12,12 +12,14 @@ import { tripDays } from "../trip-days";
 import type { WorkspaceTab } from "../workspace-types";
 import { LogoutButton } from "./logout-button";
 import { PlacementDialog } from "./placement-dialog";
-import { PlacementPeriodSetup } from "./placement-period-setup";
+import { TripPeriodSetup } from "./trip-period-setup";
 import { useQuickCard } from "./use-quick-card";
 import { useWorkspaceUi } from "./workspace-provider";
 
-type PlacementFlow =
-  | { step: "period"; cardId: string; version: string }
+type PeriodEntry = { from: "schedule" } | { from: "card"; cardId: string };
+
+type WorkspaceFlow =
+  | { step: "period"; entry: PeriodEntry; version: string }
   | { step: "date"; card: TripCard };
 
 export function TripWorkspace({ tripId }: { tripId: string }) {
@@ -26,19 +28,20 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const clearQuickTitle = useWorkspaceUi((state) => state.setQuickTitle);
   const setEditorFromNotes = useWorkspaceUi((state) => state.setEditorFromNotes);
   const [tab, setTab] = useState<WorkspaceTab>("notes");
-  const [placement, setPlacement] = useState<PlacementFlow | null>(null);
+  const [flow, setFlow] = useState<WorkspaceFlow | null>(null);
   const [placementToast, setPlacementToast] = useState<number | null>(null);
   const [placementNotice, setPlacementNotice] = useState<string | null>(null);
   const notesTab = useRef<HTMLButtonElement>(null);
   const scheduleTab = useRef<HTMLButtonElement>(null);
-  const placementTrigger = useRef<HTMLElement | null>(null);
+  const flowTrigger = useRef<HTMLElement | null>(null);
+  const returnFocus = useRef<"trigger" | "tab" | null>(null);
   const quickCard = useQuickCard({
     tripId,
-    placementOpen: placement !== null,
+    workspaceActionOpen: flow !== null,
     onSaveStart: () => setPlacementToast(null),
   });
   const { tripMissing, canOpenEditor, canPlace, hasRequestInFlight } = quickCard;
-  const choosingPeriod = placement?.step === "period";
+  const choosingPeriod = flow?.step === "period";
 
   const responseStatus = query.error instanceof WorkspaceRequestError ? query.error.status : null;
   const missing = tripMissing || responseStatus === 404;
@@ -69,6 +72,16 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     return () => window.clearTimeout(timer);
   }, [placementToast]);
 
+  useEffect(() => {
+    if (flow || !returnFocus.current) return;
+    const trigger = returnFocus.current === "trigger" ? flowTrigger.current : null;
+    returnFocus.current = null;
+    flowTrigger.current = null;
+    const activeTab = tab === "schedule" ? scheduleTab : notesTab;
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    else activeTab.current?.focus({ preventScroll: true });
+  }, [flow, tab]);
+
   function switchView(event: KeyboardEvent<HTMLButtonElement>) {
     let next: WorkspaceTab;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") next = tab === "notes" ? "schedule" : "notes";
@@ -81,39 +94,49 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   }
 
   function openPlacement(card: TripCard, trigger: HTMLElement) {
-    if (!workspace || placement || !canPlace || hasRequestInFlight()) return;
-    placementTrigger.current = trigger;
+    if (!workspace || flow || !canPlace || hasRequestInFlight()) return;
+    flowTrigger.current = trigger;
     setPlacementNotice(null);
     setPlacementToast(null);
-    setPlacement(period ? { step: "date", card } : { step: "period", cardId: card.id, version: workspace.version });
+    setFlow(period
+      ? { step: "date", card }
+      : { step: "period", entry: { from: "card", cardId: card.id }, version: workspace.version });
   }
 
-  function closePlacement() {
-    setPlacement(null);
-    const trigger = placementTrigger.current;
-    placementTrigger.current = null;
-    window.requestAnimationFrame(() => {
-      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
-      else notesTab.current?.focus({ preventScroll: true });
-    });
+  function openSchedulePeriod(trigger: HTMLButtonElement) {
+    if (!workspace || period || flow || !canPlace || hasRequestInFlight()) return;
+    flowTrigger.current = trigger;
+    setPlacementNotice(null);
+    setPlacementToast(null);
+    setFlow({ step: "period", entry: { from: "schedule" }, version: workspace.version });
   }
 
-  function resumePlacement(latest: Workspace) {
-    if (placement?.step !== "period") return;
-    const card = latest.cards.find((card) => card.id === placement.cardId && card.scheduledDate === null);
-    if (!card || !tripDays(latest.trip)) {
-      setPlacementNotice("배치할 카드나 여행 기간이 바뀌었어요. 여행 노트에서 다시 확인해 주세요.");
-      closePlacement();
+  function closeFlow(focus: "trigger" | "tab" = "trigger") {
+    returnFocus.current = focus;
+    setFlow(null);
+  }
+
+  function finishPeriodSetup(latest: Workspace) {
+    if (flow?.step !== "period") return;
+    const { entry } = flow;
+    if (entry.from === "schedule") {
+      closeFlow("tab");
       return;
     }
-    setPlacement({ step: "date", card });
+    const card = latest.cards.find((card) => card.id === entry.cardId && card.scheduledDate === null);
+    if (!card || !tripDays(latest.trip)) {
+      setPlacementNotice("배치할 카드나 여행 기간이 바뀌었어요. 여행 노트에서 다시 확인해 주세요.");
+      closeFlow();
+      return;
+    }
+    setFlow({ step: "date", card });
   }
 
   function finishPlacement(dayNumber: number) {
-    setPlacement(null);
+    setFlow(null);
     setPlacementToast(dayNumber);
     setTab("notes");
-    placementTrigger.current = null;
+    flowTrigger.current = null;
   }
 
   function clearWorkspace() {
@@ -143,24 +166,29 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         cardAdded={quickCard.added}
         quickCardForm={<QuickCardForm {...quickCard.form} />}
         logout={workspace && <LogoutButton onSignedOut={clearWorkspace} />}
-        schedule={workspace && <TripSchedule period={period} cards={workspace.cards} />}
-        placementDialog={workspace && period && placement?.step === "date" && (
+        schedule={workspace && <TripSchedule
+          period={period}
+          cards={workspace.cards}
+          periodSetupDisabled={!canPlace || flow !== null}
+          onSetPeriod={openSchedulePeriod}
+        />}
+        placementDialog={workspace && period && flow?.step === "date" && (
           <PlacementDialog
-            key={placement.card.id}
-            card={placement.card}
+            key={flow.card.id}
+            card={flow.card}
             workspace={workspace}
-            onClose={closePlacement}
+            onClose={closeFlow}
             onPlaced={finishPlacement}
           />
         )}
       />
-      {placement?.step === "period" && (
-        <PlacementPeriodSetup
+      {flow?.step === "period" && (
+        <TripPeriodSetup
           tripId={tripId}
-          cardId={placement.cardId}
-          initialVersion={placement.version}
-          onCancel={closePlacement}
-          onResume={resumePlacement}
+          cardId={flow.entry.from === "card" ? flow.entry.cardId : undefined}
+          initialVersion={flow.version}
+          onCancel={closeFlow}
+          onComplete={finishPeriodSetup}
         />
       )}
     </>

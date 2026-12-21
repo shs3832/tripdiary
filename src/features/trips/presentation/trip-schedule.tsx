@@ -17,13 +17,20 @@ export function DaysPagination({ count, page, onChange }: {
   );
 }
 
-export function TripSchedule({ period, cards }: { period: TripDays | null; cards: TripCard[] }) {
+export function TripSchedule({ period, cards, periodSetupDisabled, onSetPeriod }: {
+  period: TripDays | null;
+  cards: TripCard[];
+  periodSetupDisabled: boolean;
+  onSetPeriod: (trigger: HTMLButtonElement) => void;
+}) {
   const [page, setPage] = useState(0);
   if (!period) {
     return (
       <div className={styles.unset}>
         <h2>여행 날짜가 아직 없어요</h2>
         <p>여행 기간을 정하면 날짜별 일정을 볼 수 있어요.</p>
+        <button type="button" className={styles.setPeriod} disabled={periodSetupDisabled}
+          onClick={(event) => onSetPeriod(event.currentTarget)}>여행 날짜 설정</button>
       </div>
     );
   }

@@ -8,9 +8,9 @@ import { useWorkspaceUi } from "./workspace-provider";
 
 const retryWindow = 24 * 60 * 60 * 1000;
 
-export function useQuickCard({ tripId, placementOpen, onSaveStart }: {
+export function useQuickCard({ tripId, workspaceActionOpen, onSaveStart }: {
   tripId: string;
-  placementOpen: boolean;
+  workspaceActionOpen: boolean;
   onSaveStart: () => void;
 }) {
   const queryClient = useQueryClient();
@@ -59,7 +59,7 @@ export function useQuickCard({ tripId, placementOpen, onSaveStart }: {
 
   async function addCard() {
     const trimmedTitle = title.trim();
-    if (inFlight.current || placementOpen || !canSubmit || !trimmedTitle) return;
+    if (inFlight.current || workspaceActionOpen || !canSubmit || !trimmedTitle) return;
 
     const previousRequest = pendingRequest.current;
     if (previousRequest && Date.now() - previousRequest.startedAt >= retryWindow) {

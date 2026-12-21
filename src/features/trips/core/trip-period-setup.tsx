@@ -13,13 +13,14 @@ type Notice =
   | { kind: "verify"; check: PeriodCheck; message: string; signIn: boolean }
   | { kind: "latest"; period: TripPeriod; message: string };
 
-export function PlacementPeriodSetup({ tripId, cardId, initialVersion, onCancel, onResume }: {
+export function TripPeriodSetup({ tripId, cardId, initialVersion, onCancel, onComplete }: {
   tripId: string;
-  cardId: string;
+  cardId?: string;
   initialVersion: string;
   onCancel: () => void;
-  onResume: (workspace: Workspace) => void;
+  onComplete: (workspace: Workspace) => void;
 }) {
+  const fromCard = cardId !== undefined;
   const client = useQueryClient();
   const { queryKey } = workspaceQuery(tripId);
   const [version, setVersion] = useState(initialVersion);
@@ -37,7 +38,7 @@ export function PlacementPeriodSetup({ tripId, cardId, initialVersion, onCancel,
   async function checkLatest(check: PeriodCheck) {
     try {
       const latest = await reloadWorkspace(client, tripId);
-      if (!latest.cards.some((card) => card.id === cardId && card.scheduledDate === null)) {
+      if (fromCard && !latest.cards.some((card) => card.id === cardId && card.scheduledDate === null)) {
         setNotice({ kind: "blocked", message: "카드 상태가 바뀌었어요. 여행 노트에서 다시 확인해 주세요." });
         return;
       }
@@ -45,13 +46,13 @@ export function PlacementPeriodSetup({ tripId, cardId, initialVersion, onCancel,
       const { startDate, endDate } = latest.trip;
       if (startDate && endDate) {
         if (check.kind !== "conflict" && check.period.startDate === startDate && check.period.endDate === endDate) {
-          onResume(latest);
+          onComplete(latest);
           return;
         }
         setNotice({
           kind: "latest",
           period: { startDate, endDate },
-          message: `여행 기간이 ${formatTripPeriod(startDate, endDate)}로 설정됐어요. 이 기간으로 배치를 이어가세요.`,
+          message: `여행 기간이 ${formatTripPeriod(startDate, endDate)}로 설정됐어요.`,
         });
         return;
       }
@@ -65,7 +66,7 @@ export function PlacementPeriodSetup({ tripId, cardId, initialVersion, onCancel,
       });
     } catch (error) {
       if (error instanceof WorkspaceRequestError && error.status === 404) {
-        setNotice({ kind: "blocked", message: "여행을 찾을 수 없어요. 여행 노트로 돌아가 주세요." });
+        setNotice({ kind: "blocked", message: "여행을 찾을 수 없어요. 이전 화면으로 돌아가 주세요." });
         return;
       }
       const signIn = error instanceof WorkspaceRequestError && error.status === 401;
@@ -104,20 +105,20 @@ export function PlacementPeriodSetup({ tripId, cardId, initialVersion, onCancel,
           return;
         }
         if (preview.unassignmentCount > 0) {
-          setNotice({ kind: "blocked", message: "이 기간을 설정하면 일정에서 빠질 카드가 있어요. 여행 노트에서 확인해 주세요." });
+          setNotice({ kind: "blocked", message: "이 기간을 설정하면 일정에서 빠질 카드가 있어요. 기존 일정을 확인해 주세요." });
           return;
         }
 
         attemptedSave = true;
         const latest = await mutation.mutateAsync({ period, version: preview.version });
-        onResume(latest);
+        onComplete(latest);
       } catch (error) {
         if (error instanceof WorkspaceRequestError && error.status === 409) {
           await checkLatest({ kind: "conflict" });
         } else if (error instanceof WorkspaceRequestError && error.status === 401) {
           setNotice({ kind: "error", signIn: true, message: signInMessage });
         } else if (error instanceof WorkspaceRequestError && error.status === 404) {
-          setNotice({ kind: "blocked", message: "여행을 찾을 수 없어요. 여행 노트로 돌아가 주세요." });
+          setNotice({ kind: "blocked", message: "여행을 찾을 수 없어요. 이전 화면으로 돌아가 주세요." });
         } else if (error instanceof WorkspaceRequestError && (error.status === 400 || error.status === 403)) {
           setNotice({ kind: "error", message: "여행 기간을 설정할 수 없어요. 선택한 날짜를 확인해 주세요." });
         } else if (attemptedSave) {
@@ -134,7 +135,7 @@ export function PlacementPeriodSetup({ tripId, cardId, initialVersion, onCancel,
     feedback = {
       message: notice.message,
       action: {
-        label: "설정된 기간으로 배치하기",
+        label: fromCard ? "설정된 기간으로 배치하기" : "설정된 기간으로 일정 보기",
         onClick: () => void run(() => checkLatest({ kind: "continue", period: notice.period })),
       },
     };
@@ -151,7 +152,7 @@ export function PlacementPeriodSetup({ tripId, cardId, initialVersion, onCancel,
   return (
     <TripPeriodPicker
       period={null}
-      backLabel="여행 노트"
+      backLabel={fromCard ? "여행 노트" : "일정"}
       confirmLabel="이 기간으로 설정"
       busy={busy}
       confirmationBlocked={confirmationBlocked}
