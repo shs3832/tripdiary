@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import type { TripPeriod } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
 import styles from "./trip-form.module.css";
@@ -41,7 +41,7 @@ export function TripPeriodPicker({
   onConfirm: (period: TripPeriod | null) => void;
   backLabel?: string;
   confirmLabel?: string;
-  confirmButtonRef?: Ref<HTMLButtonElement>;
+  confirmButtonRef?: RefObject<HTMLButtonElement | null>;
   busy?: boolean;
   disabled?: boolean;
   confirmationBlocked?: boolean;
@@ -57,6 +57,7 @@ export function TripPeriodPicker({
     return new Date(today.getFullYear(), today.getMonth(), 1, 12);
   });
   const heading = useRef<HTMLHeadingElement>(null);
+  const feedbackRegion = useRef<HTMLDivElement>(null);
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const firstWeekday = month.getDay();
@@ -66,8 +67,17 @@ export function TripPeriodPicker({
   const hasChanges = startDate !== (currentPeriod?.startDate ?? "") || endDate !== (currentPeriod?.endDate ?? "");
   const datesDisabled = busy || disabled || confirmationBlocked;
   const duration = canConfirm ? Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000) + 1 : 0;
+  const feedbackMessage = feedback?.message;
 
   useEffect(() => { heading.current?.focus(); }, []);
+
+  useEffect(() => {
+    if (!isEditing || !feedbackMessage || busy || disabled) return;
+    const action = feedbackRegion.current?.querySelector<HTMLElement>("button:not(:disabled), a[href]");
+    const confirm = confirmButtonRef?.current;
+    const retry = confirm && !confirm.disabled ? confirm : null;
+    (action ?? retry ?? feedbackRegion.current)?.focus();
+  }, [isEditing, feedbackMessage, busy, disabled, confirmButtonRef]);
 
   function changeMonth(offset: number) {
     const nextMonth = new Date(month);
@@ -149,7 +159,7 @@ export function TripPeriodPicker({
         </div>
 
         {feedback && (
-          <div className={styles.error}>
+          <div ref={feedbackRegion} className={styles.error} tabIndex={isEditing ? -1 : undefined}>
             <p role="alert">{feedback.message}</p>
             {feedback.signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
             {feedback.action && (

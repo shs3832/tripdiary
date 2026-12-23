@@ -14,6 +14,7 @@ type PeriodReview = { period: TripPeriod; version: string; unassignmentCount: nu
 type Notice =
   | { kind: "error" | "blocked"; message: string; signIn?: boolean }
   | { kind: "verify"; check: PeriodCheck; message: string; signIn: boolean }
+  | { kind: "review-latest"; workspace: Workspace; message: string }
   | { kind: "latest"; period: TripPeriod; message: string };
 
 export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion, hasQuickDraft, onCancel, onComplete, onSignedOut }: {
@@ -55,7 +56,15 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
 
       const { startDate, endDate } = latest.trip;
       if (check.kind !== "conflict" && check.period.startDate === startDate && check.period.endDate === endDate) {
-        onComplete(latest);
+        if (isEditing && check.kind === "save") {
+          setNotice({
+            kind: "review-latest",
+            workspace: latest,
+            message: "저장 응답을 받지 못했어요. 최신 일정에 선택한 기간이 반영돼 있어요. 일정과 카드 상태를 확인해 주세요.",
+          });
+        } else {
+          onComplete(latest);
+        }
         return;
       }
       if (isEditing) {
@@ -167,7 +176,12 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
   }
 
   let feedback;
-  if (notice?.kind === "latest") {
+  if (notice?.kind === "review-latest") {
+    feedback = {
+      message: notice.message,
+      action: { label: "최신 일정 보기", onClick: () => onComplete(notice.workspace) },
+    };
+  } else if (notice?.kind === "latest") {
     feedback = {
       message: notice.message,
       action: {
