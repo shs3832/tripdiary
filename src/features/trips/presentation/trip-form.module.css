@@ -316,6 +316,63 @@
   cursor: pointer;
 }
 
+.periodDialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 40px), 420px);
+  padding: 20px;
+  border: 1px solid #c6d7df;
+  border-radius: 16px;
+  color: #203f4c;
+}
+
+.periodDialog::backdrop {
+  background: rgb(32 63 76 / 40%);
+}
+
+.periodDialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.periodDialog p {
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+
+.periodDialogActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.periodDialogActions button {
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #225a78;
+  border-radius: 8px;
+  background: #fff;
+  color: #225a78;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.periodDialogActions button:last-child {
+  background: #225a78;
+  color: #fff;
+}
+
+.periodDialogActions button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.periodDialogActions button:focus-visible {
+  outline: 2px solid #225a78;
+  outline-offset: 2px;
+}
+
 @media (max-height: 740px) {
   .periodPage.periodPage {
     height: 100dvh;

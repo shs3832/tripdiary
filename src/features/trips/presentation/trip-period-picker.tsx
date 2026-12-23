@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import type { TripPeriod } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
 import styles from "./trip-form.module.css";
@@ -23,10 +23,12 @@ function displayDate(value: string) {
 
 export function TripPeriodPicker({
   period,
+  currentPeriod,
   onCancel,
   onConfirm,
   backLabel = "새 여행 만들기",
   confirmLabel = "날짜 선택 완료",
+  confirmButtonRef,
   busy = false,
   disabled = false,
   confirmationBlocked = false,
@@ -34,10 +36,12 @@ export function TripPeriodPicker({
   renderLogout,
 }: {
   period: TripPeriod | null;
+  currentPeriod?: TripPeriod | null;
   onCancel: () => void;
   onConfirm: (period: TripPeriod | null) => void;
   backLabel?: string;
   confirmLabel?: string;
+  confirmButtonRef?: Ref<HTMLButtonElement>;
   busy?: boolean;
   disabled?: boolean;
   confirmationBlocked?: boolean;
@@ -58,6 +62,8 @@ export function TripPeriodPicker({
   const firstWeekday = month.getDay();
   const lastDay = new Date(year, monthIndex + 1, 0).getDate();
   const canConfirm = Boolean(startDate && endDate);
+  const isEditing = currentPeriod !== undefined;
+  const hasChanges = startDate !== (currentPeriod?.startDate ?? "") || endDate !== (currentPeriod?.endDate ?? "");
   const datesDisabled = busy || disabled || confirmationBlocked;
   const duration = canConfirm ? Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000) + 1 : 0;
 
@@ -93,9 +99,9 @@ export function TripPeriodPicker({
             <button type="button" className={tripStyles.back} disabled={busy || disabled} onClick={onCancel}>
               <span className={tripStyles.backIcon} aria-hidden="true" /> {backLabel}
             </button>
-            {renderLogout?.(Boolean(startDate))}
+            {renderLogout?.(isEditing ? hasChanges : Boolean(startDate))}
           </header>
-          <h1 ref={heading} tabIndex={-1}>여행 기간 설정</h1>
+          <h1 ref={heading} tabIndex={-1}>{isEditing ? "여행 기간 변경" : "여행 기간 설정"}</h1>
           <p className={styles.intro}>여행 시작일과 종료일을 선택해 주세요.</p>
 
           <div className={styles.dateFields} aria-label="여행 기간" role="group">
@@ -155,8 +161,9 @@ export function TripPeriodPicker({
         )}
 
         <div className={styles.periodActions}>
-          {period && <button type="button" className={styles.clearDates} disabled={datesDisabled} onClick={() => onConfirm(null)}>날짜 미정으로 두기</button>}
-          <button type="button" className={styles.primary} disabled={!canConfirm || datesDisabled} onClick={() => onConfirm({ startDate, endDate })}>
+          {period && !isEditing && <button type="button" className={styles.clearDates} disabled={datesDisabled} onClick={() => onConfirm(null)}>날짜 미정으로 두기</button>}
+          <button ref={confirmButtonRef} type="button" className={styles.primary} disabled={!canConfirm || datesDisabled || (isEditing && !hasChanges)}
+            onClick={() => onConfirm({ startDate, endDate })}>
             {busy ? "기간 확인 중…" : confirmLabel}
           </button>
         </div>

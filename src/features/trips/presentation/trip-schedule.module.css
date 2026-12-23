@@ -102,6 +102,12 @@
   margin-top: 24px;
 }
 
+.scheduleActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
 .day + .day {
   margin-top: 18px;
   padding-top: 12px;

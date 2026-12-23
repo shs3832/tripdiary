@@ -17,11 +17,11 @@ export function DaysPagination({ count, page, onChange }: {
   );
 }
 
-export function TripSchedule({ period, cards, periodSetupDisabled, onSetPeriod }: {
+export function TripSchedule({ period, cards, periodActionDisabled, onOpenPeriod }: {
   period: TripDays | null;
   cards: TripCard[];
-  periodSetupDisabled: boolean;
-  onSetPeriod: (trigger: HTMLButtonElement) => void;
+  periodActionDisabled: boolean;
+  onOpenPeriod: (trigger: HTMLButtonElement) => void;
 }) {
   const [page, setPage] = useState(0);
   if (!period) {
@@ -29,8 +29,8 @@ export function TripSchedule({ period, cards, periodSetupDisabled, onSetPeriod }
       <div className={styles.unset}>
         <h2>여행 날짜가 아직 없어요</h2>
         <p>여행 기간을 정하면 날짜별 일정을 볼 수 있어요.</p>
-        <button type="button" className={styles.setPeriod} disabled={periodSetupDisabled}
-          onClick={(event) => onSetPeriod(event.currentTarget)}>여행 날짜 설정</button>
+        <button type="button" className={styles.setPeriod} disabled={periodActionDisabled}
+          onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 날짜 설정</button>
       </div>
     );
   }
@@ -38,6 +38,10 @@ export function TripSchedule({ period, cards, periodSetupDisabled, onSetPeriod }
   const visiblePage = Math.min(page, Math.ceil(period.count / daysPerPage) - 1);
   return (
     <div className={styles.schedule}>
+      <div className={styles.scheduleActions}>
+        <button type="button" className={styles.setPeriod} disabled={periodActionDisabled}
+          onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 기간 변경</button>
+      </div>
       <DaysPagination count={period.count} page={visiblePage} onChange={setPage} />
       {tripDayPage(period, visiblePage).map((day) => {
         const dayCards = cards.filter(({ scheduledDate }) => scheduledDate === day.date);

@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import type { TripCard, Workspace } from "@/types/trip";
+import type { TripCard, TripPeriod, Workspace } from "@/types/trip";
 import { workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { QuickCardForm } from "../presentation/quick-card-form";
@@ -16,7 +16,7 @@ import { TripPeriodSetup } from "./trip-period-setup";
 import { useQuickCard } from "./use-quick-card";
 import { useWorkspaceUi } from "./workspace-provider";
 
-type PeriodEntry = { from: "schedule" } | { from: "card"; cardId: string };
+type PeriodEntry = { from: "schedule"; initialPeriod?: TripPeriod } | { from: "card"; cardId: string };
 
 type WorkspaceFlow =
   | { step: "period"; entry: PeriodEntry; version: string }
@@ -104,11 +104,16 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   }
 
   function openSchedulePeriod(trigger: HTMLButtonElement) {
-    if (!workspace || period || flow || !canPlace || hasRequestInFlight()) return;
+    if (!workspace || flow || !canPlace || hasRequestInFlight()) return;
+    const { startDate, endDate } = workspace.trip;
     flowTrigger.current = trigger;
     setPlacementNotice(null);
     setPlacementToast(null);
-    setFlow({ step: "period", entry: { from: "schedule" }, version: workspace.version });
+    setFlow({
+      step: "period",
+      entry: { from: "schedule", initialPeriod: startDate && endDate ? { startDate, endDate } : undefined },
+      version: workspace.version,
+    });
   }
 
   function closeFlow(focus: "trigger" | "tab" = "trigger") {
@@ -167,10 +172,11 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         quickCardForm={<QuickCardForm {...quickCard.form} />}
         logout={workspace && <LogoutButton onSignedOut={clearWorkspace} />}
         schedule={workspace && <TripSchedule
+          key={`${workspace.trip.startDate}/${workspace.trip.endDate}`}
           period={period}
           cards={workspace.cards}
-          periodSetupDisabled={!canPlace || flow !== null}
-          onSetPeriod={openSchedulePeriod}
+          periodActionDisabled={!canPlace || flow !== null}
+          onOpenPeriod={openSchedulePeriod}
         />}
         placementDialog={workspace && period && flow?.step === "date" && (
           <PlacementDialog
@@ -186,6 +192,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         <TripPeriodSetup
           tripId={tripId}
           cardId={flow.entry.from === "card" ? flow.entry.cardId : undefined}
+          initialPeriod={flow.entry.from === "schedule" ? flow.entry.initialPeriod : undefined}
           initialVersion={flow.version}
           hasQuickDraft={Boolean(quickCard.form.title.trim())}
           onCancel={closeFlow}

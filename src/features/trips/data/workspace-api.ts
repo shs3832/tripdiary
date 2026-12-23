@@ -71,11 +71,11 @@ export async function previewTripPeriod(tripId: string, period: TripPeriod) {
   return { version: data.version, unassignmentCount: data.unassignmentCount };
 }
 
-export async function saveTripPeriod(tripId: string, period: TripPeriod, version: string) {
+export async function saveTripPeriod(tripId: string, period: TripPeriod, version: string, confirmedUnassignmentCount?: number) {
   const response = await fetch(`/api${workspacePath(tripId)}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json", "Trip-Version": version },
-    body: JSON.stringify(period),
+    body: JSON.stringify({ ...period, confirmedUnassignmentCount }),
     signal: AbortSignal.timeout(requestTimeout),
   });
   return parseWorkspace(response, tripId);
