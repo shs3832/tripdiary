@@ -1,10 +1,9 @@
 import { useRef } from "react";
 import styles from "./trip-schedule.module.css";
 
-export function CardActions({ title, label, onAction }: {
+export function CardActions({ title, actions }: {
   title: string;
-  label: string;
-  onAction: (trigger: HTMLElement) => void;
+  actions: { label: string; disabled?: boolean; onSelect: (trigger: HTMLElement) => void }[];
 }) {
   const details = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
@@ -27,13 +26,17 @@ export function CardActions({ title, label, onAction }: {
       <summary aria-label={`${title} 카드 메뉴`} ref={summary}>
         <span aria-hidden="true"><i /><i /><i /></span>
       </summary>
-      <button type="button" onClick={() => {
-        if (details.current) details.current.open = false;
-        if (summary.current) {
-          summary.current.focus();
-          onAction(summary.current);
-        }
-      }}>{label}</button>
+      <div className={styles.cardActionMenu}>
+        {actions.map(({ label, disabled, onSelect }) => (
+          <button key={label} type="button" disabled={disabled} onClick={() => {
+            if (details.current) details.current.open = false;
+            if (summary.current) {
+              summary.current.focus();
+              onSelect(summary.current);
+            }
+          }}>{label}</button>
+        ))}
+      </div>
     </details>
   );
 }

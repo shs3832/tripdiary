@@ -80,21 +80,34 @@
   background-color: #e5f2f7;
 }
 
-.cardActions button {
+.cardActionMenu {
   position: absolute;
   inset-inline-end: 0;
   top: 100%;
   width: max-content;
   min-width: 140px;
-  min-height: 44px;
-  padding: 10px 14px;
   border: 1px solid #c6d7df;
   border-radius: 12px;
   background: #fff;
+}
+
+.cardActionMenu button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+.cardActionMenu button:disabled {
+  color: #60747f;
+  cursor: default;
 }
 
 .schedule,
@@ -197,7 +210,8 @@
   white-space: pre-wrap;
 }
 
-.card:focus {
+.card:focus,
+.dayHeading h2:focus {
   outline: 2px solid #225a78;
   outline-offset: 2px;
 }
@@ -207,6 +221,15 @@
   padding: 10px 12px;
   border-radius: 8px;
   background: #e5f2f7;
+}
+
+.returnFeedback p {
+  margin: 0;
+}
+
+.returnFeedback a,
+.returnFeedback button {
+  margin: 8px 8px 0 0;
 }
 
 .pagination {

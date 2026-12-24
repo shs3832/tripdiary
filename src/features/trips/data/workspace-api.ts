@@ -106,7 +106,7 @@ export async function createCard(tripId: string, request: { key: string; body: s
 }
 
 async function patchCard(
-  tripId: string, cardId: string, version: string, input: CardEditInput | { scheduledDate: string },
+  tripId: string, cardId: string, version: string, input: CardEditInput | { scheduledDate: string | null },
   endpoint: "" | "/placement",
 ) {
   const response = await fetch(`/api${workspacePath(tripId)}/cards/${encodeURIComponent(cardId)}${endpoint}`, {
@@ -122,6 +122,6 @@ export function saveCard(tripId: string, cardId: string, version: string, input:
   return patchCard(tripId, cardId, version, input, "");
 }
 
-export function placeCard(tripId: string, cardId: string, version: string, scheduledDate: string) {
+export function placeCard(tripId: string, cardId: string, version: string, scheduledDate: string | null) {
   return patchCard(tripId, cardId, version, { scheduledDate }, "/placement");
 }

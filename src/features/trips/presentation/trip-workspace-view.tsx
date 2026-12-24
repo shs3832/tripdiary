@@ -96,7 +96,9 @@ export function TripWorkspaceView({
                         </Link>
                       ) : <span className={noteStyles.cardLink}>{note.title}</span>}
                       {actions.canPlace && (
-                        <CardActions title={note.title} label="일정에 배치" onAction={(trigger) => actions.onPlace(note, trigger)} />
+                        <CardActions title={note.title} actions={[
+                          { label: "일정에 배치", onSelect: (trigger) => actions.onPlace(note, trigger) },
+                        ]} />
                       )}
                     </li>
                   ))}

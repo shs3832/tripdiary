@@ -1,6 +1,7 @@
 import type { TripCard } from "@/types/trip";
 
 export type WorkspaceTab = "notes" | "schedule";
+export type ScheduleFocus = { cardId: string } | { date: string };
 
 export type QuickCardSubmission =
   | { status: "idle" | "saving" | "refreshing" | "added" }

@@ -1,11 +1,12 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { TripCard, Workspace } from "@/types/trip";
 import { signInMessage } from "../data/auth-api";
-import { placeCard, WorkspaceRequestError } from "../data/workspace-api";
-import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
+import { WorkspaceRequestError } from "../data/workspace-api";
+import { reloadWorkspace } from "../data/workspace-query";
 import { PlacementDialogView } from "../presentation/placement-dialog-view";
 import { daysPerPage, tripDayNumber, tripDayPage, tripDays } from "../trip-days";
+import { useCardPlacementMutation } from "./use-card-placement-mutation";
 
 type Notice = {
   message: string;
@@ -34,14 +35,7 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
   const inFlight = useRef(false);
   const client = useQueryClient();
   const tripId = workspace.trip.id;
-  const { queryKey } = workspaceQuery(tripId);
-  const mutation = useMutation({
-    mutationFn: ({ date, version }: { date: string; version: string }) =>
-      placeCard(tripId, card.id, version, date),
-    networkMode: "always",
-    onMutate: () => client.cancelQueries({ queryKey, exact: true }),
-    onSuccess: (latest) => client.setQueryData(queryKey, latest),
-  });
+  const mutation = useCardPlacementMutation(tripId);
   const { period, version } = selection;
   const visiblePage = period ? Math.min(page, Math.ceil(period.count / daysPerPage) - 1) : 0;
   const days = period ? tripDayPage(period, visiblePage) : [];
@@ -113,7 +107,7 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
     inFlight.current = true;
     setNotice(null);
     try {
-      const latest = await mutation.mutateAsync({ date: selected, version });
+      const latest = await mutation.mutateAsync({ cardId: card.id, scheduledDate: selected, version });
       onPlaced(selected, latest, false);
     } catch (error) {
       if (error instanceof WorkspaceRequestError && error.status === 401) {
