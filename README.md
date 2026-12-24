@@ -23,7 +23,7 @@ npm run dev
 - [Google 로그인·내 여행·로그아웃 구현과 검증](docs/auth-trips.md)
 - [새 여행 만들기 결정과 검증](docs/new-trip.md)
 - [여행 노트에 첫 카드 추가](docs/quick-card.md)
-- [미배정 카드 상세 편집](docs/card-edit.md)
+- [카드 상세 편집과 참고 링크 관리](docs/card-edit.md)
 - [미배정 카드의 첫 일정 배치](docs/card-placement.md)
 - [여행 화면 구조 정리와 Pretendard 웹폰트 검증](docs/frontend-structure.md)
 
