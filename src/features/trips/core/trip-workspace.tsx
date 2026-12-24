@@ -6,7 +6,7 @@ import type { TripCard, TripPeriod, Workspace } from "@/types/trip";
 import { workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { QuickCardForm } from "../presentation/quick-card-form";
-import { ReturnCardFeedback, TripSchedule } from "../presentation/trip-schedule";
+import { ScheduleCardFeedback, TripSchedule } from "../presentation/trip-schedule";
 import { TripWorkspaceView } from "../presentation/trip-workspace-view";
 import { daysPerPage, tripDayNumber, tripDays } from "../trip-days";
 import type { ScheduleFocus, WorkspaceTab } from "../workspace-types";
@@ -14,7 +14,7 @@ import { LogoutButton } from "./logout-button";
 import { PlacementDialog } from "./placement-dialog";
 import { TripPeriodSetup } from "./trip-period-setup";
 import { useQuickCard } from "./use-quick-card";
-import { useReturnCardToNotes } from "./use-return-card-to-notes";
+import { useScheduleCardAction } from "./use-schedule-card-action";
 import { useWorkspaceUi } from "./workspace-provider";
 
 type PeriodEntry = { from: "schedule"; initialPeriod?: TripPeriod } | { from: "card"; cardId: string };
@@ -39,12 +39,23 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const flowTrigger = useRef<HTMLElement | null>(null);
   const returnFocus = useRef<"trigger" | "tab" | null>(null);
   const {
-    busy: returningCard, notice: returnNotice, hasRequestInFlight: hasReturnInFlight, returnToNotes, retry: retryReturn,
-  } = useReturnCardToNotes(tripId, (originalDate, verified) => {
-    setScheduleFocus({ date: originalDate });
-    setPlacementToast(verified ? "최신 여행 노트에서 카드를 확인했어요." : "카드를 여행 노트로 돌렸어요.");
+    busy: savingPlacement, notice: scheduleNotice, hasRequestInFlight: hasPlacementInFlight, changePlacement, retry,
+  } = useScheduleCardAction(tripId, (action, latest, verified) => {
+    if (action.kind === "return") {
+      setScheduleFocus({ date: action.originalDate });
+      setPlacementToast(verified ? "최신 여행 노트에서 카드를 확인했어요." : "카드를 여행 노트로 돌렸어요.");
+      return;
+    }
+    const latestPeriod = tripDays(latest.trip);
+    const dayNumber = latestPeriod ? tripDayNumber(latestPeriod, action.originalDate) : null;
+    if (dayNumber !== null) {
+      const { startDate, endDate } = latest.trip;
+      setSchedulePage({ period: `${startDate}/${endDate}`, index: Math.floor((dayNumber - 1) / daysPerPage) });
+    }
+    setScheduleFocus({ cardId: action.cardId });
+    setPlacementToast(verified ? "최신 일정에서 카드 순서를 확인했어요." : "카드 순서를 변경했어요.");
   });
-  const workspaceActionOpen = flow !== null || returningCard;
+  const workspaceActionOpen = flow !== null || savingPlacement;
   const quickCard = useQuickCard({
     tripId,
     workspaceActionOpen,
@@ -65,7 +76,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
 
   useEffect(() => {
     function refreshAfterBack(event: PageTransitionEvent) {
-      if (event.persisted && !workspaceActionOpen && !hasRequestInFlight() && !hasReturnInFlight()) {
+      if (event.persisted && !workspaceActionOpen && !hasRequestInFlight() && !hasPlacementInFlight()) {
         void reloadWorkspace(queryClient, tripId).catch((error: unknown) => {
           if (error instanceof WorkspaceRequestError && error.status === 401) window.location.replace("/login");
         });
@@ -74,7 +85,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
 
     window.addEventListener("pageshow", refreshAfterBack);
     return () => window.removeEventListener("pageshow", refreshAfterBack);
-  }, [queryClient, tripId, hasRequestInFlight, hasReturnInFlight, workspaceActionOpen]);
+  }, [queryClient, tripId, hasRequestInFlight, hasPlacementInFlight, workspaceActionOpen]);
 
   useEffect(() => {
     if (placementToast === null) return;
@@ -104,7 +115,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   }
 
   function openPlacement(card: TripCard, trigger: HTMLElement) {
-    if (!workspace || flow || !canPlace || hasRequestInFlight() || hasReturnInFlight()) return;
+    if (!workspace || flow || !canPlace || hasRequestInFlight() || hasPlacementInFlight()) return;
     if (card.scheduledDate !== null && !period) return;
     flowTrigger.current = trigger;
     setPlacementNotice(null);
@@ -116,7 +127,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   }
 
   function openSchedulePeriod(trigger: HTMLButtonElement) {
-    if (!workspace || flow || !canPlace || hasRequestInFlight() || hasReturnInFlight()) return;
+    if (!workspace || flow || !canPlace || hasRequestInFlight() || hasPlacementInFlight()) return;
     const { startDate, endDate } = workspace.trip;
     flowTrigger.current = trigger;
     setPlacementNotice(null);
@@ -128,18 +139,23 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     });
   }
 
-  function returnScheduledCard(card: TripCard) {
-    if (!workspace || flow || !canPlace || hasRequestInFlight() || hasReturnInFlight()) return;
+  function changeScheduledCard(card: TripCard, action: { kind: "return" } | { kind: "reorder"; beforeCardId: string | null }) {
+    if (!workspace || flow || !canPlace || hasRequestInFlight() || hasPlacementInFlight()) return;
     if (card.scheduledDate === null) return;
+    if (action.kind === "reorder") {
+      const dayCards = workspace.cards.filter((item) => item.scheduledDate === card.scheduledDate);
+      const index = dayCards.findIndex((item) => item.id === card.id);
+      if (index < 0 || (dayCards[index + 1]?.id ?? null) === action.beforeCardId) return;
+    }
     setPlacementToast(null);
     setScheduleFocus(null);
-    returnToNotes({ cardId: card.id, originalDate: card.scheduledDate, version: workspace.version });
+    changePlacement({ ...action, cardId: card.id, originalDate: card.scheduledDate, version: workspace.version });
   }
 
-  function retryReturningCard() {
-    if (flow || !canPlace || hasRequestInFlight() || hasReturnInFlight()) return;
+  function retryScheduleCardAction() {
+    if (flow || !canPlace || hasRequestInFlight() || hasPlacementInFlight()) return;
     setPlacementToast(null);
-    retryReturn();
+    retry();
   }
 
   function closeFlow(focus: "trigger" | "tab" = "trigger") {
@@ -209,8 +225,8 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         notesTabRef={notesTab}
         scheduleTabRef={scheduleTab}
         actions={{
-          canOpenEditor: canOpenEditor && !returningCard,
-          canPlace: canPlace && !returningCard,
+          canOpenEditor: canOpenEditor && !savingPlacement,
+          canPlace: canPlace && !savingPlacement,
           onOpenEditor: setEditorFromNotes,
           onPlace: openPlacement,
         }}
@@ -218,30 +234,34 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         placementToast={placementToast}
         cardAdded={quickCard.added}
         quickCardForm={<QuickCardForm {...quickCard.form} />}
-        logout={workspace && <LogoutButton disabled={returningCard} onSignedOut={clearWorkspace} />}
+        logout={workspace && <LogoutButton disabled={savingPlacement} onSignedOut={clearWorkspace} />}
         schedule={workspace && (
           <>
-            <ReturnCardFeedback
-              busy={returningCard}
-              message={returnNotice?.message}
-              signIn={returnNotice?.kind === "save" || returnNotice?.kind === "verify" ? returnNotice.signIn : undefined}
-              retryLabel={returnNotice?.kind === "verify" ? "배치 상태 다시 확인" :
-                returnNotice?.kind === "save" ? "여행 노트로 다시 돌리기" : undefined}
+            <ScheduleCardFeedback
+              busy={savingPlacement}
+              message={scheduleNotice?.message}
+              signIn={scheduleNotice?.kind === "save" || scheduleNotice?.kind === "verify" ? scheduleNotice.signIn : undefined}
+              retryLabel={scheduleNotice?.kind === "verify" ? "배치 상태 다시 확인" :
+                scheduleNotice?.kind === "save"
+                  ? (scheduleNotice.attempt.kind === "return" ? "여행 노트로 다시 돌리기" : "순서 변경 다시 시도")
+                  : undefined}
               retryDisabled={!canPlace || workspaceActionOpen}
-              onRetry={retryReturningCard}
+              onRetry={retryScheduleCardAction}
             />
             <TripSchedule
               period={period}
               cards={workspace.cards}
+              version={workspace.version}
               page={schedulePage?.period === periodKey ? schedulePage.index : 0}
               focusTarget={scheduleFocus}
               actionsDisabled={!canPlace}
-              savingReturn={returningCard}
-              returnNeedsVerification={returnNotice?.kind === "verify"}
+              savingPlacement={savingPlacement}
+              placementNeedsVerification={scheduleNotice?.kind === "verify"}
               onPageChange={(index) => setSchedulePage({ period: periodKey, index })}
               onOpenPeriod={openSchedulePeriod}
               onMoveCard={openPlacement}
-              onReturnCard={returnScheduledCard}
+              onReturnCard={(card) => changeScheduledCard(card, { kind: "return" })}
+              onReorderCard={(card, beforeCardId) => changeScheduledCard(card, { kind: "reorder", beforeCardId })}
             />
           </>
         )}

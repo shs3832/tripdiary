@@ -5,52 +5,57 @@ import { daysPerPage, tripDayPage, type TripDays } from "../trip-days";
 import type { ScheduleFocus } from "../workspace-types";
 import { CardActions } from "./card-actions";
 import styles from "./trip-schedule.module.css";
+import { useScheduleCardDrag } from "./use-schedule-card-drag";
 
-export function DaysPagination({ count, page, onChange }: {
-  count: number; page: number; onChange: (page: number) => void;
+export function DaysPagination({ count, page, disabled, onChange }: {
+  count: number; page: number; disabled?: boolean; onChange: (page: number) => void;
 }) {
   const pageCount = Math.ceil(count / daysPerPage);
   if (pageCount <= 1) return null;
   return (
     <nav className={styles.pagination} aria-label="여행 날짜 목록">
-      <button type="button" disabled={page === 0} onClick={() => onChange(page - 1)}>이전 날짜</button>
+      <button type="button" disabled={disabled || page === 0} onClick={() => onChange(page - 1)}>이전 날짜</button>
       <span>DAY {page * daysPerPage + 1}–{Math.min((page + 1) * daysPerPage, count)}</span>
-      <button type="button" disabled={page >= pageCount - 1} onClick={() => onChange(page + 1)}>다음 날짜</button>
+      <button type="button" disabled={disabled || page >= pageCount - 1} onClick={() => onChange(page + 1)}>다음 날짜</button>
     </nav>
   );
 }
 
 export function TripSchedule({
-  period, cards, page, focusTarget, actionsDisabled, savingReturn, returnNeedsVerification,
-  onPageChange, onOpenPeriod, onMoveCard, onReturnCard,
+  period, cards, version, page, focusTarget, actionsDisabled, savingPlacement, placementNeedsVerification,
+  onPageChange, onOpenPeriod, onMoveCard, onReturnCard, onReorderCard,
 }: {
   period: TripDays | null;
   cards: TripCard[];
+  version: string;
   page: number;
   focusTarget: ScheduleFocus | null;
   actionsDisabled: boolean;
-  savingReturn: boolean;
-  returnNeedsVerification: boolean;
+  savingPlacement: boolean;
+  placementNeedsVerification: boolean;
   onPageChange: (page: number) => void;
   onOpenPeriod: (trigger: HTMLButtonElement) => void;
   onMoveCard: (card: TripCard, trigger: HTMLElement) => void;
   onReturnCard: (card: TripCard) => void;
+  onReorderCard: (card: TripCard, beforeCardId: string | null) => void;
 }) {
+  const canReorder = !actionsDisabled && !savingPlacement && !placementNeedsVerification;
+  const drag = useScheduleCardDrag(version, canReorder, onReorderCard);
   const movedCard = useRef<HTMLLIElement>(null);
   const originalDay = useRef<HTMLHeadingElement>(null);
   const periodAction = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!focusTarget || savingReturn) return;
+    if (!focusTarget || savingPlacement) return;
     if ("cardId" in focusTarget) movedCard.current?.focus();
     else (originalDay.current ?? periodAction.current)?.focus();
-  }, [focusTarget, savingReturn]);
+  }, [focusTarget, savingPlacement]);
 
   if (!period) {
     return (
       <div className={styles.unset}>
         <h2>여행 날짜가 아직 없어요</h2>
         <p>여행 기간을 정하면 날짜별 일정을 볼 수 있어요.</p>
-        <button type="button" className={styles.setPeriod} ref={periodAction} disabled={actionsDisabled || savingReturn}
+        <button type="button" className={styles.setPeriod} ref={periodAction} disabled={actionsDisabled || savingPlacement}
           onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 날짜 설정</button>
       </div>
     );
@@ -60,10 +65,10 @@ export function TripSchedule({
   return (
     <div className={styles.schedule}>
       <div className={styles.scheduleActions}>
-        <button type="button" className={styles.setPeriod} ref={periodAction} disabled={actionsDisabled || savingReturn}
+        <button type="button" className={styles.setPeriod} ref={periodAction} disabled={actionsDisabled || savingPlacement}
           onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 기간 변경</button>
       </div>
-      <DaysPagination count={period.count} page={visiblePage} onChange={onPageChange} />
+      <DaysPagination count={period.count} page={visiblePage} disabled={savingPlacement} onChange={onPageChange} />
       {tripDayPage(period, visiblePage).map((day) => {
         const dayCards = cards.filter(({ scheduledDate }) => scheduledDate === day.date);
         return (
@@ -76,9 +81,11 @@ export function TripSchedule({
               <span>{dayCards.length}개</span>
             </div>
             {dayCards.length ? (
-              <ul className={styles.cards}>
-                {dayCards.map((card) => (
+              <ul className={styles.cards} onDragLeave={drag.leave}
+                onDragOver={(event) => drag.over(event, dayCards)} onDrop={(event) => drag.drop(event, dayCards)}>
+                {dayCards.map((card, index) => (
                   <li key={card.id} className={styles.card} tabIndex={-1}
+                    data-drop-edge={drag.activeDrag?.target?.cardId === card.id ? drag.activeDrag.target.edge : undefined}
                     ref={focusTarget && "cardId" in focusTarget && focusTarget.cardId === card.id ? movedCard : undefined}>
                     <div>
                       <strong>{card.title}</strong>
@@ -86,10 +93,20 @@ export function TripSchedule({
                       {card.links.length > 0 && <p>참고 링크 {card.links.length}개</p>}
                     </div>
                     {!actionsDisabled && (
-                      <CardActions title={card.title} actions={[
-                        { label: "날짜 변경", disabled: savingReturn, onSelect: (trigger) => onMoveCard(card, trigger) },
-                        { label: "여행 노트로 돌리기", disabled: savingReturn || returnNeedsVerification, onSelect: () => onReturnCard(card) },
-                      ]} />
+                      <div className={styles.cardControls}>
+                        {dayCards.length > 1 && (
+                          <span className={styles.dragHandle} draggable={canReorder} aria-hidden="true"
+                            title="끌어서 순서 변경" onDragStart={(event) => drag.start(event, card)} onDragEnd={drag.end} />
+                        )}
+                        <CardActions title={card.title} actions={[
+                          { label: "날짜 변경", disabled: savingPlacement, onSelect: (trigger) => onMoveCard(card, trigger) },
+                          { label: "여행 노트로 돌리기", disabled: !canReorder, onSelect: () => onReturnCard(card) },
+                          { label: "위로 이동", disabled: !canReorder || index === 0,
+                            onSelect: () => onReorderCard(card, dayCards[index - 1].id) },
+                          { label: "아래로 이동", disabled: !canReorder || index === dayCards.length - 1,
+                            onSelect: () => onReorderCard(card, dayCards[index + 2]?.id ?? null) },
+                        ]} />
+                      </div>
                     )}
                   </li>
                 ))}
@@ -107,7 +124,7 @@ export function TripSchedule({
   );
 }
 
-export function ReturnCardFeedback({ busy, message, signIn, retryLabel, retryDisabled, onRetry }: {
+export function ScheduleCardFeedback({ busy, message, signIn, retryLabel, retryDisabled, onRetry }: {
   busy: boolean;
   message?: string;
   signIn?: boolean;
@@ -128,7 +145,7 @@ export function ReturnCardFeedback({ busy, message, signIn, retryLabel, retryDis
   if (!message) return null;
 
   return (
-    <div className={`${styles.periodNotice} ${styles.returnFeedback}`}>
+    <div className={`${styles.periodNotice} ${styles.scheduleFeedback}`}>
       <p ref={alert} tabIndex={-1} role="alert">{message}</p>
       {signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
       {retryLabel && (

@@ -198,6 +198,7 @@
 }
 
 .card {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
@@ -208,6 +209,59 @@
   background: #fff;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.cardControls {
+  display: flex;
+  align-items: center;
+}
+
+.dragHandle {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dragHandle {
+    display: grid;
+    width: 32px;
+    height: 44px;
+    place-items: center;
+    user-select: none;
+  }
+
+  .dragHandle[draggable="true"] {
+    cursor: grab;
+  }
+
+  .dragHandle[draggable="false"] {
+    opacity: 0.5;
+  }
+
+  .dragHandle::before {
+    width: 12px;
+    height: 18px;
+    background: radial-gradient(circle, #4b626c 1px, transparent 1.5px) 0 0 / 6px 6px;
+    content: "";
+  }
+}
+
+.card[data-drop-edge]::before {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: #225a78;
+  pointer-events: none;
+  content: "";
+}
+
+.card[data-drop-edge="before"]::before {
+  top: -6px;
+}
+
+.card[data-drop-edge="after"]::before {
+  bottom: -6px;
 }
 
 .card:focus,
@@ -223,12 +277,12 @@
   background: #e5f2f7;
 }
 
-.returnFeedback p {
+.scheduleFeedback p {
   margin: 0;
 }
 
-.returnFeedback a,
-.returnFeedback button {
+.scheduleFeedback a,
+.scheduleFeedback button {
   margin: 8px 8px 0 0;
 }
 

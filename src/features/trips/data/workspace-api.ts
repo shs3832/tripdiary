@@ -105,8 +105,10 @@ export async function createCard(tripId: string, request: { key: string; body: s
   return { status, titleError: typeof titleError === "string" ? titleError : undefined };
 }
 
+type CardPlacementInput = { scheduledDate: string | null; beforeCardId?: string | null };
+
 async function patchCard(
-  tripId: string, cardId: string, version: string, input: CardEditInput | { scheduledDate: string | null },
+  tripId: string, cardId: string, version: string, input: CardEditInput | CardPlacementInput,
   endpoint: "" | "/placement",
 ) {
   const response = await fetch(`/api${workspacePath(tripId)}/cards/${encodeURIComponent(cardId)}${endpoint}`, {
@@ -122,6 +124,8 @@ export function saveCard(tripId: string, cardId: string, version: string, input:
   return patchCard(tripId, cardId, version, input, "");
 }
 
-export function placeCard(tripId: string, cardId: string, version: string, scheduledDate: string | null) {
-  return patchCard(tripId, cardId, version, { scheduledDate }, "/placement");
+export function placeCard(
+  tripId: string, cardId: string, version: string, scheduledDate: string | null, beforeCardId?: string | null,
+) {
+  return patchCard(tripId, cardId, version, { scheduledDate, beforeCardId }, "/placement");
 }
