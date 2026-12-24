@@ -6,16 +6,16 @@ import { type RefObject, useCallback, useEffect, useRef } from "react";
 const historyMarker = "tripDiaryCardEditGuard";
 
 export function useEditorNavigation(
-  notesHref: string, fromNotes: boolean, dirty: boolean, busy: boolean, dialog: RefObject<HTMLDialogElement | null>,
+  workspaceHref: string, fromWorkspace: boolean, dirty: boolean, busy: boolean, dialog: RefObject<HTMLDialogElement | null>,
 ) {
   const router = useRouter();
   const guardActive = useRef(false);
   const leaving = useRef(false);
 
-  const goToNotes = useCallback(() => {
-    if (fromNotes) router.back();
-    else router.replace(notesHref);
-  }, [fromNotes, notesHref, router]);
+  const goToWorkspace = useCallback(() => {
+    if (fromWorkspace) router.back();
+    else router.replace(workspaceHref);
+  }, [fromWorkspace, workspaceHref, router]);
 
   const protectHistory = useCallback(() => {
     if (!window.history.state?.[historyMarker]) {
@@ -27,8 +27,8 @@ export function useEditorNavigation(
   const leave = useCallback(() => {
     leaving.current = true;
     if (guardActive.current && window.history.state?.[historyMarker]) window.history.back();
-    else goToNotes();
-  }, [goToNotes]);
+    else goToWorkspace();
+  }, [goToWorkspace]);
 
   const requestLeave = useCallback(() => {
     if (busy) return;
@@ -54,7 +54,7 @@ export function useEditorNavigation(
       }
       guardActive.current = false;
       leaving.current = true;
-      goToNotes();
+      goToWorkspace();
     }
 
     function confirmUnload(event: BeforeUnloadEvent) {
@@ -69,7 +69,7 @@ export function useEditorNavigation(
       window.removeEventListener("popstate", handleBack);
       window.removeEventListener("beforeunload", confirmUnload);
     };
-  }, [busy, dialog, dirty, goToNotes, protectHistory]);
+  }, [busy, dialog, dirty, goToWorkspace, protectHistory]);
 
   return { allowDocumentExit, leave, protectHistory, requestLeave };
 }

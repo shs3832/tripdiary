@@ -23,7 +23,7 @@ export function DaysPagination({ count, page, disabled, onChange }: {
 
 export function TripSchedule({
   period, cards, version, page, focusTarget, actionsDisabled, savingPlacement, placementNeedsVerification,
-  onPageChange, onOpenPeriod, onMoveCard, onReturnCard, onReorderCard,
+  editCard, onPageChange, onOpenPeriod, onMoveCard, onReturnCard, onReorderCard,
 }: {
   period: TripDays | null;
   cards: TripCard[];
@@ -33,6 +33,7 @@ export function TripSchedule({
   actionsDisabled: boolean;
   savingPlacement: boolean;
   placementNeedsVerification: boolean;
+  editCard?: { tripHref: string; onOpen: (card: TripCard) => void };
   onPageChange: (page: number) => void;
   onOpenPeriod: (trigger: HTMLButtonElement) => void;
   onMoveCard: (card: TripCard, trigger: HTMLElement) => void;
@@ -83,33 +84,43 @@ export function TripSchedule({
             {dayCards.length ? (
               <ul className={styles.cards} onDragLeave={drag.leave}
                 onDragOver={(event) => drag.over(event, dayCards)} onDrop={(event) => drag.drop(event, dayCards)}>
-                {dayCards.map((card, index) => (
-                  <li key={card.id} className={styles.card} tabIndex={-1}
-                    data-drop-edge={drag.activeDrag?.target?.cardId === card.id ? drag.activeDrag.target.edge : undefined}
-                    ref={focusTarget && "cardId" in focusTarget && focusTarget.cardId === card.id ? movedCard : undefined}>
-                    <div>
+                {dayCards.map((card, index) => {
+                  const content = (
+                    <>
                       <strong>{card.title}</strong>
                       {card.content && <p>{card.content}</p>}
                       {card.links.length > 0 && <p>참고 링크 {card.links.length}개</p>}
-                    </div>
-                    {!actionsDisabled && (
-                      <div className={styles.cardControls}>
-                        {dayCards.length > 1 && (
-                          <span className={styles.dragHandle} draggable={canReorder} aria-hidden="true"
-                            title="끌어서 순서 변경" onDragStart={(event) => drag.start(event, card)} onDragEnd={drag.end} />
-                        )}
-                        <CardActions title={card.title} actions={[
-                          { label: "날짜 변경", disabled: savingPlacement, onSelect: (trigger) => onMoveCard(card, trigger) },
-                          { label: "여행 노트로 돌리기", disabled: !canReorder, onSelect: () => onReturnCard(card) },
-                          { label: "위로 이동", disabled: !canReorder || index === 0,
-                            onSelect: () => onReorderCard(card, dayCards[index - 1].id) },
-                          { label: "아래로 이동", disabled: !canReorder || index === dayCards.length - 1,
-                            onSelect: () => onReorderCard(card, dayCards[index + 2]?.id ?? null) },
-                        ]} />
-                      </div>
-                    )}
-                  </li>
-                ))}
+                    </>
+                  );
+                  return (
+                    <li key={card.id} className={styles.card} tabIndex={-1}
+                      data-drop-edge={drag.activeDrag?.target?.cardId === card.id ? drag.activeDrag.target.edge : undefined}
+                      ref={focusTarget && "cardId" in focusTarget && focusTarget.cardId === card.id ? movedCard : undefined}>
+                      {editCard ? (
+                        <Link className={styles.editLink} href={`${editCard.tripHref}/cards/${encodeURIComponent(card.id)}/edit`}
+                          onNavigate={() => editCard.onOpen(card)}>
+                          {content}
+                        </Link>
+                      ) : <div>{content}</div>}
+                      {!actionsDisabled && (
+                        <div className={styles.cardControls}>
+                          {dayCards.length > 1 && (
+                            <span className={styles.dragHandle} draggable={canReorder} aria-hidden="true"
+                              title="끌어서 순서 변경" onDragStart={(event) => drag.start(event, card)} onDragEnd={drag.end} />
+                          )}
+                          <CardActions title={card.title} actions={[
+                            { label: "날짜 변경", disabled: savingPlacement, onSelect: (trigger) => onMoveCard(card, trigger) },
+                            { label: "여행 노트로 돌리기", disabled: !canReorder, onSelect: () => onReturnCard(card) },
+                            { label: "위로 이동", disabled: !canReorder || index === 0,
+                              onSelect: () => onReorderCard(card, dayCards[index - 1].id) },
+                            { label: "아래로 이동", disabled: !canReorder || index === dayCards.length - 1,
+                              onSelect: () => onReorderCard(card, dayCards[index + 2]?.id ?? null) },
+                          ]} />
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <div className={styles.empty}>

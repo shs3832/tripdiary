@@ -33,7 +33,7 @@
   line-height: 1.45;
 }
 
-.field textarea {
+.field :is(textarea, input) {
   box-sizing: border-box;
   width: 100%;
   padding: 10px 12px;
@@ -43,7 +43,14 @@
   color: #203f4c;
   font: inherit;
   line-height: 1.5;
+}
+
+.field textarea {
   resize: vertical;
+}
+
+.field input {
+  min-height: 48px;
 }
 
 .title {
@@ -55,8 +62,62 @@
   min-height: 120px;
 }
 
-.field textarea[aria-invalid="true"] {
+.field :is(textarea, input)[aria-invalid="true"] {
   border-color: #a12626;
+}
+
+.links,
+.linkRow {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.links {
+  padding: 0;
+  border: 0;
+}
+
+.links legend {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.links > legend {
+  margin-bottom: 8px;
+}
+
+.linkRow {
+  padding: 12px;
+  border: 1px solid #c6d7df;
+  border-radius: 12px;
+}
+
+.linkRow legend {
+  padding-inline: 4px;
+  color: #4b626c;
+}
+
+.linkActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.linkActions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #225a78;
+  overflow-wrap: anywhere;
+}
+
+.linkActions button {
+  margin-inline-start: auto;
 }
 
 .hint,
@@ -117,7 +178,7 @@
   cursor: default;
 }
 
-.content :is(a, button, textarea):focus-visible {
+.content :is(a, button, textarea, input):focus-visible {
   outline: 2px solid #225a78;
   outline-offset: 2px;
 }
@@ -143,6 +204,11 @@
   margin: 0 0 10px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.review ul {
+  margin: 0;
+  padding-inline-start: 20px;
 }
 
 .dialog {

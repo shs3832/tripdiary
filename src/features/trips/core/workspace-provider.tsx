@@ -3,12 +3,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { createStore, type StoreApi, useStore } from "zustand";
+import type { CardEditorOrigin } from "../workspace-types";
 
 type WorkspaceUi = {
   quickTitle: string;
   setQuickTitle: (title: string) => void;
-  editorFromNotes: string | null;
-  setEditorFromNotes: (cardId: string | null) => void;
+  editorOrigin: CardEditorOrigin | null;
+  setEditorOrigin: (origin: CardEditorOrigin | null) => void;
 };
 
 const WorkspaceUiContext = createContext<StoreApi<WorkspaceUi> | null>(null);
@@ -18,8 +19,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [store] = useState(() => createStore<WorkspaceUi>()((set) => ({
     quickTitle: "",
     setQuickTitle: (quickTitle) => set({ quickTitle }),
-    editorFromNotes: null,
-    setEditorFromNotes: (editorFromNotes) => set({ editorFromNotes }),
+    editorOrigin: null,
+    setEditorOrigin: (editorOrigin) => set({ editorOrigin }),
   })));
 
   return (

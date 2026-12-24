@@ -18,4 +18,5 @@ export type TripCard = {
 
 export type Workspace = { trip: TripSummary; version: string; cards: TripCard[] };
 export type TripPeriod = { startDate: string; endDate: string };
-export type CardEditInput = Pick<TripCard, "title" | "content" | "links">;
+export type CardLinkInput = Omit<CardLink, "id"> & { id?: string };
+export type CardEditInput = Pick<TripCard, "title" | "content"> & { links: CardLinkInput[] };

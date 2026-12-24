@@ -27,13 +27,27 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const queryClient = useQueryClient();
   const query = useQuery(workspaceQuery(tripId));
   const clearQuickTitle = useWorkspaceUi((state) => state.setQuickTitle);
-  const setEditorFromNotes = useWorkspaceUi((state) => state.setEditorFromNotes);
-  const [tab, setTab] = useState<WorkspaceTab>("notes");
+  const editorOrigin = useWorkspaceUi((state) => state.editorOrigin);
+  const setEditorOrigin = useWorkspaceUi((state) => state.setEditorOrigin);
+  const [tab, setTab] = useState<WorkspaceTab>(() => editorOrigin?.scheduledDate ? "schedule" : "notes");
   const [flow, setFlow] = useState<WorkspaceFlow | null>(null);
   const [placementToast, setPlacementToast] = useState<string | null>(null);
   const [placementNotice, setPlacementNotice] = useState<string | null>(null);
-  const [schedulePage, setSchedulePage] = useState<{ period: string; index: number } | null>(null);
-  const [scheduleFocus, setScheduleFocus] = useState<ScheduleFocus | null>(null);
+  const [schedulePage, setSchedulePage] = useState<{ period: string; index: number } | null>(() => {
+    const trip = query.data?.trip;
+    if (!trip || !editorOrigin?.scheduledDate) return null;
+    const period = tripDays(trip);
+    const day = period ? tripDayNumber(period, editorOrigin.scheduledDate) : null;
+    return day === null ? null : {
+      period: `${trip.startDate}/${trip.endDate}`,
+      index: Math.floor((day - 1) / daysPerPage),
+    };
+  });
+  const [scheduleFocus, setScheduleFocus] = useState<ScheduleFocus | null>(() => {
+    if (!editorOrigin?.scheduledDate) return null;
+    const card = query.data?.cards.find(({ id }) => id === editorOrigin.cardId);
+    return card?.scheduledDate === editorOrigin.scheduledDate ? { cardId: card.id } : { date: editorOrigin.scheduledDate };
+  });
   const notesTab = useRef<HTMLButtonElement>(null);
   const scheduleTab = useRef<HTMLButtonElement>(null);
   const flowTrigger = useRef<HTMLElement | null>(null);
@@ -70,6 +84,11 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const period = workspace ? tripDays(workspace.trip) : null;
   const periodKey = `${workspace?.trip.startDate}/${workspace?.trip.endDate}`;
   const notes = workspace?.cards.filter((card) => card.scheduledDate === null) ?? [];
+  useEffect(() => {
+    // Each editor entry is consumed by the next workspace mount.
+    setEditorOrigin(null);
+  }, [setEditorOrigin]);
+
   useEffect(() => {
     if (!query.data && responseStatus === 401) window.location.replace("/login");
   }, [query.data, responseStatus]);
@@ -227,7 +246,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         actions={{
           canOpenEditor: canOpenEditor && !savingPlacement,
           canPlace: canPlace && !savingPlacement,
-          onOpenEditor: setEditorFromNotes,
+          onOpenEditor: (cardId) => setEditorOrigin({ cardId, scheduledDate: null }),
           onPlace: openPlacement,
         }}
         placementNotice={placementNotice}
@@ -257,6 +276,10 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
               actionsDisabled={!canPlace}
               savingPlacement={savingPlacement}
               placementNeedsVerification={scheduleNotice?.kind === "verify"}
+              editCard={canOpenEditor && !savingPlacement ? {
+                tripHref: workspacePath(tripId),
+                onOpen: (card) => setEditorOrigin({ cardId: card.id, scheduledDate: card.scheduledDate }),
+              } : undefined}
               onPageChange={(index) => setSchedulePage({ period: periodKey, index })}
               onOpenPeriod={openSchedulePeriod}
               onMoveCard={openPlacement}

@@ -3,32 +3,38 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { CardEditInput, TripSummary, Workspace } from "@/types/trip";
+import { cardLinkHostname, draftCardLink, reviewLinkDrafts, savedLinksMatch } from "../card-links";
 import { signInMessage } from "../data/auth-api";
 import { saveCard, workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { CardEditorStatus, CardEditorView } from "../presentation/card-editor-view";
+import { tripCardDayLabel } from "../trip-days";
 import type { CardEditBase, CardEditNotice, CardEditVerification } from "../workspace-types";
 import { LogoutButton } from "./logout-button";
 import { useEditorNavigation } from "./use-editor-navigation";
 import { useWorkspaceUi } from "./workspace-provider";
 
-function findNote(workspace: Workspace, cardId: string): CardEditBase | null {
-  const card = workspace.cards.find((item) => item.id === cardId && item.scheduledDate === null);
+function findCard(workspace: Workspace, cardId: string): CardEditBase | null {
+  const card = workspace.cards.find((item) => item.id === cardId);
   return card ? { card, version: workspace.version } : null;
 }
 
 export function CardEditor({ tripId, cardId }: { tripId: string; cardId: string }) {
   const query = useQuery(workspaceQuery(tripId));
+  const origin = useWorkspaceUi((state) => state.editorOrigin);
+  const fromWorkspace = origin?.cardId === cardId;
+  const backLabel = fromWorkspace && origin.scheduledDate ? "일정" : "여행 노트";
   const responseStatus = query.error instanceof WorkspaceRequestError ? query.error.status : null;
   useEffect(() => {
     if (!query.data && responseStatus === 401) window.location.replace("/login");
   }, [query.data, responseStatus]);
 
-  if (query.data) return <LoadedEditor workspace={query.data} cardId={cardId} />;
+  if (query.data) return <LoadedEditor workspace={query.data} cardId={cardId} backLabel={backLabel} fromWorkspace={fromWorkspace} />;
 
   return (
     <CardEditorStatus
-      notesHref={workspacePath(tripId)}
+      workspaceHref={workspacePath(tripId)}
+      backLabel={backLabel}
       status={query.isPending || query.isFetching ? "loading" : "error"}
       message={responseStatus === 404 ? "여행을 찾을 수 없어요." : "카드를 불러오지 못했어요."}
       onRetry={responseStatus !== 404 && responseStatus !== 401 ? () => void query.refetch() : undefined}
@@ -36,30 +42,36 @@ export function CardEditor({ tripId, cardId }: { tripId: string; cardId: string 
   );
 }
 
-function LoadedEditor({ workspace, cardId }: { workspace: Workspace; cardId: string }) {
-  const [initial] = useState(() => findNote(workspace, cardId));
-  if (initial) return <CardEditForm initial={initial} trip={workspace.trip} />;
+function LoadedEditor({ workspace, cardId, backLabel, fromWorkspace }: {
+  workspace: Workspace; cardId: string; backLabel: string; fromWorkspace: boolean;
+}) {
+  const [initial] = useState(() => findCard(workspace, cardId));
+  if (initial) return <CardEditForm initial={initial} trip={workspace.trip} backLabel={backLabel} fromWorkspace={fromWorkspace} />;
   return (
     <CardEditorStatus
-      notesHref={workspacePath(workspace.trip.id)}
+      workspaceHref={workspacePath(workspace.trip.id)}
+      backLabel={backLabel}
       status="missing-card"
-      message="미배정 노트에서 카드를 찾을 수 없어요."
+      message="이 여행에서 카드를 찾을 수 없어요."
     />
   );
 }
 
-function CardEditForm({ initial, trip }: { initial: CardEditBase; trip: TripSummary }) {
+function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
+  initial: CardEditBase; trip: TripSummary; backLabel: string; fromWorkspace: boolean;
+}) {
   const client = useQueryClient();
   const options = workspaceQuery(trip.id);
   const [base, setBase] = useState(initial);
   const [title, setTitle] = useState(initial.card.title);
   const [content, setContent] = useState(initial.card.content ?? "");
+  const [links, setLinks] = useState(() => initial.card.links.map(draftCardLink));
+  const nextLinkKey = useRef(0);
   const [notice, setNotice] = useState<CardEditNotice | null>(null);
   const [checking, setChecking] = useState(false);
   const inFlight = useRef(false);
   const leaveDialog = useRef<HTMLDialogElement>(null);
   const draftAtSave = useRef<CardEditInput | null>(null);
-  const fromNotes = useWorkspaceUi((state) => state.editorFromNotes === initial.card.id);
   const clearQuickTitle = useWorkspaceUi((state) => state.setQuickTitle);
   const mutation = useMutation({
     mutationFn: ({ input, version }: { input: CardEditInput; version: string }) =>
@@ -68,21 +80,27 @@ function CardEditForm({ initial, trip }: { initial: CardEditBase; trip: TripSumm
     onMutate: () => client.cancelQueries({ queryKey: options.queryKey, exact: true }),
     onSuccess: (workspace) => client.setQueryData(options.queryKey, workspace),
   });
-  const dirty = title !== base.card.title || content !== (base.card.content ?? "");
+  const dirty = title !== base.card.title || content !== (base.card.content ?? "") ||
+    !savedLinksMatch(base.card.links, links.map(({ id, url, label }) => ({ id, url, label: label || null })));
   const busy = mutation.isPending || checking;
+  const editingLocked = busy || notice?.kind === "verify";
   const needsReview = notice?.kind === "review" || notice?.kind === "verify" || notice?.kind === "unavailable";
+  const reviewedLinks = notice?.kind === "review" ? reviewLinkDrafts(links, base.card.links, notice.latest.card.links) : null;
+  const reviewRecreatesLink = reviewedLinks?.some((link) =>
+    !link.id && links.some((draft) => draft.id && draft.key === link.key));
   const { allowDocumentExit, leave, protectHistory, requestLeave } = useEditorNavigation(
-    workspacePath(trip.id), fromNotes, dirty, busy, leaveDialog,
+    workspacePath(trip.id), fromWorkspace, dirty, busy, leaveDialog,
   );
 
   async function verifySave(reason: CardEditVerification, attempted: CardEditInput) {
     setChecking(true);
     try {
       const workspace = await reloadWorkspace(client, trip.id);
-      const latest = findNote(workspace, initial.card.id);
+      const latest = findCard(workspace, initial.card.id);
       if (!latest) {
-        setNotice({ kind: "unavailable", message: "이 카드를 미배정 노트에서 찾을 수 없어요. 작성한 내용은 이 화면에 남아 있어요." });
-      } else if (reason === "unknown" && latest.card.title === attempted.title && latest.card.content === attempted.content) {
+        setNotice({ kind: "unavailable", message: "이 여행에서 카드를 찾을 수 없어요. 작성한 내용은 이 화면에 남아 있어요." });
+      } else if (reason === "unknown" && latest.card.title === attempted.title &&
+        latest.card.content === attempted.content && savedLinksMatch(latest.card.links, attempted.links, true)) {
         leave();
       } else if (reason === "conflict" || latest.version !== base.version) {
         setNotice({ kind: "review", latest });
@@ -103,7 +121,16 @@ function CardEditForm({ initial, trip }: { initial: CardEditBase; trip: TripSumm
   async function submit() {
     const trimmedTitle = title.trim();
     if (inFlight.current || !dirty || !trimmedTitle || needsReview) return;
-    const input = { title: trimmedTitle, content: content.trim() ? content : null, links: base.card.links };
+    const invalidLink = links.findIndex((link) => !cardLinkHostname(link.url));
+    if (invalidLink >= 0) {
+      setNotice({ kind: "input", field: { linkIndex: invalidLink }, message: "유효한 HTTP 또는 HTTPS 주소를 입력해 주세요." });
+      return;
+    }
+    const input: CardEditInput = {
+      title: trimmedTitle,
+      content: content.trim() ? content : null,
+      links: links.map(({ id, url, label }) => ({ id, url: url.trim(), label: label.trim() || null })),
+    };
     draftAtSave.current = input;
     inFlight.current = true;
     setNotice(null);
@@ -118,9 +145,13 @@ function CardEditForm({ initial, trip }: { initial: CardEditBase; trip: TripSumm
       } else if (error instanceof WorkspaceRequestError && error.status === 404) {
         setNotice({ kind: "unavailable", message: "카드를 저장할 수 없어요. 작성한 내용은 이 화면에 남아 있어요." });
       } else if (error instanceof WorkspaceRequestError && (error.status === 400 || error.status === 403)) {
-        const field = typeof error.fields?.title === "string" ? "title" :
+        const cardField = typeof error.fields?.title === "string" ? "title" :
           typeof error.fields?.content === "string" ? "content" : undefined;
-        const message = field ? String(error.fields?.[field]) : "변경사항을 저장하지 못했어요. 입력한 내용을 확인해 주세요.";
+        const linkError = Object.entries(error.fields ?? {}).find(([key, value]) =>
+          /^links\.\d+\./.test(key) && typeof value === "string");
+        const field = cardField ?? (linkError ? { linkIndex: Number(linkError[0].split(".")[1]) } : undefined);
+        const message = cardField ? String(error.fields?.[cardField]) :
+          String(linkError?.[1] ?? "변경사항을 저장하지 못했어요. 입력한 내용을 확인해 주세요.");
         setNotice({ kind: "input", message, field });
       } else {
         await verifySave("unknown", input);
@@ -146,9 +177,29 @@ function CardEditForm({ initial, trip }: { initial: CardEditBase; trip: TripSumm
   }
 
   function reviewLatest() {
-    if (notice?.kind !== "review") return;
-    setBase(notice.latest);
+    if (notice?.kind !== "review" || !reviewedLinks) return;
+    const { latest } = notice;
+    if (title === base.card.title) setTitle(latest.card.title);
+    if (content === (base.card.content ?? "")) setContent(latest.card.content ?? "");
+    setLinks(reviewedLinks);
+    setBase(latest);
     setNotice(null);
+  }
+
+  function addLink() {
+    clearInputNotice();
+    const key = `new-link-${nextLinkKey.current++}`;
+    setLinks((current) => [...current, { key, url: "", label: "" }]);
+  }
+
+  function changeLink(key: string, field: "url" | "label", value: string) {
+    clearInputNotice();
+    setLinks((current) => current.map((link) => link.key === key ? { ...link, [field]: value } : link));
+  }
+
+  function removeLink(key: string) {
+    clearInputNotice();
+    setLinks((current) => current.filter((link) => link.key !== key));
   }
 
   function discardChanges() {
@@ -159,10 +210,15 @@ function CardEditForm({ initial, trip }: { initial: CardEditBase; trip: TripSumm
   return (
     <CardEditorView
       tripTitle={trip.title}
+      placementLabel={tripCardDayLabel(trip, base.card.scheduledDate)}
+      backLabel={backLabel}
       title={title}
       content={content}
+      links={links}
       notice={notice}
+      reviewRecreatesLink={reviewRecreatesLink}
       busy={busy}
+      editingLocked={editingLocked}
       canSave={!busy && dirty && Boolean(title.trim()) && !needsReview}
       saveLabel={checking ? "저장 상태 확인 중…" : mutation.isPending ? "저장하는 중…" : "변경사항 저장"}
       leaveDialog={leaveDialog}
@@ -171,6 +227,9 @@ function CardEditForm({ initial, trip }: { initial: CardEditBase; trip: TripSumm
       onSave={submit}
       onTitleChange={(nextTitle) => { clearInputNotice(); setTitle(nextTitle); }}
       onContentChange={(nextContent) => { clearInputNotice(); setContent(nextContent); }}
+      onAddLink={addLink}
+      onLinkChange={changeLink}
+      onRemoveLink={removeLink}
       onReview={reviewLatest}
       onVerify={retryVerification}
       logout={(

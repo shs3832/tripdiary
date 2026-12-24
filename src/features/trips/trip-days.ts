@@ -20,6 +20,13 @@ export function tripDayNumber(period: TripDays, date: string): number | null {
   return number >= 1 && number <= period.count ? number : null;
 }
 
+export function tripCardDayLabel(trip: Pick<TripSummary, "startDate" | "endDate">, date: string | null) {
+  if (!date) return "미배정";
+  const period = tripDays(trip);
+  const number = period ? tripDayNumber(period, date) : null;
+  return number === null ? date : `DAY ${number} · ${dayLabel.format(Date.parse(`${date}T00:00:00Z`))}`;
+}
+
 export function tripDayPage(period: TripDays, page: number) {
   const startIndex = page * daysPerPage;
   return Array.from({ length: Math.min(daysPerPage, period.count - startIndex) }, (_, index) => {
