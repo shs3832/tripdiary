@@ -18,11 +18,16 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
   workspace: Workspace;
   card: TripCard;
   onClose: () => void;
-  onPlaced: (dayNumber: number) => void;
+  onPlaced: (date: string, latest: Workspace, verified: boolean) => void;
 }) {
+  const originalDate = card.scheduledDate;
+  const moving = originalDate !== null;
   const [selection, setSelection] = useState(() => ({ period: tripDays(workspace.trip), version: workspace.version }));
   const [selected, setSelected] = useState("");
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(() => {
+    const originalDay = selection.period && originalDate ? tripDayNumber(selection.period, originalDate) : null;
+    return originalDay === null ? 0 : Math.floor((originalDay - 1) / daysPerPage);
+  });
   const [notice, setNotice] = useState<Notice | null>(null);
   const [checking, setChecking] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -40,7 +45,7 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
   const { period, version } = selection;
   const visiblePage = period ? Math.min(page, Math.ceil(period.count / daysPerPage) - 1) : 0;
   const days = period ? tripDayPage(period, visiblePage) : [];
-  const selectedDay = period && selected ? tripDayNumber(period, selected) : null;
+  const selectedDay = period && selected && selected !== originalDate ? tripDayNumber(period, selected) : null;
   const busy = mutation.isPending || checking;
 
   useEffect(() => {
@@ -63,18 +68,24 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
       const latestPeriod = tripDays(latest.trip);
       const dayNumber = latestPeriod ? tripDayNumber(latestPeriod, date) : null;
       if (currentCard?.scheduledDate === date && dayNumber !== null) {
-        onPlaced(dayNumber);
+        onPlaced(date, latest, true);
         return;
       }
-      if (!currentCard || currentCard.scheduledDate !== null) {
-        setNotice({ message: "이 카드의 상태가 다른 곳에서 변경됐어요. 최신 노트와 일정을 확인해 주세요.", blocked: true });
+      if (!currentCard || currentCard.scheduledDate !== originalDate) {
+        setNotice({
+          message: moving
+            ? "이 카드의 배치 상태가 바뀌었어요. 최신 노트와 일정을 확인해 주세요."
+            : "이 카드의 상태가 다른 곳에서 변경됐어요. 최신 노트와 일정을 확인해 주세요.",
+          blocked: true,
+        });
         return;
       }
 
       setSelection({ period: latestPeriod, version: latest.version });
       if (dayNumber === null) {
         setSelected("");
-        setPage(0);
+        const originalDay = latestPeriod && originalDate ? tripDayNumber(latestPeriod, originalDate) : null;
+        setPage(originalDay === null ? 0 : Math.floor((originalDay - 1) / daysPerPage));
         setNotice({ message: latestPeriod ? "여행 기간이 변경됐어요. 날짜를 다시 선택해 주세요." : "여행 기간을 먼저 정해 주세요." });
         return;
       }
@@ -82,7 +93,8 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
       setNotice({
         message: conflict || version !== latest.version
           ? "이 여행이 다른 곳에서 변경됐어요. 선택한 날짜를 확인하고 다시 저장해 주세요."
-          : "배치된 카드를 확인하지 못했어요. 날짜를 확인하고 다시 선택해 주세요.",
+          : moving ? "날짜 변경이 반영되지 않았어요. 선택한 날짜를 확인하고 다시 저장해 주세요."
+            : "배치된 카드를 확인하지 못했어요. 날짜를 확인하고 다시 선택해 주세요.",
       });
     } catch (error) {
       const signIn = error instanceof WorkspaceRequestError && error.status === 401;
@@ -101,15 +113,19 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
     inFlight.current = true;
     setNotice(null);
     try {
-      await mutation.mutateAsync({ date: selected, version });
-      onPlaced(selectedDay);
+      const latest = await mutation.mutateAsync({ date: selected, version });
+      onPlaced(selected, latest, false);
     } catch (error) {
       if (error instanceof WorkspaceRequestError && error.status === 401) {
         setNotice({ message: signInMessage, signIn: true });
-      } else if (error instanceof WorkspaceRequestError && error.status === 404) {
+      } else if (error instanceof WorkspaceRequestError && error.status === 404 && !moving) {
         setNotice({ message: "배치할 카드를 찾을 수 없어요. 여행 노트를 다시 확인해 주세요.", blocked: true });
       } else if (error instanceof WorkspaceRequestError && (error.status === 400 || error.status === 403)) {
-        setNotice({ message: "카드를 배치하지 못했어요. 선택한 날짜를 확인하고 다시 시도해 주세요." });
+        setNotice({
+          message: moving
+            ? "카드 날짜를 변경하지 못했어요. 선택한 날짜를 확인하고 다시 시도해 주세요."
+            : "카드를 배치하지 못했어요. 선택한 날짜를 확인하고 다시 시도해 주세요.",
+        });
       } else {
         await verifyPlacement(selected, error instanceof WorkspaceRequestError && error.status === 409);
       }
@@ -138,6 +154,7 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
     <PlacementDialogView
       dialog={dialog}
       cardTitle={card.title}
+      originalDate={originalDate}
       days={days}
       dayCount={period?.count ?? 0}
       page={visiblePage}
@@ -146,7 +163,8 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
       notice={notice}
       needsVerification={Boolean(notice?.verify)}
       busy={busy}
-      confirmLabel={checking ? "배치 상태 확인 중…" : mutation.isPending ? "배치하는 중…" : "선택"}
+      confirmLabel={checking ? "배치 상태 확인 중…" :
+        mutation.isPending ? (moving ? "저장 중…" : "배치하는 중…") : (moving ? "저장" : "선택")}
       onClose={closeDialog}
       onPageChange={setPage}
       onSelectDate={(date) => { setSelected(date); setNotice(null); }}

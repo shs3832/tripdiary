@@ -1,44 +1,12 @@
 import Link from "next/link";
-import { type KeyboardEvent, type ReactNode, type RefObject, useRef } from "react";
+import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import type { TripCard, TripSummary } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
 import type { WorkspaceTab } from "../workspace-types";
+import { CardActions } from "./card-actions";
 import styles from "./trip-page.module.css";
 import scheduleStyles from "./trip-schedule.module.css";
 import noteStyles from "./trip-workspace.module.css";
-
-function CardActions({ title, onPlace }: { title: string; onPlace: (trigger: HTMLElement) => void }) {
-  const details = useRef<HTMLDetailsElement>(null);
-  const summary = useRef<HTMLElement>(null);
-
-  return (
-    <details
-      className={scheduleStyles.cardActions}
-      ref={details}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && event.currentTarget.open) {
-          event.preventDefault();
-          event.currentTarget.open = false;
-          summary.current?.focus();
-        }
-      }}
-    >
-      <summary aria-label={`${title} 카드 메뉴`} ref={summary}>
-        <span aria-hidden="true"><i /><i /><i /></span>
-      </summary>
-      <button type="button" onClick={() => {
-        if (details.current) details.current.open = false;
-        if (summary.current) {
-          summary.current.focus();
-          onPlace(summary.current);
-        }
-      }}>일정에 배치</button>
-    </details>
-  );
-}
 
 type TripWorkspaceViewProps = {
   hidden: boolean;
@@ -60,7 +28,7 @@ type TripWorkspaceViewProps = {
     onPlace: (card: TripCard, trigger: HTMLElement) => void;
   };
   placementNotice: string | null;
-  placementToast: number | null;
+  placementToast: string | null;
   cardAdded: boolean;
   quickCardForm: ReactNode;
   logout: ReactNode;
@@ -127,7 +95,9 @@ export function TripWorkspaceView({
                           {note.title}
                         </Link>
                       ) : <span className={noteStyles.cardLink}>{note.title}</span>}
-                      {actions.canPlace && <CardActions title={note.title} onPlace={(trigger) => actions.onPlace(note, trigger)} />}
+                      {actions.canPlace && (
+                        <CardActions title={note.title} label="일정에 배치" onAction={(trigger) => actions.onPlace(note, trigger)} />
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -144,8 +114,7 @@ export function TripWorkspaceView({
             <div role="status" className={placementToast !== null
               ? `${noteStyles.toast} ${scheduleStyles.placementToast}`
               : cardAdded ? noteStyles.toast : undefined}>
-              {placementToast !== null ? `DAY ${placementToast}에 배치했어요.` :
-                cardAdded ? "카드를 추가했어요." : null}
+              {placementToast ?? (cardAdded ? "카드를 추가했어요." : null)}
             </div>
             {placementDialog}
           </>

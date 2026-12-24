@@ -8,7 +8,7 @@ import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { QuickCardForm } from "../presentation/quick-card-form";
 import { TripSchedule } from "../presentation/trip-schedule";
 import { TripWorkspaceView } from "../presentation/trip-workspace-view";
-import { tripDays } from "../trip-days";
+import { daysPerPage, tripDayNumber, tripDays } from "../trip-days";
 import type { WorkspaceTab } from "../workspace-types";
 import { LogoutButton } from "./logout-button";
 import { PlacementDialog } from "./placement-dialog";
@@ -20,7 +20,7 @@ type PeriodEntry = { from: "schedule"; initialPeriod?: TripPeriod } | { from: "c
 
 type WorkspaceFlow =
   | { step: "period"; entry: PeriodEntry; version: string }
-  | { step: "date"; card: TripCard };
+  | { step: "date"; card: TripCard; workspace: Workspace };
 
 export function TripWorkspace({ tripId }: { tripId: string }) {
   const queryClient = useQueryClient();
@@ -29,8 +29,10 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const setEditorFromNotes = useWorkspaceUi((state) => state.setEditorFromNotes);
   const [tab, setTab] = useState<WorkspaceTab>("notes");
   const [flow, setFlow] = useState<WorkspaceFlow | null>(null);
-  const [placementToast, setPlacementToast] = useState<number | null>(null);
+  const [placementToast, setPlacementToast] = useState<string | null>(null);
   const [placementNotice, setPlacementNotice] = useState<string | null>(null);
+  const [schedulePage, setSchedulePage] = useState<{ period: string; index: number } | null>(null);
+  const [focusCard, setFocusCard] = useState<{ id: string } | null>(null);
   const notesTab = useRef<HTMLButtonElement>(null);
   const scheduleTab = useRef<HTMLButtonElement>(null);
   const flowTrigger = useRef<HTMLElement | null>(null);
@@ -42,11 +44,13 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   });
   const { tripMissing, canOpenEditor, canPlace, hasRequestInFlight } = quickCard;
   const choosingPeriod = flow?.step === "period";
+  const workspaceActionOpen = flow !== null;
 
   const responseStatus = query.error instanceof WorkspaceRequestError ? query.error.status : null;
   const missing = tripMissing || responseStatus === 404;
   const workspace = missing ? null : query.data ?? null;
   const period = workspace ? tripDays(workspace.trip) : null;
+  const periodKey = `${workspace?.trip.startDate}/${workspace?.trip.endDate}`;
   const notes = workspace?.cards.filter((card) => card.scheduledDate === null) ?? [];
   useEffect(() => {
     if (!query.data && responseStatus === 401) window.location.replace("/login");
@@ -54,7 +58,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
 
   useEffect(() => {
     function refreshAfterBack(event: PageTransitionEvent) {
-      if (event.persisted && !choosingPeriod && !hasRequestInFlight()) {
+      if (event.persisted && !workspaceActionOpen && !hasRequestInFlight()) {
         void reloadWorkspace(queryClient, tripId).catch((error: unknown) => {
           if (error instanceof WorkspaceRequestError && error.status === 401) window.location.replace("/login");
         });
@@ -63,11 +67,10 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
 
     window.addEventListener("pageshow", refreshAfterBack);
     return () => window.removeEventListener("pageshow", refreshAfterBack);
-  }, [queryClient, tripId, hasRequestInFlight, choosingPeriod]);
+  }, [queryClient, tripId, hasRequestInFlight, workspaceActionOpen]);
 
   useEffect(() => {
     if (placementToast === null) return;
-    notesTab.current?.focus({ preventScroll: true });
     const timer = window.setTimeout(() => setPlacementToast(null), 4000);
     return () => window.clearTimeout(timer);
   }, [placementToast]);
@@ -95,11 +98,13 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
 
   function openPlacement(card: TripCard, trigger: HTMLElement) {
     if (!workspace || flow || !canPlace || hasRequestInFlight()) return;
+    if (card.scheduledDate !== null && !period) return;
     flowTrigger.current = trigger;
     setPlacementNotice(null);
     setPlacementToast(null);
+    setFocusCard(null);
     setFlow(period
-      ? { step: "date", card }
+      ? { step: "date", card, workspace }
       : { step: "period", entry: { from: "card", cardId: card.id }, version: workspace.version });
   }
 
@@ -134,13 +139,30 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
       closeFlow();
       return;
     }
-    setFlow({ step: "date", card });
+    setFlow({ step: "date", card, workspace: latest });
   }
 
-  function finishPlacement(dayNumber: number) {
+  function finishPlacement(date: string, latest: Workspace, verified: boolean) {
+    if (flow?.step !== "date") return;
+    const latestPeriod = tripDays(latest.trip);
+    const dayNumber = latestPeriod ? tripDayNumber(latestPeriod, date) : null;
+    if (dayNumber === null) return;
+
+    if (flow.card.scheduledDate === null) {
+      setTab("notes");
+      setPlacementToast(`DAY ${dayNumber}에 배치했어요.`);
+      closeFlow("tab");
+      return;
+    }
+
+    const { startDate, endDate } = latest.trip;
+    setTab("schedule");
+    setSchedulePage({ period: `${startDate}/${endDate}`, index: Math.floor((dayNumber - 1) / daysPerPage) });
+    setFocusCard({ id: flow.card.id });
+    setPlacementToast(verified
+      ? `최신 일정에서 DAY ${dayNumber}에 있는 카드를 확인했어요.`
+      : `DAY ${dayNumber}로 날짜를 변경했어요.`);
     setFlow(null);
-    setPlacementToast(dayNumber);
-    setTab("notes");
     flowTrigger.current = null;
   }
 
@@ -172,17 +194,20 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         quickCardForm={<QuickCardForm {...quickCard.form} />}
         logout={workspace && <LogoutButton onSignedOut={clearWorkspace} />}
         schedule={workspace && <TripSchedule
-          key={`${workspace.trip.startDate}/${workspace.trip.endDate}`}
           period={period}
           cards={workspace.cards}
-          periodActionDisabled={!canPlace || flow !== null}
+          page={schedulePage?.period === periodKey ? schedulePage.index : 0}
+          focusCard={focusCard}
+          actionsDisabled={!canPlace}
+          onPageChange={(index) => setSchedulePage({ period: periodKey, index })}
           onOpenPeriod={openSchedulePeriod}
+          onMoveCard={openPlacement}
         />}
-        placementDialog={workspace && period && flow?.step === "date" && (
+        placementDialog={workspace && flow?.step === "date" && (
           <PlacementDialog
             key={flow.card.id}
             card={flow.card}
-            workspace={workspace}
+            workspace={flow.workspace}
             onClose={closeFlow}
             onPlaced={finishPlacement}
           />
