@@ -1,0 +1,63 @@
+.content.content {
+  max-width: 1120px;
+}
+
+.content header > button {
+  min-width: 0;
+}
+
+.content header > button > :first-child {
+  flex: none;
+}
+
+.backTitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings {
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.clear {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #225a78;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actions {
+  margin-top: 12px;
+  border-top: 1px solid #dbe5ea;
+}
+
+.notice {
+  margin-top: 14px;
+  padding: 12px;
+  background: #f1f7f9;
+  border: 1px solid #c6d7df;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.notice p {
+  margin: 0 0 6px;
+}
+
+@media (min-width: 768px) {
+  .settings {
+    padding: 30px;
+    border: 1px solid #dbe5ea;
+    border-radius: 16px;
+    background: #fff;
+  }
+}

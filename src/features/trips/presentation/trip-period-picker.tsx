@@ -32,6 +32,7 @@ export function TripPeriodPicker({
   busy = false,
   disabled = false,
   confirmationBlocked = false,
+  allowClear = true,
   feedback,
   renderLogout,
 }: {
@@ -45,6 +46,7 @@ export function TripPeriodPicker({
   busy?: boolean;
   disabled?: boolean;
   confirmationBlocked?: boolean;
+  allowClear?: boolean;
   feedback?: PeriodFeedback;
   renderLogout?: (hasDraft: boolean) => ReactNode;
 }) {
@@ -171,7 +173,7 @@ export function TripPeriodPicker({
         )}
 
         <div className={styles.periodActions}>
-          {period && !isEditing && <button type="button" className={styles.clearDates} disabled={datesDisabled} onClick={() => onConfirm(null)}>날짜 미정으로 두기</button>}
+          {period && !isEditing && allowClear && <button type="button" className={styles.clearDates} disabled={datesDisabled} onClick={() => onConfirm(null)}>날짜 미정으로 두기</button>}
           <button ref={confirmButtonRef} type="button" className={styles.primary} disabled={!canConfirm || datesDisabled || (isEditing && !hasChanges)}
             onClick={() => onConfirm({ startDate, endDate })}>
             {busy ? "기간 확인 중…" : confirmLabel}

@@ -18,5 +18,8 @@ export type TripCard = {
 
 export type Workspace = { trip: TripSummary; version: string; cards: TripCard[] };
 export type TripPeriod = { startDate: string; endDate: string };
+export type TripDates = TripPeriod | { startDate: null; endDate: null };
+export type TripSettingsPatch = Partial<Pick<TripSummary, "title" | "destination">> &
+  (TripDates | { startDate?: never; endDate?: never });
 export type CardLinkInput = Omit<CardLink, "id"> & { id?: string };
 export type CardEditInput = Pick<TripCard, "title" | "content"> & { links: CardLinkInput[] };

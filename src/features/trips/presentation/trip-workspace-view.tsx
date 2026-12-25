@@ -22,6 +22,7 @@ type TripWorkspaceViewProps = {
   notesTabRef: RefObject<HTMLButtonElement | null>;
   scheduleTabRef: RefObject<HTMLButtonElement | null>;
   actions: {
+    onSettings: (trigger: HTMLButtonElement) => void;
     canOpenEditor: boolean;
     canPlace: boolean;
     onOpenEditor: (cardId: string) => void;
@@ -47,7 +48,15 @@ export function TripWorkspaceView({
           <Link href="/trips" className={styles.back}>
             <span className={styles.backIcon} aria-hidden="true" /> 내 여행
           </Link>
-          {logout}
+          <div className={noteStyles.headerActions}>
+            {trip && (
+              <button type="button" className={noteStyles.settings} aria-label="여행 설정"
+                disabled={!actions.canPlace} onClick={(event) => actions.onSettings(event.currentTarget)}>
+                <span>여행 설정</span> ···
+              </button>
+            )}
+            {logout}
+          </div>
         </header>
         <h1>{trip?.title ?? "여행 노트"}</h1>
         {load.loading && <p className={styles.message} role="status">여행을 불러오는 중…</p>}

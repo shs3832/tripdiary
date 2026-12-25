@@ -12,6 +12,7 @@ import { daysPerPage, tripDayNumber, tripDays } from "../trip-days";
 import type { ScheduleFocus, WorkspaceTab } from "../workspace-types";
 import { LogoutButton } from "./logout-button";
 import { PlacementDialog } from "./placement-dialog";
+import { TripSettings } from "./trip-settings";
 import { TripPeriodSetup } from "./trip-period-setup";
 import { useQuickCard } from "./use-quick-card";
 import { useScheduleCardAction } from "./use-schedule-card-action";
@@ -20,6 +21,7 @@ import { useWorkspaceUi } from "./workspace-provider";
 type PeriodEntry = { from: "schedule"; initialPeriod?: TripPeriod } | { from: "card"; cardId: string };
 
 type WorkspaceFlow =
+  | { step: "settings"; initial: Workspace }
   | { step: "period"; entry: PeriodEntry; version: string }
   | { step: "date"; card: TripCard; workspace: Workspace };
 
@@ -251,7 +253,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   return (
     <>
       <TripWorkspaceView
-        hidden={choosingPeriod}
+        hidden={choosingPeriod || flow?.step === "settings"}
         trip={workspace?.trip ?? null}
         tripHref={workspacePath(tripId)}
         notes={notes}
@@ -267,6 +269,13 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         actions={{
           canOpenEditor: canOpenEditor && !savingPlacement,
           canPlace: canPlace && !savingPlacement,
+          onSettings: (trigger) => {
+            if (!workspace || flow || hasRequestInFlight() || hasPlacementInFlight()) return;
+            flowTrigger.current = trigger;
+            setWorkspaceToast(null);
+            window.history.pushState({ ...window.history.state, tripSettings: true }, "");
+            setFlow({ step: "settings", initial: workspace });
+          },
           onOpenEditor: (cardId) => setEditorOrigin({ cardId, scheduledDate: null }),
           onPlace: openPlacement,
         }}
@@ -319,6 +328,17 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           />
         )}
       />
+      {flow?.step === "settings" && (
+        <TripSettings
+          initial={flow.initial}
+          hasQuickDraft={Boolean(quickCard.form.title.trim())}
+          onSignedOut={clearWorkspace}
+          onClose={(saved) => {
+            closeFlow("trigger");
+            if (saved) setWorkspaceToast("여행 설정을 저장했어요.");
+          }}
+        />
+      )}
       {flow?.step === "period" && (
         <TripPeriodSetup
           tripId={tripId}

@@ -177,3 +177,25 @@ a.cardLink:hover {
   background: url("/trip-notes/card-added.svg") center no-repeat;
   content: "";
 }
+
+.headerActions {
+  display: flex;
+  gap: 6px;
+}
+
+.settings {
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #203f4c;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .settings span {
+    display: none;
+  }
+}

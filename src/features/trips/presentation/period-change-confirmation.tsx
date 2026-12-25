@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef } from "react";
-import type { TripPeriod } from "@/types/trip";
+import type { TripDates } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
 import styles from "./trip-form.module.css";
 
-export function PeriodChangeConfirmation({ period, count, busy, onCancel, onConfirm }: {
-  period: TripPeriod;
+export function PeriodChangeConfirmation({ period, count, busy, confirmLabel = "기간 변경", onCancel, onConfirm }: {
+  period: TripDates;
   count: number;
+  confirmLabel?: string;
   busy: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -35,7 +36,7 @@ export function PeriodChangeConfirmation({ period, count, busy, onCancel, onConf
       <p id={descriptionId}>카드 {count}장이 여행 노트의 미배정 목록으로 돌아가요.</p>
       <div className={styles.periodDialogActions}>
         <button type="button" disabled={busy} onClick={cancel}>취소</button>
-        <button type="button" disabled={busy} onClick={onConfirm}>{busy ? "저장 중…" : "기간 변경"}</button>
+        <button type="button" disabled={busy} onClick={onConfirm}>{busy ? "저장 중…" : confirmLabel}</button>
       </div>
     </dialog>
   );

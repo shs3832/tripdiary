@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import type { TripPeriod, Workspace } from "@/types/trip";
 import { signInMessage } from "../data/auth-api";
-import { previewTripPeriod, saveTripPeriod, WorkspaceRequestError } from "../data/workspace-api";
+import { previewTripPeriod, saveTripSettings, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { PeriodChangeConfirmation } from "../presentation/period-change-confirmation";
 import { TripPeriodPicker } from "../presentation/trip-period-picker";
@@ -40,7 +40,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
   const confirmButton = useRef<HTMLButtonElement>(null);
   const mutation = useMutation({
     mutationFn: ({ period, version, unassignmentCount }: PeriodReview) =>
-      saveTripPeriod(tripId, period, version, unassignmentCount || undefined),
+      saveTripSettings(tripId, period, version, unassignmentCount || undefined),
     networkMode: "always",
     onMutate: () => client.cancelQueries({ queryKey, exact: true }),
     onSuccess: (workspace) => client.setQueryData(queryKey, workspace),

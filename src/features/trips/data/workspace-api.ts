@@ -1,4 +1,4 @@
-import type { CardEditInput, CardLink, TripCard, TripPeriod, Workspace } from "@/types/trip";
+import type { CardEditInput, CardLink, TripCard, TripDates, TripSettingsPatch, Workspace } from "@/types/trip";
 import { isTripSummary } from "../trip-summary";
 
 const requestTimeout = 15_000;
@@ -56,7 +56,7 @@ async function parseWorkspace(response: Response, tripId: string): Promise<Works
   return { trip: data.trip, version: data.version, cards: data.cards };
 }
 
-export async function previewTripPeriod(tripId: string, period: TripPeriod) {
+export async function previewTripPeriod(tripId: string, period: TripDates) {
   const response = await fetch(`/api${workspacePath(tripId)}/period-preview`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -71,11 +71,11 @@ export async function previewTripPeriod(tripId: string, period: TripPeriod) {
   return { version: data.version, unassignmentCount: data.unassignmentCount };
 }
 
-export async function saveTripPeriod(tripId: string, period: TripPeriod, version: string, confirmedUnassignmentCount?: number) {
+export async function saveTripSettings(tripId: string, changes: TripSettingsPatch, version: string, confirmedUnassignmentCount?: number) {
   const response = await fetch(`/api${workspacePath(tripId)}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json", "Trip-Version": version },
-    body: JSON.stringify({ ...period, confirmedUnassignmentCount }),
+    body: JSON.stringify({ ...changes, confirmedUnassignmentCount }),
     signal: AbortSignal.timeout(requestTimeout),
   });
   return parseWorkspace(response, tripId);
