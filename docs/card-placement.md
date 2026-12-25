@@ -142,7 +142,7 @@ Codex는 로컬 프런트엔드·백엔드와 격리 PostgreSQL, 테스트 로�
 
 ## 여행 설정과 날짜 미정 전환
 
-사용자는 기획과 디자인을 확인한 범위대로 구현하고, 개선 사항은 고도화 단계에서 다시 검토하도록 정했다. Codex가 [모바일](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=38-200)과 [PC 설정 시안](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=38-379), [기간 저장 정책](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=38-3988)을 대조하고 구현했다. 로컬 커밋 `510d0db`. [설정 처리](../src/features/trips/core/trip-settings.tsx) · [설정 화면](../src/features/trips/presentation/trip-settings-view.tsx) · [Notion 기록](https://app.notion.com/p/43421229f0ec8162b120c18e83e9a162)
+사용자는 기획과 디자인을 확인한 범위대로 구현하고, 개선 사항은 고도화 단계에서 다시 검토하도록 정했다. Codex가 [모바일](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=38-200)과 [PC 설정 시안](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=38-379), [기간 저장 정책](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=38-3988)을 대조하고 구현했다. [구현 510d0db](https://github.com/shs3832/tripdiary/commit/510d0db683559b236047f7c4b1a0c4b95405433e) · [검증 기록 f573c08](https://github.com/shs3832/tripdiary/commit/f573c08e729a9287c9ae3a2d60aa580c33e5a9fb). [설정 처리](../src/features/trips/core/trip-settings.tsx) · [설정 화면](../src/features/trips/presentation/trip-settings-view.tsx) · [Notion 기록](https://app.notion.com/p/43421229f0ec8162b120c18e83e9a162)
 
 여행 설정에서 달력을 확정해도 취소할 수 있도록 날짜를 입력 초안에 담는다. **변경사항 저장**에서 기간 변경이 있으면 서버에서 이동 건수를 확인한다. 이동 대상이 있는 경우에만 사용자 확인을 거쳐 이름·여행지·기간 중 변경한 항목을 한 번의 PATCH로 보낸다. 날짜 미정 전환은 시작일과 종료일을 모두 `null`로 보낸다.
 
