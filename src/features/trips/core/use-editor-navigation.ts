@@ -7,6 +7,7 @@ const historyMarker = "tripDiaryCardEditGuard";
 
 export function useEditorNavigation(
   workspaceHref: string, fromWorkspace: boolean, dirty: boolean, busy: boolean, dialog: RefObject<HTMLDialogElement | null>,
+  deleteDialog: RefObject<HTMLDialogElement | null>,
 ) {
   const router = useRouter();
   const guardActive = useRef(false);
@@ -49,7 +50,7 @@ export function useEditorNavigation(
       if (!guardActive.current || window.location.pathname !== editorPath || event.state?.[historyMarker]) return;
       if (!leaving.current && (dirty || busy)) {
         protectHistory();
-        if (!busy && !dialog.current?.open) dialog.current?.showModal();
+        if (!busy && !dialog.current?.open && !deleteDialog.current?.open) dialog.current?.showModal();
         return;
       }
       guardActive.current = false;
@@ -69,7 +70,7 @@ export function useEditorNavigation(
       window.removeEventListener("popstate", handleBack);
       window.removeEventListener("beforeunload", confirmUnload);
     };
-  }, [busy, dialog, dirty, goToWorkspace, protectHistory]);
+  }, [busy, deleteDialog, dialog, dirty, goToWorkspace, protectHistory]);
 
   return { allowDocumentExit, leave, protectHistory, requestLeave };
 }

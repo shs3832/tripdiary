@@ -28,7 +28,7 @@ type TripWorkspaceViewProps = {
     onPlace: (card: TripCard, trigger: HTMLElement) => void;
   };
   placementNotice: string | null;
-  placementToast: string | null;
+  workspaceToast: string | null;
   cardAdded: boolean;
   quickCardForm: ReactNode;
   logout: ReactNode;
@@ -37,7 +37,7 @@ type TripWorkspaceViewProps = {
 };
 
 export function TripWorkspaceView({
-  hidden, trip, tripHref, notes, load, tabs, notesTabRef, scheduleTabRef, actions, placementNotice, placementToast, cardAdded,
+  hidden, trip, tripHref, notes, load, tabs, notesTabRef, scheduleTabRef, actions, placementNotice, workspaceToast, cardAdded,
   quickCardForm, logout, schedule, placementDialog,
 }: TripWorkspaceViewProps) {
   return (
@@ -113,10 +113,10 @@ export function TripWorkspaceView({
             <section id="schedule-panel" role="tabpanel" aria-labelledby="schedule-tab" hidden={tabs.selected !== "schedule"}>
               {schedule}
             </section>
-            <div role="status" className={placementToast !== null
+            <div role="status" className={workspaceToast !== null
               ? `${noteStyles.toast} ${scheduleStyles.placementToast}`
               : cardAdded ? noteStyles.toast : undefined}>
-              {placementToast ?? (cardAdded ? "카드를 추가했어요." : null)}
+              {workspaceToast ?? (cardAdded ? "카드를 추가했어요." : null)}
             </div>
             {placementDialog}
           </>

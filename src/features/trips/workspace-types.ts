@@ -3,6 +3,7 @@ import type { TripCard } from "@/types/trip";
 export type WorkspaceTab = "notes" | "schedule";
 export type ScheduleFocus = { cardId: string } | { date: string };
 export type CardEditorOrigin = { cardId: string; scheduledDate: string | null };
+export type CardDeletionResult = { tripId: string; verifiedByRead: boolean };
 
 export type QuickCardSubmission =
   | { status: "idle" | "saving" | "refreshing" | "added" }
@@ -11,6 +12,12 @@ export type QuickCardSubmission =
 
 export type CardEditBase = { card: TripCard; version: string };
 export type CardEditVerification = "conflict" | "unknown";
+export type CardDeleteVerification = "rejected" | "unknown";
+export type CardDeleteState =
+  | { kind: "deleting" | "checking" }
+  | { kind: "error" | "unavailable"; message: string; signIn?: boolean }
+  | { kind: "verify"; reason: CardDeleteVerification; message: string; signIn: boolean }
+  | { kind: "review"; latest: CardEditBase };
 export type CardEditNotice =
   | { kind: "input"; message: string; field?: "title" | "content" | { linkIndex: number } }
   | { kind: "error" | "login" | "unavailable"; message: string }

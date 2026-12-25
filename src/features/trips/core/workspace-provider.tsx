@@ -3,13 +3,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { createStore, type StoreApi, useStore } from "zustand";
-import type { CardEditorOrigin } from "../workspace-types";
+import type { CardDeletionResult, CardEditorOrigin } from "../workspace-types";
 
 type WorkspaceUi = {
   quickTitle: string;
   setQuickTitle: (title: string) => void;
   editorOrigin: CardEditorOrigin | null;
   setEditorOrigin: (origin: CardEditorOrigin | null) => void;
+  cardDeletionResult: CardDeletionResult | null;
+  setCardDeletionResult: (result: CardDeletionResult | null) => void;
 };
 
 const WorkspaceUiContext = createContext<StoreApi<WorkspaceUi> | null>(null);
@@ -21,6 +23,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setQuickTitle: (quickTitle) => set({ quickTitle }),
     editorOrigin: null,
     setEditorOrigin: (editorOrigin) => set({ editorOrigin }),
+    cardDeletionResult: null,
+    setCardDeletionResult: (cardDeletionResult) => set({ cardDeletionResult }),
   })));
 
   return (

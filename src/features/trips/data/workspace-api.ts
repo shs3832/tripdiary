@@ -124,6 +124,19 @@ export function saveCard(tripId: string, cardId: string, version: string, input:
   return patchCard(tripId, cardId, version, input, "");
 }
 
+export async function deleteCard(tripId: string, cardId: string, version: string) {
+  const response = await fetch(`/api${workspacePath(tripId)}/cards/${encodeURIComponent(cardId)}`, {
+    method: "DELETE",
+    headers: { "Trip-Version": version },
+    signal: AbortSignal.timeout(requestTimeout),
+  });
+  const workspace = await parseWorkspace(response, tripId);
+  if (workspace.cards.some((card) => card.id === cardId)) {
+    throw new Error("Deleted card is still in the response");
+  }
+  return workspace;
+}
+
 export function placeCard(
   tripId: string, cardId: string, version: string, scheduledDate: string | null, beforeCardId?: string | null,
 ) {

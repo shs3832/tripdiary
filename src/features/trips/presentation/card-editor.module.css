@@ -150,7 +150,9 @@
 }
 
 .save,
-.secondary {
+.secondary,
+.deleteTrigger,
+.deleteConfirm {
   min-height: 48px;
   padding: 8px 14px;
   border: 1px solid transparent;
@@ -172,10 +174,40 @@
 }
 
 .save:disabled,
-.secondary:disabled {
+.secondary:disabled,
+.deleteTrigger:disabled {
   background: #e7ecef;
   color: #516570;
   cursor: default;
+}
+
+.deleteSection {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #c6d7df;
+}
+
+.deleteSection .review {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.deleteSection .error p {
+  color: inherit;
+}
+
+.deleteTrigger {
+  border-color: #a12626;
+  background: #fff;
+  color: #a12626;
+}
+
+.deleteConfirm {
+  background: #a12626;
+  color: #fff;
 }
 
 .content :is(a, button, textarea, input):focus-visible {
@@ -218,6 +250,7 @@
   border: 1px solid #c6d7df;
   border-radius: 16px;
   color: #203f4c;
+  overflow-wrap: anywhere;
 }
 
 .dialog::backdrop {

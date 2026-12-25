@@ -11,6 +11,7 @@ import { CardEditorStatus, CardEditorView } from "../presentation/card-editor-vi
 import { tripCardDayLabel } from "../trip-days";
 import type { CardEditBase, CardEditNotice, CardEditVerification } from "../workspace-types";
 import { LogoutButton } from "./logout-button";
+import { useCardDeletion } from "./use-card-deletion";
 import { useEditorNavigation } from "./use-editor-navigation";
 import { useWorkspaceUi } from "./workspace-provider";
 
@@ -71,8 +72,10 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
   const [checking, setChecking] = useState(false);
   const inFlight = useRef(false);
   const leaveDialog = useRef<HTMLDialogElement>(null);
+  const deleteDialog = useRef<HTMLDialogElement>(null);
   const draftAtSave = useRef<CardEditInput | null>(null);
   const clearQuickTitle = useWorkspaceUi((state) => state.setQuickTitle);
+  const setCardDeletionResult = useWorkspaceUi((state) => state.setCardDeletionResult);
   const mutation = useMutation({
     mutationFn: ({ input, version }: { input: CardEditInput; version: string }) =>
       saveCard(trip.id, initial.card.id, version, input),
@@ -82,15 +85,31 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
   });
   const dirty = title !== base.card.title || content !== (base.card.content ?? "") ||
     !savedLinksMatch(base.card.links, links.map(({ id, url, label }) => ({ id, url, label: label || null })));
-  const busy = mutation.isPending || checking;
-  const editingLocked = busy || notice?.kind === "verify";
+  const deletion = useCardDeletion(trip.id, base, inFlight, finishDeletion);
+  const busy = mutation.isPending || checking || deletion.pending;
+  const editingLocked = busy || notice?.kind === "verify" || deletion.state?.kind === "verify";
   const needsReview = notice?.kind === "review" || notice?.kind === "verify" || notice?.kind === "unavailable";
-  const reviewedLinks = notice?.kind === "review" ? reviewLinkDrafts(links, base.card.links, notice.latest.card.links) : null;
+  const latest = notice?.kind === "review" ? notice.latest : deletion.state?.kind === "review" ? deletion.state.latest : null;
+  const reviewedLinks = latest ? reviewLinkDrafts(links, base.card.links, latest.card.links) : null;
   const reviewRecreatesLink = reviewedLinks?.some((link) =>
     !link.id && links.some((draft) => draft.id && draft.key === link.key));
   const { allowDocumentExit, leave, protectHistory, requestLeave } = useEditorNavigation(
-    workspacePath(trip.id), fromWorkspace, dirty, busy, leaveDialog,
+    workspacePath(trip.id), fromWorkspace, dirty, busy, leaveDialog, deleteDialog,
   );
+  const canDelete = !busy && !needsReview && !deletion.blocksWrites;
+
+  function finishDeletion(verifiedByRead: boolean) {
+    setCardDeletionResult({ tripId: trip.id, verifiedByRead });
+    leave();
+  }
+
+  function confirmDeletion() {
+    if (!canDelete || inFlight.current || !deleteDialog.current?.open) return;
+    protectHistory();
+    deleteDialog.current.close();
+    setNotice(null);
+    void deletion.confirm();
+  }
 
   async function verifySave(reason: CardEditVerification, attempted: CardEditInput) {
     setChecking(true);
@@ -120,7 +139,7 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
 
   async function submit() {
     const trimmedTitle = title.trim();
-    if (inFlight.current || !dirty || !trimmedTitle || needsReview) return;
+    if (inFlight.current || !dirty || !trimmedTitle || needsReview || deletion.blocksWrites) return;
     const invalidLink = links.findIndex((link) => !cardLinkHostname(link.url));
     if (invalidLink >= 0) {
       setNotice({ kind: "input", field: { linkIndex: invalidLink }, message: "유효한 HTTP 또는 HTTPS 주소를 입력해 주세요." });
@@ -177,13 +196,13 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
   }
 
   function reviewLatest() {
-    if (notice?.kind !== "review" || !reviewedLinks) return;
-    const { latest } = notice;
+    if (!latest || !reviewedLinks) return;
     if (title === base.card.title) setTitle(latest.card.title);
     if (content === (base.card.content ?? "")) setContent(latest.card.content ?? "");
     setLinks(reviewedLinks);
     setBase(latest);
     setNotice(null);
+    deletion.clear();
   }
 
   function addLink() {
@@ -219,7 +238,7 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
       reviewRecreatesLink={reviewRecreatesLink}
       busy={busy}
       editingLocked={editingLocked}
-      canSave={!busy && dirty && Boolean(title.trim()) && !needsReview}
+      canSave={!busy && dirty && Boolean(title.trim()) && !needsReview && !deletion.blocksWrites}
       saveLabel={checking ? "저장 상태 확인 중…" : mutation.isPending ? "저장하는 중…" : "변경사항 저장"}
       leaveDialog={leaveDialog}
       onRequestLeave={requestLeave}
@@ -232,6 +251,15 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
       onRemoveLink={removeLink}
       onReview={reviewLatest}
       onVerify={retryVerification}
+      deleteDialog={deleteDialog}
+      deletion={{
+        state: deletion.state,
+        cardTitle: base.card.title,
+        dirty,
+        canDelete,
+        onConfirm: confirmDeletion,
+        onVerify: deletion.retryVerification,
+      }}
       logout={(
         <LogoutButton
           disabled={busy}

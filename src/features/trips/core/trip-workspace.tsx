@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { TripCard, TripPeriod, Workspace } from "@/types/trip";
 import { workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
@@ -29,9 +29,12 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const clearQuickTitle = useWorkspaceUi((state) => state.setQuickTitle);
   const editorOrigin = useWorkspaceUi((state) => state.editorOrigin);
   const setEditorOrigin = useWorkspaceUi((state) => state.setEditorOrigin);
+  const pendingDeletionResult = useWorkspaceUi((state) => state.cardDeletionResult);
+  const setCardDeletionResult = useWorkspaceUi((state) => state.setCardDeletionResult);
+  const [deletionResult] = useState(() => pendingDeletionResult?.tripId === tripId ? pendingDeletionResult : null);
   const [tab, setTab] = useState<WorkspaceTab>(() => editorOrigin?.scheduledDate ? "schedule" : "notes");
   const [flow, setFlow] = useState<WorkspaceFlow | null>(null);
-  const [placementToast, setPlacementToast] = useState<string | null>(null);
+  const [workspaceToast, setWorkspaceToast] = useState<string | null>(null);
   const [placementNotice, setPlacementNotice] = useState<string | null>(null);
   const [schedulePage, setSchedulePage] = useState<{ period: string; index: number } | null>(() => {
     const trip = query.data?.trip;
@@ -46,7 +49,11 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const [scheduleFocus, setScheduleFocus] = useState<ScheduleFocus | null>(() => {
     if (!editorOrigin?.scheduledDate) return null;
     const card = query.data?.cards.find(({ id }) => id === editorOrigin.cardId);
-    return card?.scheduledDate === editorOrigin.scheduledDate ? { cardId: card.id } : { date: editorOrigin.scheduledDate };
+    if (card?.scheduledDate === editorOrigin.scheduledDate) return { cardId: card.id };
+    const trip = query.data?.trip;
+    const period = trip ? tripDays(trip) : null;
+    if (period && tripDayNumber(period, editorOrigin.scheduledDate) !== null) return { date: editorOrigin.scheduledDate };
+    return trip?.startDate ? { date: trip.startDate } : null;
   });
   const notesTab = useRef<HTMLButtonElement>(null);
   const scheduleTab = useRef<HTMLButtonElement>(null);
@@ -57,7 +64,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   } = useScheduleCardAction(tripId, (action, latest, verified) => {
     if (action.kind === "return") {
       setScheduleFocus({ date: action.originalDate });
-      setPlacementToast(verified ? "최신 여행 노트에서 카드를 확인했어요." : "카드를 여행 노트로 돌렸어요.");
+      setWorkspaceToast(verified ? "최신 여행 노트에서 카드를 확인했어요." : "카드를 여행 노트로 돌렸어요.");
       return;
     }
     const latestPeriod = tripDays(latest.trip);
@@ -67,13 +74,13 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
       setSchedulePage({ period: `${startDate}/${endDate}`, index: Math.floor((dayNumber - 1) / daysPerPage) });
     }
     setScheduleFocus({ cardId: action.cardId });
-    setPlacementToast(verified ? "최신 일정에서 카드 순서를 확인했어요." : "카드 순서를 변경했어요.");
+    setWorkspaceToast(verified ? "최신 일정에서 카드 순서를 확인했어요." : "카드 순서를 변경했어요.");
   });
   const workspaceActionOpen = flow !== null || savingPlacement;
   const quickCard = useQuickCard({
     tripId,
     workspaceActionOpen,
-    onSaveStart: () => setPlacementToast(null),
+    onSaveStart: () => setWorkspaceToast(null),
   });
   const { tripMissing, canOpenEditor, canPlace, hasRequestInFlight } = quickCard;
   const choosingPeriod = flow?.step === "period";
@@ -87,7 +94,21 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   useEffect(() => {
     // Each editor entry is consumed by the next workspace mount.
     setEditorOrigin(null);
-  }, [setEditorOrigin]);
+    setCardDeletionResult(null);
+  }, [setCardDeletionResult, setEditorOrigin]);
+
+  const focusAfterDeletion = useEffectEvent(() => {
+    if (!scheduleFocus) (tab === "schedule" ? scheduleTab : notesTab).current?.focus();
+  });
+
+  useEffect(() => {
+    if (!deletionResult) return;
+    const timer = window.setTimeout(() => {
+      setWorkspaceToast(deletionResult.verifiedByRead ? "카드가 삭제된 상태예요." : "카드를 삭제했어요.");
+      focusAfterDeletion();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [deletionResult]);
 
   useEffect(() => {
     if (!query.data && responseStatus === 401) window.location.replace("/login");
@@ -107,10 +128,10 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   }, [queryClient, tripId, hasRequestInFlight, hasPlacementInFlight, workspaceActionOpen]);
 
   useEffect(() => {
-    if (placementToast === null) return;
-    const timer = window.setTimeout(() => setPlacementToast(null), 4000);
+    if (workspaceToast === null) return;
+    const timer = window.setTimeout(() => setWorkspaceToast(null), 4000);
     return () => window.clearTimeout(timer);
-  }, [placementToast]);
+  }, [workspaceToast]);
 
   useEffect(() => {
     if (flow || !returnFocus.current) return;
@@ -138,7 +159,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     if (card.scheduledDate !== null && !period) return;
     flowTrigger.current = trigger;
     setPlacementNotice(null);
-    setPlacementToast(null);
+    setWorkspaceToast(null);
     setScheduleFocus(null);
     setFlow(period
       ? { step: "date", card, workspace }
@@ -150,7 +171,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     const { startDate, endDate } = workspace.trip;
     flowTrigger.current = trigger;
     setPlacementNotice(null);
-    setPlacementToast(null);
+    setWorkspaceToast(null);
     setFlow({
       step: "period",
       entry: { from: "schedule", initialPeriod: startDate && endDate ? { startDate, endDate } : undefined },
@@ -166,14 +187,14 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
       const index = dayCards.findIndex((item) => item.id === card.id);
       if (index < 0 || (dayCards[index + 1]?.id ?? null) === action.beforeCardId) return;
     }
-    setPlacementToast(null);
+    setWorkspaceToast(null);
     setScheduleFocus(null);
     changePlacement({ ...action, cardId: card.id, originalDate: card.scheduledDate, version: workspace.version });
   }
 
   function retryScheduleCardAction() {
     if (flow || !canPlace || hasRequestInFlight() || hasPlacementInFlight()) return;
-    setPlacementToast(null);
+    setWorkspaceToast(null);
     retry();
   }
 
@@ -206,7 +227,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
 
     if (flow.card.scheduledDate === null) {
       setTab("notes");
-      setPlacementToast(`DAY ${dayNumber}에 배치했어요.`);
+      setWorkspaceToast(`DAY ${dayNumber}에 배치했어요.`);
       closeFlow("tab");
       return;
     }
@@ -215,7 +236,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     setTab("schedule");
     setSchedulePage({ period: `${startDate}/${endDate}`, index: Math.floor((dayNumber - 1) / daysPerPage) });
     setScheduleFocus({ cardId: flow.card.id });
-    setPlacementToast(verified
+    setWorkspaceToast(verified
       ? `최신 일정에서 DAY ${dayNumber}에 있는 카드를 확인했어요.`
       : `DAY ${dayNumber}로 날짜를 변경했어요.`);
     setFlow(null);
@@ -250,7 +271,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           onPlace: openPlacement,
         }}
         placementNotice={placementNotice}
-        placementToast={placementToast}
+        workspaceToast={workspaceToast}
         cardAdded={quickCard.added}
         quickCardForm={<QuickCardForm {...quickCard.form} />}
         logout={workspace && <LogoutButton disabled={savingPlacement} onSignedOut={clearWorkspace} />}

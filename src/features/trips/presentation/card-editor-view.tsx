@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { cardLinkHostname, type CardLinkDraft } from "../card-links";
-import type { CardEditNotice } from "../workspace-types";
+import type { TripCard } from "@/types/trip";
+import type { CardDeleteState, CardEditNotice } from "../workspace-types";
 import styles from "./card-editor.module.css";
 import creationStyles from "./trip-form.module.css";
 import tripStyles from "./trip-page.module.css";
@@ -60,13 +61,42 @@ type CardEditorViewProps = {
   onRemoveLink: (key: string) => void;
   onReview: () => void;
   onVerify: () => Promise<void>;
+  deleteDialog: RefObject<HTMLDialogElement | null>;
+  deletion: {
+    state: CardDeleteState | null;
+    cardTitle: string;
+    dirty: boolean;
+    canDelete: boolean;
+    onConfirm: () => void;
+    onVerify: () => Promise<void>;
+  };
 };
+
+function SavedCardDetails({ card }: { card: TripCard }) {
+  return (
+    <dl>
+      <dt>카드 제목</dt><dd>{card.title}</dd>
+      <dt>내용</dt><dd>{card.content ?? "내용 없음"}</dd>
+      <dt>참고 링크</dt>
+      <dd>
+        {card.links.length ? (
+          <ul>
+            {card.links.map((link) => (
+              <li key={link.id}>{link.label ? `${link.label} · ${link.url}` : link.url}</li>
+            ))}
+          </ul>
+        ) : "참고 링크 없음"}
+      </dd>
+    </dl>
+  );
+}
 
 export function CardEditorView({
   tripTitle, placementLabel, backLabel, title, content, links, notice, reviewRecreatesLink, busy, editingLocked, canSave, saveLabel,
   leaveDialog, logout, onRequestLeave, onDiscard, onSave, onTitleChange, onContentChange, onAddLink, onLinkChange,
-  onRemoveLink, onReview, onVerify,
+  onRemoveLink, onReview, onVerify, deleteDialog, deletion,
 }: CardEditorViewProps) {
+  const deleteState = deletion.state;
   const invalidLink = useRef<HTMLInputElement>(null);
   const linkError = notice?.kind === "input" && notice.field && typeof notice.field === "object"
     ? { index: notice.field.linkIndex, message: notice.message }
@@ -170,20 +200,7 @@ export function CardEditorView({
             <section className={styles.review} aria-labelledby="latest-heading">
               <h2 id="latest-heading">최신 저장 내용</h2>
               <p role="alert">이 여행이 다른 곳에서 변경됐어요. 아래 내용과 작성 중인 입력을 확인해 주세요.</p>
-              <dl>
-                <dt>카드 제목</dt><dd>{notice.latest.card.title}</dd>
-                <dt>내용</dt><dd>{notice.latest.card.content ?? "내용 없음"}</dd>
-                <dt>참고 링크</dt>
-                <dd>
-                  {notice.latest.card.links.length ? (
-                    <ul>
-                      {notice.latest.card.links.map((link) => (
-                        <li key={link.id}>{link.label ? `${link.label} · ${link.url}` : link.url}</li>
-                      ))}
-                    </ul>
-                  ) : "참고 링크 없음"}
-                </dd>
-              </dl>
+              <SavedCardDetails card={notice.latest.card} />
               {reviewRecreatesLink && <p>다른 곳에서 삭제된 링크가 이 화면에서 수정됐어요. 수정한 링크는 새 링크로 저장돼요.</p>}
               <button className={styles.secondary} type="button" onClick={onReview}>최신 내용 확인했어요</button>
             </section>
@@ -192,6 +209,48 @@ export function CardEditorView({
             {saveLabel}
           </button>
         </form>
+
+        <div className={styles.deleteSection}>
+          <button className={styles.deleteTrigger} type="button" disabled={!deletion.canDelete}
+            onClick={() => deleteDialog.current?.showModal()}>
+            카드 삭제
+          </button>
+          {(deleteState?.kind === "deleting" || deleteState?.kind === "checking") && (
+            <p className={styles.hint} role="status">
+              {deleteState.kind === "deleting" ? "카드를 삭제하는 중…" : "삭제 결과 확인 중…"}
+            </p>
+          )}
+          {deleteState?.kind === "review" && (
+            <section className={styles.review} aria-labelledby="delete-review-heading">
+              <h2 id="delete-review-heading">최신 저장 내용</h2>
+              <p role="alert">여행 정보가 바뀌었어요. 최신 카드 내용을 확인해 주세요.</p>
+              <SavedCardDetails card={deleteState.latest.card} />
+              {reviewRecreatesLink && <p>다른 곳에서 삭제된 링크가 이 화면에서 수정됐어요. 수정한 링크는 새 링크로 저장돼요.</p>}
+              <button className={styles.secondary} type="button" onClick={onReview}>최신 내용 확인했어요</button>
+            </section>
+          )}
+          {(deleteState?.kind === "error" || deleteState?.kind === "verify" || deleteState?.kind === "unavailable") && (
+            <div className={`${styles.review} ${styles.error}`}>
+              <p role="alert">{deleteState.message}</p>
+              {deleteState.signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
+              {deleteState.kind === "verify" && (
+                <button className={styles.secondary} type="button" onClick={deletion.onVerify}>결과 다시 확인</button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <dialog className={styles.dialog} ref={deleteDialog} aria-labelledby="delete-title" aria-describedby="delete-description">
+          <h2 id="delete-title">‘{deletion.cardTitle}’ 카드를 삭제할까요?</h2>
+          <div id="delete-description">
+            <p>제목, 본문, 참고 링크가 함께 삭제되며 복구할 수 없어요.</p>
+            {deletion.dirty && <p>지금 편집 중인 내용도 저장되지 않아요.</p>}
+          </div>
+          <form method="dialog" className={styles.actions}>
+            <button className={styles.secondary} type="submit" autoFocus>계속 편집</button>
+            <button className={styles.deleteConfirm} type="button" onClick={deletion.onConfirm}>카드 삭제</button>
+          </form>
+        </dialog>
 
         <dialog className={styles.dialog} ref={leaveDialog} aria-labelledby="leave-title">
           <h2 id="leave-title">변경사항을 저장하지 않고 나갈까요?</h2>
