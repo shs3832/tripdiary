@@ -128,7 +128,7 @@
 }
 
 .dayHeading,
-.dayHeading h2 {
+.dayHeading :is(h2, h3) {
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -138,12 +138,12 @@
   justify-content: space-between;
 }
 
-.dayHeading h2 {
+.dayHeading :is(h2, h3) {
   margin: 0;
   font-size: 17px;
 }
 
-.dayHeading h2 span,
+.dayHeading :is(h2, h3) span,
 .dateOption small {
   color: #225a78;
   font-size: 14px;
@@ -174,7 +174,7 @@
   margin-top: 24px;
 }
 
-.unset h2 {
+.unset :is(h2, h3) {
   margin: 0;
   font-size: 18px;
 }
@@ -231,11 +231,56 @@
   outline-offset: 2px;
 }
 
+.desktopSchedule,
+.desktopUnset {
+  margin-top: 12px;
+}
+
+.desktopUnset {
+  padding: 24px;
+  border-style: solid;
+  border-color: #d4e3e8;
+}
+
+.desktopSchedule .day {
+  padding: 12px 16px 16px;
+  border: 1px solid #e1ebef;
+  border-radius: 12px;
+  background: #f1f7f9;
+}
+
+.desktopSchedule .day + .day {
+  margin-top: 12px;
+}
+
+.desktopSchedule .day[data-drop-active] {
+  outline: 2px solid #225a78;
+  background: #e5f2f7;
+}
+
+.desktopSchedule .card {
+  align-items: center;
+  padding-block: 8px;
+}
+
+.linkCount {
+  padding-inline: 8px;
+  color: #4b626c;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 .dragHandle {
   display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .desktopSchedule .card:has(> .dragHandle) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+    padding-inline-start: 6px;
+  }
+
   .dragHandle {
     display: grid;
     width: 32px;
@@ -280,7 +325,7 @@
 }
 
 .card:focus,
-.dayHeading h2:focus {
+.dayHeading :is(h2, h3):focus {
   outline: 2px solid #225a78;
   outline-offset: 2px;
 }
@@ -349,6 +394,20 @@
 
 .sheet::backdrop {
   background: rgb(32 63 76 / 48%);
+}
+
+@media (min-width: 1024px) {
+  .sheet {
+    inset: 0;
+    width: min(calc(100% - 48px), 400px);
+    margin: auto;
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .sheet .grip {
+    display: none;
+  }
 }
 
 .grip {

@@ -194,6 +194,157 @@ a.cardLink:hover {
   cursor: pointer;
 }
 
+.desktopPage.desktopPage {
+  padding-inline: clamp(24px, 3.333vw, 48px);
+}
+
+.desktopContent.desktopContent {
+  max-width: 1344px;
+}
+
+.desktopIntro {
+  display: flex;
+  min-height: 44px;
+  margin-top: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.desktopContent .desktopIntro h1 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 36px;
+}
+
+.desktopIntro p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.desktopIntro .settings {
+  margin-inline-start: auto;
+  padding-inline: 16px;
+  border: 1px solid #c6d7df;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.desktopIntro .settings span {
+  margin-inline-end: 14px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+  gap: 22px;
+  margin-top: 32px;
+}
+
+.columns > section {
+  min-width: 0;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid #d4e3e8;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.panelHeading {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.panelHeading:focus-visible {
+  outline: 2px solid #225a78;
+  outline-offset: 3px;
+}
+
+.notes .panelHeading {
+  margin-bottom: 18px;
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.scheduleTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.panelHeader .dragHint {
+  margin: 0;
+}
+
+.columns .listHeading h3 {
+  font-size: 17px;
+}
+
+.columns .cardLink {
+  padding-block: 10px;
+}
+
+.noteDescription {
+  display: block;
+  overflow: hidden;
+  color: #4b626c;
+  font-size: 13px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.returnDrop,
+.dragHint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .columns .card:has(> span[draggable]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-inline-start: 4px;
+  }
+
+  .columns .card:has(> span[draggable]) .cardLink {
+    padding-inline-start: 4px;
+  }
+
+  .returnDrop {
+    display: block;
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px dashed #8499a4;
+    border-radius: 12px;
+    background: #f1f7f9;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .returnDrop[data-drop-active] {
+    outline: 2px solid #225a78;
+    background: #e5f2f7;
+  }
+
+  .dragHint {
+    display: block;
+    margin: 16px 0 0;
+    color: #4b626c;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
 @media (max-width: 767px) {
   .settings span {
     display: none;

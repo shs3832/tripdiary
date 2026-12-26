@@ -4,24 +4,39 @@ import type { TripCard, Workspace } from "@/types/trip";
 import { signInMessage } from "../data/auth-api";
 import { WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace } from "../data/workspace-query";
+import { tripDayNumber, tripDays } from "../trip-days";
 import { useCardPlacementMutation } from "./use-card-placement-mutation";
 
-type ScheduleCardAction = { cardId: string; originalDate: string; version: string } & (
-  | { kind: "return" }
-  | { kind: "reorder"; beforeCardId: string | null }
+type ScheduleCardAction = { cardId: string; version: string } & (
+  | { kind: "move"; originalDate: string | null; date: string }
+  | { kind: "return"; originalDate: string }
+  | { kind: "reorder"; originalDate: string; beforeCardId: string | null }
 );
 type Notice =
   | { kind: "save" | "verify"; attempt: ScheduleCardAction; message: string; signIn?: boolean }
   | { kind: "blocked"; message: string };
 
 function isAtTarget(cards: TripCard[], attempt: ScheduleCardAction) {
-  if (attempt.kind === "return") {
-    return cards.find((card) => card.id === attempt.cardId)?.scheduledDate === null;
+  if (attempt.kind !== "reorder") {
+    const date = attempt.kind === "return" ? null : attempt.date;
+    return cards.find((card) => card.id === attempt.cardId)?.scheduledDate === date;
   }
   const dayCards = cards.filter((card) => card.scheduledDate === attempt.originalDate);
   const index = dayCards.findIndex((card) => card.id === attempt.cardId);
   return index >= 0 && (dayCards[index + 1]?.id ?? null) === attempt.beforeCardId;
 }
+
+const retryMessage = {
+  move: "카드가 아직 이동하지 않았어요. 최신 일정을 확인하고 다시 시도해 주세요.",
+  return: "카드가 원래 날짜에 있어요. 최신 일정을 확인하고 다시 시도해 주세요.",
+  reorder: "순서 변경이 반영되지 않았어요. 최신 일정을 확인하고 다시 시도해 주세요.",
+};
+
+const failureMessage = {
+  move: "카드를 옮기지 못했어요. 최신 일정을 확인해 주세요.",
+  return: "카드를 여행 노트로 돌리지 못했어요. 최신 일정을 확인해 주세요.",
+  reorder: "카드 순서를 바꾸지 못했어요. 최신 일정을 확인해 주세요.",
+};
 
 export function useScheduleCardAction(
   tripId: string,
@@ -43,15 +58,14 @@ export function useScheduleCardAction(
       }
 
       const currentCard = latest.cards.find((card) => card.id === attempt.cardId);
-      if (currentCard?.scheduledDate === attempt.originalDate && (
-        attempt.kind === "return" || latest.version === attempt.version
-      )) {
+      const period = tripDays(latest.trip);
+      const canRetry = attempt.kind === "move" ? period && tripDayNumber(period, attempt.date) !== null
+        : attempt.kind === "return" || latest.version === attempt.version;
+      if (currentCard?.scheduledDate === attempt.originalDate && canRetry) {
         setNotice({
           kind: "save",
           attempt: { ...attempt, version: latest.version },
-          message: attempt.kind === "return"
-            ? "카드가 원래 날짜에 있어요. 최신 일정을 확인하고 다시 시도해 주세요."
-            : "순서 변경이 반영되지 않았어요. 최신 일정을 확인하고 다시 시도해 주세요.",
+          message: retryMessage[attempt.kind],
         });
       } else {
         setNotice({
@@ -75,17 +89,15 @@ export function useScheduleCardAction(
   async function save(attempt: ScheduleCardAction) {
     try {
       const { cardId, version } = attempt;
-      const latest = await mutation.mutateAsync(attempt.kind === "return"
-        ? { cardId, version, scheduledDate: null }
-        : { cardId, version, scheduledDate: attempt.originalDate, beforeCardId: attempt.beforeCardId });
+      const latest = await mutation.mutateAsync(attempt.kind === "reorder"
+        ? { cardId, version, scheduledDate: attempt.originalDate, beforeCardId: attempt.beforeCardId }
+        : { cardId, version, scheduledDate: attempt.kind === "return" ? null : attempt.date });
       onComplete(attempt, latest, false);
     } catch (error) {
       if (error instanceof WorkspaceRequestError && error.status === 401) {
         setNotice({ kind: "save", attempt, message: signInMessage, signIn: true });
       } else if (error instanceof WorkspaceRequestError && (error.status === 400 || error.status === 403)) {
-        setNotice({ kind: "blocked", message: attempt.kind === "return"
-          ? "카드를 여행 노트로 돌리지 못했어요. 최신 일정을 확인해 주세요."
-          : "카드 순서를 바꾸지 못했어요. 최신 일정을 확인해 주세요." });
+        setNotice({ kind: "blocked", message: failureMessage[attempt.kind] });
       } else {
         await verify(attempt);
       }

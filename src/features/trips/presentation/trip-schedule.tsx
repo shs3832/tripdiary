@@ -5,7 +5,7 @@ import { daysPerPage, tripDayPage, type TripDays } from "../trip-days";
 import type { ScheduleFocus } from "../workspace-types";
 import { CardActions } from "./card-actions";
 import styles from "./trip-schedule.module.css";
-import { useScheduleCardDrag } from "./use-schedule-card-drag";
+import type { WorkspaceCardDrag } from "./use-workspace-card-drag";
 
 export function DaysPagination({ count, page, disabled, onChange }: {
   count: number; page: number; disabled?: boolean; onChange: (page: number) => void;
@@ -22,12 +22,13 @@ export function DaysPagination({ count, page, disabled, onChange }: {
 }
 
 export function TripSchedule({
-  period, cards, version, page, focusTarget, actionsDisabled, savingPlacement, placementNeedsVerification,
+  period, cards, desktop, drag, page, focusTarget, actionsDisabled, savingPlacement, placementNeedsVerification,
   editCard, onPageChange, onOpenPeriod, onMoveCard, onReturnCard, onReorderCard,
 }: {
   period: TripDays | null;
   cards: TripCard[];
-  version: string;
+  desktop: boolean;
+  drag: WorkspaceCardDrag;
   page: number;
   focusTarget: ScheduleFocus | null;
   actionsDisabled: boolean;
@@ -41,7 +42,7 @@ export function TripSchedule({
   onReorderCard: (card: TripCard, beforeCardId: string | null) => void;
 }) {
   const canReorder = !actionsDisabled && !savingPlacement && !placementNeedsVerification;
-  const drag = useScheduleCardDrag(version, canReorder, onReorderCard);
+  const DayHeading = desktop ? "h3" : "h2";
   const movedCard = useRef<HTMLLIElement>(null);
   const originalDay = useRef<HTMLHeadingElement>(null);
   const periodAction = useRef<HTMLButtonElement>(null);
@@ -53,9 +54,9 @@ export function TripSchedule({
 
   if (!period) {
     return (
-      <div className={styles.unset}>
-        <h2>여행 날짜가 아직 없어요</h2>
-        <p>여행 기간을 정하면 날짜별 일정을 볼 수 있어요.</p>
+      <div className={`${styles.unset} ${desktop ? styles.desktopUnset : ""}`}>
+        <DayHeading>{desktop ? "여행 날짜를 먼저 정해볼까요?" : "여행 날짜가 아직 없어요"}</DayHeading>
+        <p>{desktop ? "기간을 정하면 날짜별로 카드를 배치할 수 있어요." : "여행 기간을 정하면 날짜별 일정을 볼 수 있어요."}</p>
         <button type="button" className={styles.setPeriod} ref={periodAction} disabled={actionsDisabled || savingPlacement}
           onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 날짜 설정</button>
       </div>
@@ -64,58 +65,63 @@ export function TripSchedule({
 
   const visiblePage = Math.min(page, Math.ceil(period.count / daysPerPage) - 1);
   return (
-    <div className={styles.schedule}>
-      <div className={styles.scheduleActions}>
+    <div className={`${styles.schedule} ${desktop ? styles.desktopSchedule : ""}`}>
+      {!desktop && <div className={styles.scheduleActions}>
         <button type="button" className={styles.setPeriod} ref={periodAction} disabled={actionsDisabled || savingPlacement}
           onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 기간 변경</button>
-      </div>
+      </div>}
       <DaysPagination count={period.count} page={visiblePage} disabled={savingPlacement} onChange={onPageChange} />
       {tripDayPage(period, visiblePage).map((day) => {
         const dayCards = cards.filter(({ scheduledDate }) => scheduledDate === day.date);
         return (
-          <section key={day.date} className={styles.day} aria-labelledby={`day-${day.date}`}>
+          <section key={day.date} className={styles.day} aria-labelledby={`day-${day.date}`}
+            data-drop-active={drag.target?.kind === "move" && drag.target.date === day.date || undefined}
+            {...drag.dropArea(day.date, dayCards)}>
             <div className={styles.dayHeading}>
-              <h2 id={`day-${day.date}`} tabIndex={-1}
+              <DayHeading id={`day-${day.date}`} tabIndex={-1}
                 ref={focusTarget && "date" in focusTarget && focusTarget.date === day.date ? originalDay : undefined}>
                 <span>DAY {day.number}</span><time dateTime={day.date}>{day.label}</time>
-              </h2>
+              </DayHeading>
               <span>{dayCards.length}개</span>
             </div>
             {dayCards.length ? (
-              <ul className={styles.cards} onDragLeave={drag.leave}
-                onDragOver={(event) => drag.over(event, dayCards)} onDrop={(event) => drag.drop(event, dayCards)}>
+              <ul className={styles.cards} data-scheduled-cards>
                 {dayCards.map((card, index) => {
                   const content = (
                     <>
                       <strong>{card.title}</strong>
                       {card.content && <p>{card.content}</p>}
-                      {card.links.length > 0 && <p>참고 링크 {card.links.length}개</p>}
+                      {!desktop && card.links.length > 0 && <p>참고 링크 {card.links.length}개</p>}
                     </>
+                  );
+                  const handle = !actionsDisabled && (desktop || dayCards.length > 1) && (
+                    <span className={styles.dragHandle} draggable={drag.enabled} aria-hidden="true"
+                      title={desktop ? "끌어서 카드 이동" : "끌어서 순서 변경"}
+                      onDragStart={(event) => drag.start(event, card)} onDragEnd={drag.end} />
                   );
                   return (
                     <li key={card.id} className={styles.card} tabIndex={-1}
-                      data-drop-edge={drag.activeDrag?.target?.cardId === card.id ? drag.activeDrag.target.edge : undefined}
+                      data-drop-edge={drag.target?.kind === "reorder" && drag.target.cardId === card.id ? drag.target.edge : undefined}
                       ref={focusTarget && "cardId" in focusTarget && focusTarget.cardId === card.id ? movedCard : undefined}>
+                      {desktop && handle}
                       {editCard ? (
                         <Link className={styles.editLink} href={`${editCard.tripHref}/cards/${encodeURIComponent(card.id)}/edit`}
                           onNavigate={() => editCard.onOpen(card)}>
                           {content}
                         </Link>
                       ) : <div>{content}</div>}
-                      {!actionsDisabled && (
+                      {(!actionsDisabled || (desktop && card.links.length > 0)) && (
                         <div className={styles.cardControls}>
-                          {dayCards.length > 1 && (
-                            <span className={styles.dragHandle} draggable={canReorder} aria-hidden="true"
-                              title="끌어서 순서 변경" onDragStart={(event) => drag.start(event, card)} onDragEnd={drag.end} />
-                          )}
-                          <CardActions title={card.title} actions={[
+                          {!desktop && handle}
+                          {desktop && card.links.length > 0 && <span className={styles.linkCount}>참고 링크 {card.links.length}개</span>}
+                          {!actionsDisabled && <CardActions title={card.title} actions={[
                             { label: "날짜 변경", disabled: savingPlacement, onSelect: (trigger) => onMoveCard(card, trigger) },
                             { label: "여행 노트로 돌리기", disabled: !canReorder, onSelect: () => onReturnCard(card) },
                             { label: "위로 이동", disabled: !canReorder || index === 0,
                               onSelect: () => onReorderCard(card, dayCards[index - 1].id) },
                             { label: "아래로 이동", disabled: !canReorder || index === dayCards.length - 1,
                               onSelect: () => onReorderCard(card, dayCards[index + 2]?.id ?? null) },
-                          ]} />
+                          ]} />}
                         </div>
                       )}
                     </li>
@@ -125,12 +131,13 @@ export function TripSchedule({
             ) : (
               <div className={styles.empty}>
                 <strong>아직 배치한 카드가 없어요.</strong>
-                <p>여행 노트에서 카드를 배치할 수 있어요.</p>
+                <p>{desktop ? `여기에 카드를 놓아 DAY ${day.number}에 배치할 수 있어요.` : "여행 노트에서 카드를 배치할 수 있어요."}</p>
               </div>
             )}
           </section>
         );
       })}
+      {desktop && <p className={styles.caption}>카드를 옮겨도 제목, 내용, 참고 링크는 그대로 유지돼요.</p>}
     </div>
   );
 }
