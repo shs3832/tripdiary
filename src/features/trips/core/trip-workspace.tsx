@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { type KeyboardEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { TripCard, TripPeriod, Workspace } from "@/types/trip";
+import { rememberTripDeletionResult, type TripDeletionResult } from "../data/trip-deletion-result";
 import { workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { QuickCardForm } from "../presentation/quick-card-form";
@@ -26,6 +28,7 @@ type WorkspaceFlow =
   | { step: "date"; card: TripCard; workspace: Workspace };
 
 export function TripWorkspace({ tripId }: { tripId: string }) {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const query = useQuery(workspaceQuery(tripId));
   const clearQuickTitle = useWorkspaceUi((state) => state.setQuickTitle);
@@ -36,6 +39,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const [deletionResult] = useState(() => pendingDeletionResult?.tripId === tripId ? pendingDeletionResult : null);
   const [tab, setTab] = useState<WorkspaceTab>(() => editorOrigin?.scheduledDate ? "schedule" : "notes");
   const [flow, setFlow] = useState<WorkspaceFlow | null>(null);
+  const [leavingDeletedTrip, setLeavingDeletedTrip] = useState(false);
   const [workspaceToast, setWorkspaceToast] = useState<string | null>(null);
   const [placementNotice, setPlacementNotice] = useState<string | null>(null);
   const [schedulePage, setSchedulePage] = useState<{ period: string; index: number } | null>(() => {
@@ -250,6 +254,16 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     queryClient.clear();
   }
 
+  function returnAfterTripDeletion(result: TripDeletionResult) {
+    setLeavingDeletedTrip(true);
+    clearQuickTitle("");
+    queryClient.removeQueries({ queryKey: workspaceQuery(tripId).queryKey, exact: true });
+    rememberTripDeletionResult(result);
+    router.replace("/trips");
+  }
+
+  if (leavingDeletedTrip) return <p role="status">내 여행으로 이동하는 중…</p>;
+
   return (
     <>
       <TripWorkspaceView
@@ -333,6 +347,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           initial={flow.initial}
           hasQuickDraft={Boolean(quickCard.form.title.trim())}
           onSignedOut={clearWorkspace}
+          onDeleteExit={returnAfterTripDeletion}
           onClose={(saved) => {
             closeFlow("trigger");
             if (saved) setWorkspaceToast("여행 설정을 저장했어요.");

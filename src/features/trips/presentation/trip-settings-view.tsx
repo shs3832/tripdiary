@@ -27,11 +27,13 @@ type SettingsProps = {
   onDiscard: () => void;
   onReview: () => void;
   onVerify?: () => void;
+  deleteDisabled: boolean;
+  onDelete: () => void;
 };
 
 export function TripSettingsView({
   savedTitle, title, destination, period, disabled, busy, canSave, logout, leaveDialog, message, signIn, latest,
-  onTitle, onDestination, onChoose, onClear, onSave, onBack, onDiscard, onReview, onVerify,
+  onTitle, onDestination, onChoose, onClear, onSave, onBack, onDiscard, onReview, onVerify, deleteDisabled, onDelete,
 }: SettingsProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
@@ -85,6 +87,12 @@ export function TripSettingsView({
           )}
           <div className={styles.actions}>
             <button type="submit" className={form.primary} disabled={!canSave}>{busy ? "처리 중…" : "변경사항 저장"}</button>
+          </div>
+          <div className={styles.deletionEntry}>
+            <button type="button" disabled={deleteDisabled} onClick={(event) => {
+              event.currentTarget.focus();
+              onDelete();
+            }}>여행 삭제</button>
           </div>
         </form>
         <dialog className={form.periodDialog} ref={leaveDialog} aria-labelledby="settings-leave">

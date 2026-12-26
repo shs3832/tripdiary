@@ -112,6 +112,16 @@
   margin: 0;
 }
 
+.result {
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border: 1px solid #c6d7df;
+  border-radius: 8px;
+  background: #f1f7f9;
+  color: #203f4c;
+  font-size: 14px;
+}
+
 .empty {
   padding: 36px 16px;
   text-align: center;

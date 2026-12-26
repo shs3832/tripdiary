@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { consumeTripDeletionResult, type TripDeletionResult } from "@/features/trips/data/trip-deletion-result";
 import styles from "@/features/trips/presentation/trip-page.module.css";
 import { isTripSummary } from "@/features/trips/trip-summary";
 import type { TripSummary } from "@/types/trip";
@@ -9,7 +10,7 @@ import type { TripSummary } from "@/types/trip";
 type TripsState =
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; trips: TripSummary[] };
+  | { status: "ready"; trips: TripSummary[]; deletionResult: TripDeletionResult | null };
 
 export function TripsList() {
   const [state, setState] = useState<TripsState>({ status: "loading" });
@@ -38,7 +39,7 @@ export function TripsList() {
         }
 
         if (!controller.signal.aborted) {
-          setState({ status: "ready", trips: result.data });
+          setState({ status: "ready", trips: result.data, deletionResult: consumeTripDeletionResult() });
         }
       } catch {
         if (!controller.signal.aborted) setState({ status: "error" });
@@ -90,18 +91,27 @@ export function TripsList() {
       새 여행 만들기
     </Link>
   );
+  const deletionNotice = state.deletionResult && (
+    <p className={styles.result} role="status">
+      {state.deletionResult === "deleted" ? "여행을 삭제했어요." : "해당 여행을 더 이상 열 수 없어요."}
+    </p>
+  );
 
   if (state.trips.length === 0) {
     return (
-      <div className={`${styles.message} ${styles.empty}`}>
-        <p>아직 만든 여행이 없어요.</p>
-        {createLink}
-      </div>
+      <>
+        {deletionNotice}
+        <div className={`${styles.message} ${styles.empty}`}>
+          <p>아직 만든 여행이 없어요.</p>
+          {createLink}
+        </div>
+      </>
     );
   }
 
   return (
     <>
+      {deletionNotice}
       <div className={styles.listAction}>
         {createLink}
       </div>

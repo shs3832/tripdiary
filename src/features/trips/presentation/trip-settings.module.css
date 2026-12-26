@@ -39,6 +39,68 @@
   border-top: 1px solid #dbe5ea;
 }
 
+.deletionEntry {
+  display: grid;
+  justify-items: center;
+  margin-top: 16px;
+  border-top: 1px solid #dbe5ea;
+}
+
+.deletionEntry button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: #923640;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.deletionEntry button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.deletionDialog.deletionDialog {
+  width: min(calc(100% - 32px), 350px);
+  background: #fff;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.deletionTitle {
+  color: #4b626c;
+  font-size: 16px;
+}
+
+.deletionImpact {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #e1cba0;
+  border-radius: 8px;
+  background: #faf4e7;
+  color: #6e5128;
+  line-height: 1.5;
+}
+
+.deletionImpact span {
+  font-size: 13px;
+}
+
+.deletionActions button.confirmDelete:last-child {
+  border-color: #923640;
+  background: #923640;
+  color: #fff;
+}
+
+.deletionActions button:only-child {
+  grid-column: 1 / -1;
+}
+
 .notice {
   margin-top: 14px;
   padding: 12px;

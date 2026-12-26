@@ -81,6 +81,17 @@ export async function saveTripSettings(tripId: string, changes: TripSettingsPatc
   return parseWorkspace(response, tripId);
 }
 
+export async function deleteTrip(tripId: string, version: string) {
+  const response = await fetch(`/api${workspacePath(tripId)}`, {
+    method: "DELETE",
+    headers: { "Trip-Version": version },
+    signal: AbortSignal.timeout(requestTimeout),
+  });
+  if (response.status === 204) return;
+  await readData(response);
+  throw new Error("Unexpected trip deletion response");
+}
+
 export async function getWorkspace(tripId: string, signal: AbortSignal) {
   const response = await fetch(`/api${workspacePath(tripId)}`, {
     cache: "no-store",

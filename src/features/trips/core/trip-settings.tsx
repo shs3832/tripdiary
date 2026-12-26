@@ -1,13 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { TripDates, TripPeriod, TripSettingsPatch, TripSummary, Workspace } from "@/types/trip";
 import { signInMessage } from "../data/auth-api";
+import type { TripDeletionResult } from "../data/trip-deletion-result";
 import { previewTripPeriod, saveTripSettings, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { PeriodChangeConfirmation } from "../presentation/period-change-confirmation";
+import { TripDeleteDialog } from "../presentation/trip-delete-dialog";
 import { TripPeriodPicker } from "../presentation/trip-period-picker";
 import { TripSettingsView } from "../presentation/trip-settings-view";
 import { LogoutButton } from "./logout-button";
+import { useTripDeletion } from "./use-trip-deletion";
 
 type Review = { dates: TripDates; count: number };
 type Notice =
@@ -25,11 +28,12 @@ function matches(trip: TripSummary, changes: TripSettingsPatch) {
     (changes.startDate === undefined || (changes.startDate === trip.startDate && changes.endDate === trip.endDate));
 }
 
-export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut }: {
+export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onDeleteExit }: {
   initial: Workspace;
   hasQuickDraft: boolean;
   onClose: (saved: boolean) => void;
   onSignedOut: () => void;
+  onDeleteExit: (result: TripDeletionResult) => void;
 }) {
   const client = useQueryClient();
   const [base, setBase] = useState(initial);
@@ -44,6 +48,12 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut }: {
   const inFlight = useRef(false);
   const leaving = useRef(false);
   const leaveDialog = useRef<HTMLDialogElement>(null);
+  const deletion = useTripDeletion(trip.id, inFlight, (result) => {
+    leaving.current = true;
+    onDeleteExit(result);
+  });
+  const deletionOpen = deletion.state !== null;
+  const { busy: deletionBusy, dismiss: dismissDeletion } = deletion;
   const dates: TripDates = period ?? { startDate: null, endDate: null };
   const periodChanged = dates.startDate !== trip.startDate || dates.endDate !== trip.endDate;
   const changes: TripSettingsPatch = periodChanged ? { ...dates } : {};
@@ -51,7 +61,7 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut }: {
   if ((destination.trim() || null) !== trip.destination) changes.destination = destination.trim() || null;
   const dirty = Object.keys(changes).length > 0;
   const locked = busy || notice?.kind === "verify" || notice?.kind === "missing";
-  const canSave = dirty && Boolean(title.trim()) && !locked && notice?.kind !== "conflict";
+  const canSave = dirty && Boolean(title.trim()) && !locked && !deletionOpen && notice?.kind !== "conflict";
 
   function finish(saved: boolean) {
     leaving.current = true;
@@ -65,31 +75,36 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut }: {
     else finish(false);
   }
 
-  useEffect(() => {
-    function back() {
-      if (leaving.current || window.history.state?.tripSettings) return;
-      if (!dirty && !inFlight.current && !choosing) {
-        onClose(false);
-        return;
-      }
-      window.history.pushState({ ...window.history.state, tripSettings: true }, "");
-      if (inFlight.current) return;
-      if (choosing) setChoosing(false);
-      else if (review) setReview(null);
-      else if (!leaveDialog.current?.open) leaveDialog.current?.showModal();
+  const handleBack = useEffectEvent((event: PopStateEvent) => {
+    if (leaving.current || event.state?.tripSettings) return;
+    if (!dirty && !inFlight.current && !choosing && !review && !deletionOpen) {
+      onClose(false);
+      return;
     }
+    window.history.pushState({ ...event.state, tripSettings: true }, "");
+    if (inFlight.current) return;
+    if (deletionOpen) dismissDeletion();
+    else if (choosing) setChoosing(false);
+    else if (review) setReview(null);
+    else if (!leaveDialog.current?.open) leaveDialog.current?.showModal();
+  });
+
+  useEffect(() => {
+    function back(event: PopStateEvent) { handleBack(event); }
+    window.addEventListener("popstate", back, true);
+    return () => window.removeEventListener("popstate", back, true);
+  }, []);
+
+  useEffect(() => {
+    if (!dirty && !busy && !deletionBusy) return;
     function unload(event: BeforeUnloadEvent) {
       if (leaving.current) return;
       event.preventDefault();
       event.returnValue = true;
     }
-    window.addEventListener("popstate", back);
-    if (dirty || busy) window.addEventListener("beforeunload", unload);
-    return () => {
-      window.removeEventListener("popstate", back);
-      window.removeEventListener("beforeunload", unload);
-    };
-  }, [busy, choosing, dirty, onClose, review]);
+    window.addEventListener("beforeunload", unload);
+    return () => window.removeEventListener("beforeunload", unload);
+  }, [busy, deletionBusy, dirty]);
 
   async function verify(attempted: boolean) {
     try {
@@ -198,7 +213,12 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut }: {
         message={notice?.message} signIn={notice && "signIn" in notice ? notice.signIn : false}
         latest={notice?.kind === "conflict" ? notice.latest.trip : undefined} onReview={acceptLatest}
         onVerify={notice?.kind === "verify" ? submit : undefined}
+        deleteDisabled={locked || review !== null} onDelete={deletion.open}
       />
+      {deletion.state && (
+        <TripDeleteDialog state={deletion.state} hasDraft={dirty || hasQuickDraft}
+          onCancel={dismissDeletion} onConfirm={deletion.confirm} onRetry={deletion.retry} onExit={deletion.exitUnavailable} />
+      )}
       {review && (
         <PeriodChangeConfirmation period={review.dates} count={review.count} busy={busy}
           confirmLabel="변경사항 저장" onCancel={() => setReview(null)} onConfirm={submit} />
