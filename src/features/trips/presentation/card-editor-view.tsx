@@ -231,7 +231,7 @@ export function CardEditorView({
           )}
           {(deleteState?.kind === "error" || deleteState?.kind === "verify" || deleteState?.kind === "unavailable") && (
             <div className={`${styles.review} ${styles.error}`}>
-              <p role="alert">{deleteState.message}</p>
+              <p role="alert">{deleteState.message} {deletion.dirty && "작성한 내용은 이 화면에 남아 있어요."}</p>
               {deleteState.signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
               {deleteState.kind === "verify" && (
                 <button className={styles.secondary} type="button" onClick={deletion.onVerify}>결과 다시 확인</button>

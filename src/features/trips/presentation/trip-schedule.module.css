@@ -105,6 +105,13 @@
   cursor: pointer;
 }
 
+.cardActionMenu .deleteAction {
+  border-top: 1px solid #d7e2e7;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  color: #a12626;
+}
+
 .cardActionMenu button:disabled {
   color: #60747f;
   cursor: default;

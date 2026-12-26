@@ -33,6 +33,7 @@ type TripWorkspaceViewProps = {
     canOpenEditor: boolean;
     canPlace: boolean;
     onOpenEditor: (cardId: string) => void;
+    onDelete?: (card: TripCard, trigger: HTMLElement) => void;
     onPlace: (card: TripCard, trigger: HTMLElement) => void;
   };
   placementNotice: string | null;
@@ -49,6 +50,7 @@ export function TripWorkspaceView({
   drag, actions, placementNotice, workspaceToast, cardAdded,
   quickCardForm, logout, schedule, placementDialog,
 }: TripWorkspaceViewProps) {
+  const { onDelete } = actions;
   const hasPeriod = Boolean(trip?.startDate && trip.endDate);
   const dropZones = desktop && hasPeriod;
   const settings = trip && (
@@ -142,9 +144,11 @@ export function TripWorkspaceView({
                           </Link>
                         ) : <div className={noteStyles.cardLink}>{content}</div>}
                         {actions.canPlace && (
-                          <CardActions title={note.title} actions={[
-                            { label: "일정에 배치", onSelect: (trigger) => actions.onPlace(note, trigger) },
-                          ]} />
+                          <CardActions title={note.title}
+                            onDelete={onDelete && ((trigger) => onDelete(note, trigger))}
+                            actions={[
+                              { label: "일정에 배치", onSelect: (trigger) => actions.onPlace(note, trigger) },
+                            ]} />
                         )}
                       </li>;
                     })}

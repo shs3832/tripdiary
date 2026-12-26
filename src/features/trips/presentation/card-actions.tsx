@@ -1,12 +1,21 @@
 import { useRef } from "react";
 import styles from "./trip-schedule.module.css";
 
-export function CardActions({ title, actions }: {
+export function CardActions({ title, actions, onDelete }: {
   title: string;
+  onDelete?: (trigger: HTMLElement) => void;
   actions: { label: string; disabled?: boolean; onSelect: (trigger: HTMLElement) => void }[];
 }) {
   const details = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
+
+  function select(action: (trigger: HTMLElement) => void) {
+    if (details.current) details.current.open = false;
+    if (summary.current) {
+      summary.current.focus();
+      action(summary.current);
+    }
+  }
 
   return (
     <details
@@ -26,16 +35,14 @@ export function CardActions({ title, actions }: {
       <summary aria-label={`${title} 카드 메뉴`} ref={summary}>
         <span aria-hidden="true"><i /><i /><i /></span>
       </summary>
-      <div className={styles.cardActionMenu}>
+      {/* WebKit blurs the summary before a button click, which would close the menu first. */}
+      <div className={styles.cardActionMenu} onMouseDown={(event) => {
+        if (event.button === 0 && event.target instanceof HTMLButtonElement) event.preventDefault();
+      }}>
         {actions.map(({ label, disabled, onSelect }) => (
-          <button key={label} type="button" disabled={disabled} onClick={() => {
-            if (details.current) details.current.open = false;
-            if (summary.current) {
-              summary.current.focus();
-              onSelect(summary.current);
-            }
-          }}>{label}</button>
+          <button key={label} type="button" disabled={disabled} onClick={() => select(onSelect)}>{label}</button>
         ))}
+        {onDelete && <button className={styles.deleteAction} type="button" onClick={() => select(onDelete)}>삭제</button>}
       </div>
     </details>
   );

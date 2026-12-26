@@ -15,6 +15,7 @@ import { useDesktopWorkspace } from "../presentation/use-desktop-workspace";
 import { useWorkspaceCardDrag } from "../presentation/use-workspace-card-drag";
 import { daysPerPage, tripDayNumber, tripDays } from "../trip-days";
 import type { ScheduleFocus, WorkspaceTab } from "../workspace-types";
+import { CardMenuDeletion } from "./card-menu-deletion";
 import { LogoutButton } from "./logout-button";
 import { PlacementDialog } from "./placement-dialog";
 import { TripSettings } from "./trip-settings";
@@ -27,6 +28,7 @@ import { useWorkspaceUi } from "./workspace-provider";
 type PeriodEntry = { from: "schedule"; initialPeriod?: TripPeriod } | { from: "card"; cardId: string };
 
 type WorkspaceFlow =
+  | { step: "delete"; card: TripCard; version: string }
   | { step: "settings"; initial: Workspace }
   | { step: "period"; entry: PeriodEntry; version: string }
   | { step: "date"; card: TripCard; workspace: Workspace };
@@ -58,6 +60,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const [deletionResult] = useState(() => pendingDeletionResult?.tripId === tripId ? pendingDeletionResult : null);
   const [tab, setTab] = useState<WorkspaceTab>(() => editorOrigin?.scheduledDate ? "schedule" : "notes");
   const [flow, setFlow] = useState<WorkspaceFlow | null>(null);
+  const [deleteSessionExpired, setDeleteSessionExpired] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [leavingDeletedTrip, setLeavingDeletedTrip] = useState(false);
   const [workspaceToast, setWorkspaceToast] = useState<string | null>(null);
@@ -124,7 +127,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const responseStatus = query.error instanceof WorkspaceRequestError ? query.error.status : null;
   const submission = quickCard.form.submission;
   const hasQuickDraft = Boolean(quickCard.form.title.trim());
-  const queryExpired = responseStatus === 401;
+  const queryExpired = responseStatus === 401 || deleteSessionExpired;
   const needsSignIn = queryExpired || ("signIn" in submission && submission.signIn) ||
     (scheduleNotice && "signIn" in scheduleNotice && scheduleNotice.signIn);
   const missing = tripMissing || responseStatus === 404;
@@ -200,6 +203,17 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     event.preventDefault();
     setTab(next);
     (next === "notes" ? notesTab : scheduleTab).current?.focus();
+  }
+
+  const allowDelete = canPlace && !savingPlacement && !needsSignIn && scheduleNotice?.kind !== "verify";
+
+  function openDeletion(card: TripCard, trigger: HTMLElement) {
+    if (!workspace || flow || !allowDelete || hasRequestInFlight() || hasPlacementInFlight()) return;
+    flowTrigger.current = trigger;
+    setWorkspaceToast(null);
+    setScheduleFocus(null);
+    window.history.pushState({ ...window.history.state, cardMenuDelete: true }, "");
+    setFlow({ step: "delete", card, version: workspace.version });
   }
 
   function openPlacement(card: TripCard, trigger: HTMLElement) {
@@ -327,7 +341,10 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           loading: !workspace && query.isFetching,
           error: !workspace && !missing && !queryExpired && query.isError && !query.isFetching,
           signIn: queryExpired && workspace ? signInMessage : null,
-          retry: () => void query.refetch(),
+          retry: async () => {
+            const result = await query.refetch();
+            if (result.isSuccess) setDeleteSessionExpired(false);
+          },
         }}
         tabs={{ selected: tab, onChange: setTab, onKeyDown: switchView }}
         notesTabRef={notesTab}
@@ -347,6 +364,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           },
           onOpenEditor: (cardId) => setEditorOrigin({ cardId, scheduledDate: null }),
           onPlace: openPlacement,
+          onDelete: allowDelete ? openDeletion : undefined,
           onOpenPeriod: openSchedulePeriod,
         }}
         placementNotice={placementNotice}
@@ -389,6 +407,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
               onPageChange={(index) => setSchedulePage({ period: periodKey, index })}
               onOpenPeriod={openSchedulePeriod}
               onMoveCard={openPlacement}
+              onDeleteCard={allowDelete ? openDeletion : undefined}
               onReturnCard={(card) => changeScheduledCard(card, { kind: "return" })}
               onReorderCard={(card, beforeCardId) => changeScheduledCard(card, { kind: "reorder", beforeCardId })}
             />
@@ -404,6 +423,26 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           />
         )}
       />
+      {flow?.step === "delete" && (
+        <CardMenuDeletion
+          tripId={tripId}
+          base={flow}
+          onCancel={(expired) => {
+            if (expired) setDeleteSessionExpired(true);
+            closeFlow();
+          }}
+          onDeleted={(verified) => {
+            setWorkspaceToast(verified ? "카드가 삭제된 상태예요." : "카드를 삭제했어요.");
+            if (flow.card.scheduledDate) {
+              setScheduleFocus({ date: flow.card.scheduledDate });
+              flowTrigger.current = null;
+              setFlow(null);
+            } else {
+              closeFlow("panel");
+            }
+          }}
+        />
+      )}
       {flow?.step === "settings" && (
         <TripSettings
           initial={flow.initial}

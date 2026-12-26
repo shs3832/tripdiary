@@ -23,7 +23,7 @@ export function DaysPagination({ count, page, disabled, onChange }: {
 
 export function TripSchedule({
   period, cards, desktop, drag, page, focusTarget, actionsDisabled, savingPlacement, placementNeedsVerification,
-  editCard, onPageChange, onOpenPeriod, onMoveCard, onReturnCard, onReorderCard,
+  editCard, onPageChange, onOpenPeriod, onMoveCard, onReturnCard, onReorderCard, onDeleteCard,
 }: {
   period: TripDays | null;
   cards: TripCard[];
@@ -38,6 +38,7 @@ export function TripSchedule({
   onPageChange: (page: number) => void;
   onOpenPeriod: (trigger: HTMLButtonElement) => void;
   onMoveCard: (card: TripCard, trigger: HTMLElement) => void;
+  onDeleteCard?: (card: TripCard, trigger: HTMLElement) => void;
   onReturnCard: (card: TripCard) => void;
   onReorderCard: (card: TripCard, beforeCardId: string | null) => void;
 }) {
@@ -114,7 +115,7 @@ export function TripSchedule({
                         <div className={styles.cardControls}>
                           {!desktop && handle}
                           {desktop && card.links.length > 0 && <span className={styles.linkCount}>참고 링크 {card.links.length}개</span>}
-                          {!actionsDisabled && <CardActions title={card.title} actions={[
+                          {!actionsDisabled && <CardActions title={card.title} onDelete={onDeleteCard && ((trigger) => onDeleteCard(card, trigger))} actions={[
                             { label: "날짜 변경", disabled: savingPlacement, onSelect: (trigger) => onMoveCard(card, trigger) },
                             { label: "여행 노트로 돌리기", disabled: !canReorder, onSelect: () => onReturnCard(card) },
                             { label: "위로 이동", disabled: !canReorder || index === 0,
