@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLeaveTripSession } from "@/features/trips/core/trip-session";
 import { consumeTripDeletionResult, type TripDeletionResult } from "@/features/trips/data/trip-deletion-result";
 import styles from "@/features/trips/presentation/trip-page.module.css";
 import { isTripSummary } from "@/features/trips/trip-summary";
@@ -13,6 +14,7 @@ type TripsState =
   | { status: "ready"; trips: TripSummary[]; deletionResult: TripDeletionResult | null };
 
 export function TripsList() {
+  const leave = useLeaveTripSession();
   const [state, setState] = useState<TripsState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -28,7 +30,7 @@ export function TripsList() {
 
         if (controller.signal.aborted) return;
         if (response.status === 401) {
-          window.location.replace("/login");
+          leave();
           return;
         }
         if (!response.ok) throw new Error("Could not load trips");
@@ -59,7 +61,7 @@ export function TripsList() {
       controller.abort();
       window.removeEventListener("pageshow", refreshAfterBack);
     };
-  }, [attempt]);
+  }, [attempt, leave]);
 
   if (state.status === "loading") {
     return <p className={styles.message} role="status">여행을 불러오는 중…</p>;

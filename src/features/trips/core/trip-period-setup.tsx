@@ -214,9 +214,8 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
         renderLogout={needsSignIn ? undefined : (hasDateDraft) => (
           <LogoutButton
             disabled={pending === "period"}
-            confirmSignOut={() => !inFlight.current && (
-              !(hasQuickDraft || hasDateDraft) || window.confirm("입력한 내용을 저장하지 않고 로그아웃할까요?")
-            )}
+            confirmSignOut={() => !inFlight.current}
+            hasDraft={hasQuickDraft || hasDateDraft}
             onPendingChange={(isPending) => {
               inFlight.current = isPending;
               setPending(isPending ? "logout" : null);

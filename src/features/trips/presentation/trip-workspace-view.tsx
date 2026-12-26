@@ -12,10 +12,11 @@ import type { WorkspaceCardDrag } from "./use-workspace-card-drag";
 type TripWorkspaceViewProps = {
   hidden: boolean;
   desktop: boolean;
+  signingOut: boolean;
   trip: TripSummary | null;
   tripHref: string;
   notes: TripCard[];
-  load: { missing: boolean; loading: boolean; error: boolean; retry: () => void };
+  load: { missing: boolean; loading: boolean; error: boolean; signIn: string | null; retry: () => void };
   tabs: {
     selected: WorkspaceTab;
     onChange: (tab: WorkspaceTab) => void;
@@ -44,7 +45,7 @@ type TripWorkspaceViewProps = {
 };
 
 export function TripWorkspaceView({
-  hidden, desktop, trip, tripHref, notes, load, tabs, notesTabRef, scheduleTabRef, notesHeadingRef, scheduleHeadingRef,
+  hidden, desktop, signingOut, trip, tripHref, notes, load, tabs, notesTabRef, scheduleTabRef, notesHeadingRef, scheduleHeadingRef,
   drag, actions, placementNotice, workspaceToast, cardAdded,
   quickCardForm, logout, schedule, placementDialog,
 }: TripWorkspaceViewProps) {
@@ -52,7 +53,7 @@ export function TripWorkspaceView({
   const dropZones = desktop && hasPeriod;
   const settings = trip && (
     <button type="button" className={noteStyles.settings} aria-label="여행 설정"
-      disabled={!actions.canPlace} onClick={(event) => actions.onSettings(event.currentTarget)}>
+      disabled={!actions.canPlace || signingOut} onClick={(event) => actions.onSettings(event.currentTarget)}>
       <span>여행 설정</span> ···
     </button>
   );
@@ -60,8 +61,8 @@ export function TripWorkspaceView({
   return (
     <main className={`${styles.page} ${desktop ? noteStyles.desktopPage : ""}`} hidden={hidden}>
       <div className={`${styles.content} ${desktop ? noteStyles.desktopContent : ""}`}>
-        <header className={`${styles.header} ${styles.actionHeader}`}>
-          <Link href="/trips" className={styles.back}>
+        <header className={`${styles.header} ${styles.stickyHeader}`}>
+          <Link href="/trips" className={styles.back} inert={signingOut}>
             <span className={styles.backIcon} aria-hidden="true" /> 내 여행
           </Link>
           <div className={noteStyles.headerActions}>
@@ -69,7 +70,7 @@ export function TripWorkspaceView({
             {logout}
           </div>
         </header>
-        <div className={desktop ? noteStyles.desktopIntro : undefined}>
+        <div className={desktop ? noteStyles.desktopIntro : undefined} inert={signingOut}>
           <h1>{trip?.title ?? "여행 노트"}</h1>
           {trip && (
             <p className={styles.tripDetails}>
@@ -81,15 +82,22 @@ export function TripWorkspaceView({
         </div>
         {load.loading && <p className={styles.message} role="status">여행을 불러오는 중…</p>}
         {load.missing && <p className={styles.message} role="alert">여행을 찾을 수 없어요.</p>}
+        {load.signIn && (
+          <div className={styles.message}>
+            <p role="alert">{load.signIn}</p>
+            <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>{" "}
+            <button type="button" className={styles.retry} onClick={load.retry}>다시 시도</button>
+          </div>
+        )}
         {load.error && (
           <div className={styles.message}>
             <p role="alert">여행을 불러오지 못했어요.</p>
-            <button type="button" className={styles.retry} onClick={load.retry}>다시 시도</button>
+            <button type="button" className={styles.retry} disabled={signingOut} onClick={load.retry}>다시 시도</button>
           </div>
         )}
         {trip && (
           <>
-            {!desktop && <div role="tablist" aria-label="여행 작업공간" className={scheduleStyles.tabs}>
+            {!desktop && <div role="tablist" aria-label="여행 작업공간" className={scheduleStyles.tabs} inert={signingOut}>
               <button type="button" role="tab" id="notes-tab" ref={notesTabRef} aria-controls="notes-panel"
                 aria-selected={tabs.selected === "notes"} tabIndex={tabs.selected === "notes" ? 0 : -1}
                 onKeyDown={tabs.onKeyDown} onClick={() => tabs.onChange("notes")}>여행 노트</button>
@@ -97,7 +105,7 @@ export function TripWorkspaceView({
                 aria-selected={tabs.selected === "schedule"} tabIndex={tabs.selected === "schedule" ? 0 : -1}
                 onKeyDown={tabs.onKeyDown} onClick={() => tabs.onChange("schedule")}>일정</button>
             </div>}
-            <div className={desktop ? noteStyles.columns : undefined}>
+            <div className={desktop ? noteStyles.columns : undefined} inert={signingOut}>
               <section className={noteStyles.notes} id="notes-panel" role={desktop ? undefined : "tabpanel"}
                 aria-labelledby={desktop ? "trip-notes-title" : "notes-tab"} hidden={!desktop && tabs.selected !== "notes"}>
                 <h2 id="trip-notes-title" className={desktop ? noteStyles.panelHeading : noteStyles.heading}

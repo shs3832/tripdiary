@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { type KeyboardEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { TripCard, TripPeriod, Workspace } from "@/types/trip";
+import { signInMessage } from "../data/auth-api";
 import { rememberTripDeletionResult, type TripDeletionResult } from "../data/trip-deletion-result";
 import { workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
@@ -18,6 +19,7 @@ import { LogoutButton } from "./logout-button";
 import { PlacementDialog } from "./placement-dialog";
 import { TripSettings } from "./trip-settings";
 import { TripPeriodSetup } from "./trip-period-setup";
+import { useLeaveTripSession } from "./trip-session";
 import { useQuickCard } from "./use-quick-card";
 import { useScheduleCardAction } from "./use-schedule-card-action";
 import { useWorkspaceUi } from "./workspace-provider";
@@ -45,6 +47,7 @@ function placementMessage(day: number, firstPlacement: boolean, verified: boolea
 export function TripWorkspace({ tripId }: { tripId: string }) {
   const desktop = useDesktopWorkspace();
   const router = useRouter();
+  const leave = useLeaveTripSession();
   const queryClient = useQueryClient();
   const query = useQuery(workspaceQuery(tripId));
   const clearQuickTitle = useWorkspaceUi((state) => state.setQuickTitle);
@@ -55,6 +58,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const [deletionResult] = useState(() => pendingDeletionResult?.tripId === tripId ? pendingDeletionResult : null);
   const [tab, setTab] = useState<WorkspaceTab>(() => editorOrigin?.scheduledDate ? "schedule" : "notes");
   const [flow, setFlow] = useState<WorkspaceFlow | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const [leavingDeletedTrip, setLeavingDeletedTrip] = useState(false);
   const [workspaceToast, setWorkspaceToast] = useState<string | null>(null);
   const [placementNotice, setPlacementNotice] = useState<string | null>(null);
@@ -108,7 +112,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
       setWorkspaceToast(verified ? "최신 일정에서 카드 순서를 확인했어요." : "카드 순서를 변경했어요.");
     }
   });
-  const workspaceActionOpen = flow !== null || savingPlacement;
+  const workspaceActionOpen = flow !== null || savingPlacement || signingOut;
   const quickCard = useQuickCard({
     tripId,
     workspaceActionOpen,
@@ -118,6 +122,11 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const choosingPeriod = flow?.step === "period";
 
   const responseStatus = query.error instanceof WorkspaceRequestError ? query.error.status : null;
+  const submission = quickCard.form.submission;
+  const hasQuickDraft = Boolean(quickCard.form.title.trim());
+  const queryExpired = responseStatus === 401;
+  const needsSignIn = queryExpired || ("signIn" in submission && submission.signIn) ||
+    (scheduleNotice && "signIn" in scheduleNotice && scheduleNotice.signIn);
   const missing = tripMissing || responseStatus === 404;
   const workspace = missing ? null : query.data ?? null;
   const period = workspace ? tripDays(workspace.trip) : null;
@@ -150,21 +159,21 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   }, [deletionResult]);
 
   useEffect(() => {
-    if (!query.data && responseStatus === 401) window.location.replace("/login");
-  }, [query.data, responseStatus]);
+    if (!query.data && queryExpired) leave();
+  }, [leave, query.data, queryExpired]);
 
   useEffect(() => {
     function refreshAfterBack(event: PageTransitionEvent) {
       if (event.persisted && !workspaceActionOpen && !hasRequestInFlight() && !hasPlacementInFlight()) {
         void reloadWorkspace(queryClient, tripId).catch((error: unknown) => {
-          if (error instanceof WorkspaceRequestError && error.status === 401) window.location.replace("/login");
+          if (error instanceof WorkspaceRequestError && error.status === 401) leave();
         });
       }
     }
 
     window.addEventListener("pageshow", refreshAfterBack);
     return () => window.removeEventListener("pageshow", refreshAfterBack);
-  }, [queryClient, tripId, hasRequestInFlight, hasPlacementInFlight, workspaceActionOpen]);
+  }, [leave, queryClient, tripId, hasRequestInFlight, hasPlacementInFlight, workspaceActionOpen]);
 
   useEffect(() => {
     if (workspaceToast === null) return;
@@ -309,13 +318,15 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
       <TripWorkspaceView
         hidden={choosingPeriod || flow?.step === "settings"}
         desktop={desktop}
+        signingOut={signingOut}
         trip={workspace?.trip ?? null}
         tripHref={workspacePath(tripId)}
         notes={notes}
         load={{
           missing,
           loading: !workspace && query.isFetching,
-          error: !workspace && !missing && responseStatus !== 401 && query.isError && !query.isFetching,
+          error: !workspace && !missing && !queryExpired && query.isError && !query.isFetching,
+          signIn: queryExpired && workspace ? signInMessage : null,
           retry: () => void query.refetch(),
         }}
         tabs={{ selected: tab, onChange: setTab, onKeyDown: switchView }}
@@ -342,7 +353,14 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         workspaceToast={workspaceToast}
         cardAdded={quickCard.added}
         quickCardForm={<QuickCardForm {...quickCard.form} />}
-        logout={workspace && <LogoutButton disabled={savingPlacement} onSignedOut={clearWorkspace} />}
+        logout={!needsSignIn && (
+          <LogoutButton
+            disabled={savingPlacement || submission.status === "saving" || submission.status === "refreshing"}
+            hasDraft={hasQuickDraft}
+            onPendingChange={setSigningOut}
+            onSignedOut={clearWorkspace}
+          />
+        )}
         schedule={workspace && (
           <>
             <ScheduleCardFeedback
@@ -389,7 +407,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
       {flow?.step === "settings" && (
         <TripSettings
           initial={flow.initial}
-          hasQuickDraft={Boolean(quickCard.form.title.trim())}
+          hasQuickDraft={hasQuickDraft}
           onSignedOut={clearWorkspace}
           onDeleteExit={returnAfterTripDeletion}
           onClose={(saved) => {
@@ -404,7 +422,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           cardId={flow.entry.from === "card" ? flow.entry.cardId : undefined}
           initialPeriod={flow.entry.from === "schedule" ? flow.entry.initialPeriod : undefined}
           initialVersion={flow.version}
-          hasQuickDraft={Boolean(quickCard.form.title.trim())}
+          hasQuickDraft={hasQuickDraft}
           onCancel={closeFlow}
           onComplete={finishPeriodSetup}
           onSignedOut={clearWorkspace}

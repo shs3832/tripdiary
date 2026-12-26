@@ -11,6 +11,7 @@ import { CardEditorStatus, CardEditorView } from "../presentation/card-editor-vi
 import { tripCardDayLabel } from "../trip-days";
 import type { CardEditBase, CardEditNotice, CardEditVerification } from "../workspace-types";
 import { LogoutButton } from "./logout-button";
+import { useLeaveTripSession } from "./trip-session";
 import { useCardDeletion } from "./use-card-deletion";
 import { useEditorNavigation } from "./use-editor-navigation";
 import { useWorkspaceUi } from "./workspace-provider";
@@ -21,16 +22,18 @@ function findCard(workspace: Workspace, cardId: string): CardEditBase | null {
 }
 
 export function CardEditor({ tripId, cardId }: { tripId: string; cardId: string }) {
+  const leave = useLeaveTripSession();
   const query = useQuery(workspaceQuery(tripId));
   const origin = useWorkspaceUi((state) => state.editorOrigin);
   const fromWorkspace = origin?.cardId === cardId;
   const backLabel = fromWorkspace && origin.scheduledDate ? "일정" : "여행 노트";
   const responseStatus = query.error instanceof WorkspaceRequestError ? query.error.status : null;
   useEffect(() => {
-    if (!query.data && responseStatus === 401) window.location.replace("/login");
-  }, [query.data, responseStatus]);
+    if (!query.data && responseStatus === 401) leave();
+  }, [leave, query.data, responseStatus]);
 
-  if (query.data) return <LoadedEditor workspace={query.data} cardId={cardId} backLabel={backLabel} fromWorkspace={fromWorkspace} />;
+  if (query.data) return <LoadedEditor workspace={query.data} cardId={cardId} backLabel={backLabel}
+    fromWorkspace={fromWorkspace} sessionExpired={responseStatus === 401} />;
 
   return (
     <CardEditorStatus
@@ -43,11 +46,12 @@ export function CardEditor({ tripId, cardId }: { tripId: string; cardId: string 
   );
 }
 
-function LoadedEditor({ workspace, cardId, backLabel, fromWorkspace }: {
-  workspace: Workspace; cardId: string; backLabel: string; fromWorkspace: boolean;
+function LoadedEditor({ workspace, cardId, backLabel, fromWorkspace, sessionExpired }: {
+  workspace: Workspace; cardId: string; backLabel: string; fromWorkspace: boolean; sessionExpired: boolean;
 }) {
   const [initial] = useState(() => findCard(workspace, cardId));
-  if (initial) return <CardEditForm initial={initial} trip={workspace.trip} backLabel={backLabel} fromWorkspace={fromWorkspace} />;
+  if (initial) return <CardEditForm initial={initial} trip={workspace.trip} backLabel={backLabel}
+    fromWorkspace={fromWorkspace} sessionExpired={sessionExpired} />;
   return (
     <CardEditorStatus
       workspaceHref={workspacePath(workspace.trip.id)}
@@ -58,8 +62,8 @@ function LoadedEditor({ workspace, cardId, backLabel, fromWorkspace }: {
   );
 }
 
-function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
-  initial: CardEditBase; trip: TripSummary; backLabel: string; fromWorkspace: boolean;
+function CardEditForm({ initial, trip, backLabel, fromWorkspace, sessionExpired }: {
+  initial: CardEditBase; trip: TripSummary; backLabel: string; fromWorkspace: boolean; sessionExpired: boolean;
 }) {
   const client = useQueryClient();
   const options = workspaceQuery(trip.id);
@@ -70,10 +74,12 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
   const nextLinkKey = useRef(0);
   const [notice, setNotice] = useState<CardEditNotice | null>(null);
   const [checking, setChecking] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const inFlight = useRef(false);
   const leaveDialog = useRef<HTMLDialogElement>(null);
   const deleteDialog = useRef<HTMLDialogElement>(null);
   const draftAtSave = useRef<CardEditInput | null>(null);
+  const quickTitle = useWorkspaceUi((state) => state.quickTitle);
   const clearQuickTitle = useWorkspaceUi((state) => state.setQuickTitle);
   const setCardDeletionResult = useWorkspaceUi((state) => state.setCardDeletionResult);
   const mutation = useMutation({
@@ -86,7 +92,9 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
   const dirty = title !== base.card.title || content !== (base.card.content ?? "") ||
     !savedLinksMatch(base.card.links, links.map(({ id, url, label }) => ({ id, url, label: label || null })));
   const deletion = useCardDeletion(trip.id, base, inFlight, finishDeletion);
-  const busy = mutation.isPending || checking || deletion.pending;
+  const busy = mutation.isPending || checking || deletion.pending || signingOut;
+  const needsSignIn = sessionExpired || notice?.kind === "login" || (notice?.kind === "verify" && notice.signIn) ||
+    (deletion.state && "signIn" in deletion.state && deletion.state.signIn);
   const editingLocked = busy || notice?.kind === "verify" || deletion.state?.kind === "verify";
   const needsReview = notice?.kind === "review" || notice?.kind === "verify" || notice?.kind === "unavailable";
   const latest = notice?.kind === "review" ? notice.latest : deletion.state?.kind === "review" ? deletion.state.latest : null;
@@ -260,10 +268,14 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace }: {
         onConfirm: confirmDeletion,
         onVerify: deletion.retryVerification,
       }}
-      logout={(
+      logout={!needsSignIn && (
         <LogoutButton
           disabled={busy}
-          confirmSignOut={() => !dirty || window.confirm("입력한 내용을 저장하지 않고 로그아웃할까요?")}
+          hasDraft={dirty || Boolean(quickTitle.trim())}
+          onPendingChange={(pending) => {
+            inFlight.current = pending;
+            setSigningOut(pending);
+          }}
           onSignedOut={() => {
             allowDocumentExit();
             clearQuickTitle("");

@@ -186,9 +186,12 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onD
   }
 
   function logout(dateDraft = false) {
+    if ((notice && "signIn" in notice && notice.signIn) ||
+      (deletion.state && "signIn" in deletion.state && deletion.state.signIn)) return null;
+
     return (
-      <LogoutButton disabled={busy}
-        confirmSignOut={() => !(dirty || hasQuickDraft || dateDraft) || window.confirm("입력한 내용을 저장하지 않고 로그아웃할까요?")}
+      <LogoutButton disabled={busy || deletionBusy}
+        hasDraft={dirty || hasQuickDraft || dateDraft}
         onPendingChange={(pending) => { inFlight.current = pending; setBusy(pending); }}
         onSignedOut={() => { leaving.current = true; onSignedOut(); }} />
     );
