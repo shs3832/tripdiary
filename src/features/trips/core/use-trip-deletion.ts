@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type RefObject, useCallback, useState } from "react";
-import { signInMessage } from "../data/auth-api";
+import { signInMessage } from "@/features/auth/data/auth-api";
 import type { TripDeletionResult } from "../data/trip-deletion-result";
 import { deleteTrip, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace } from "../data/workspace-query";

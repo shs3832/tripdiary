@@ -1,16 +1,17 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import type { TripPeriod, Workspace } from "@/types/trip";
-import { signInMessage } from "../data/auth-api";
-import { previewTripPeriod, saveTripSettings, WorkspaceRequestError } from "../data/workspace-api";
-import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
+import { signInMessage } from "@/features/auth/data/auth-api";
+import { WorkspaceRequestError } from "../data/workspace-api";
+import { reloadWorkspace } from "../data/workspace-query";
 import { PeriodChangeConfirmation } from "../presentation/period-change-confirmation";
 import { TripPeriodPicker } from "../presentation/trip-period-picker";
 import { formatTripPeriod } from "../trip-summary";
 import { LogoutButton } from "./logout-button";
+import { matchesChanges, submitTripChanges } from "./trip-changes";
 
 type PeriodCheck = { kind: "conflict" } | { kind: "save" | "continue"; period: TripPeriod };
-type PeriodReview = { period: TripPeriod; version: string; unassignmentCount: number };
+type PeriodReview = { period: TripPeriod; unassignmentCount: number };
 type Notice =
   | { kind: "error" | "blocked"; message: string; signIn?: boolean }
   | { kind: "verify"; check: PeriodCheck; message: string; signIn: boolean }
@@ -30,7 +31,6 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
   const fromCard = cardId !== undefined;
   const isEditing = initialPeriod !== undefined;
   const client = useQueryClient();
-  const { queryKey } = workspaceQuery(tripId);
   const [version, setVersion] = useState(initialVersion);
   const [currentPeriod, setCurrentPeriod] = useState<TripPeriod | null | undefined>(initialPeriod);
   const [confirmation, setConfirmation] = useState<PeriodReview | null>(null);
@@ -38,13 +38,6 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
   const [pending, setPending] = useState<"period" | "logout" | null>(null);
   const inFlight = useRef(false);
   const confirmButton = useRef<HTMLButtonElement>(null);
-  const mutation = useMutation({
-    mutationFn: ({ period, version, unassignmentCount }: PeriodReview) =>
-      saveTripSettings(tripId, period, version, unassignmentCount || undefined),
-    networkMode: "always",
-    onMutate: () => client.cancelQueries({ queryKey, exact: true }),
-    onSuccess: (workspace) => client.setQueryData(queryKey, workspace),
-  });
 
   async function checkLatest(check: PeriodCheck) {
     try {
@@ -55,7 +48,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
       }
 
       const { startDate, endDate } = latest.trip;
-      if (check.kind !== "conflict" && check.period.startDate === startDate && check.period.endDate === endDate) {
+      if (check.kind !== "conflict" && matchesChanges(latest.trip, check.period)) {
         if (isEditing && check.kind === "save") {
           setNotice({
             kind: "review-latest",
@@ -125,54 +118,35 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
   const confirmationBlocked = notice !== null && notice.kind !== "error";
   const needsSignIn = notice !== null && "signIn" in notice && notice.signIn;
 
-  async function handleRequestError(error: unknown, attemptedPeriod?: TripPeriod) {
-    if (error instanceof WorkspaceRequestError && error.status === 409) {
+  async function savePeriod(period: TripPeriod, confirmedCount?: number) {
+    setNotice(null);
+    const result = await submitTripChanges(client, tripId, version, period, confirmedCount);
+    if (result.kind === "saved") {
+      onComplete(result.workspace);
+      return;
+    }
+    setConfirmation(null);
+    if (result.kind === "confirm") {
+      if (isEditing) setConfirmation({ period, unassignmentCount: result.count });
+      else setNotice({ kind: "blocked", message: "이 기간을 설정하면 일정에서 빠질 카드가 있어요. 기존 일정을 확인해 주세요." });
+    } else if (result.kind === "conflict") {
       await checkLatest({ kind: "conflict" });
-    } else if (error instanceof WorkspaceRequestError && error.status === 401) {
+    } else if (result.kind === "unknown") {
+      await checkLatest({ kind: "save", period });
+    } else if (result.status === 401) {
       setNotice({ kind: "error", signIn: true, message: signInMessage });
-    } else if (error instanceof WorkspaceRequestError && error.status === 404) {
+    } else if (result.status === 404) {
       setNotice({ kind: "blocked", message: "여행을 찾을 수 없어요. 이전 화면으로 돌아가 주세요." });
-    } else if (error instanceof WorkspaceRequestError && (error.status === 400 || error.status === 403)) {
+    } else if (result.status === 400 || result.status === 403) {
       setNotice({ kind: "error", message: "여행 기간을 저장할 수 없어요. 선택한 날짜를 확인해 주세요." });
-    } else if (attemptedPeriod) {
-      await checkLatest({ kind: "save", period: attemptedPeriod });
     } else {
       setNotice({ kind: "error", message: "여행 기간을 확인하지 못했어요. 선택한 날짜로 다시 시도해 주세요." });
     }
   }
 
-  async function saveReviewedPeriod(review: PeriodReview) {
-    try {
-      const latest = await mutation.mutateAsync(review);
-      onComplete(latest);
-    } catch (error) {
-      setConfirmation(null);
-      await handleRequestError(error, review.period);
-    }
-  }
-
   function confirmPeriod(period: TripPeriod | null) {
     if (!period || confirmationBlocked || confirmation) return;
-    void run(async () => {
-      setNotice(null);
-      try {
-        const preview = await previewTripPeriod(tripId, period);
-        if (preview.version !== version) {
-          await checkLatest({ kind: "conflict" });
-          return;
-        }
-        const review = { period, ...preview };
-        if (preview.unassignmentCount > 0) {
-          if (isEditing) setConfirmation(review);
-          else setNotice({ kind: "blocked", message: "이 기간을 설정하면 일정에서 빠질 카드가 있어요. 기존 일정을 확인해 주세요." });
-          return;
-        }
-
-        await saveReviewedPeriod(review);
-      } catch (error) {
-        await handleRequestError(error);
-      }
-    });
+    void run(() => savePeriod(period));
   }
 
   let feedback;
@@ -235,7 +209,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
             setConfirmation(null);
             confirmButton.current?.focus();
           }}
-          onConfirm={() => void run(() => saveReviewedPeriod(confirmation))}
+          onConfirm={() => void run(() => savePeriod(confirmation.period, confirmation.unassignmentCount))}
         />
       )}
     </>

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { readTripSession } from "../data/auth-api";
+import { readTripSession } from "@/features/auth/data/auth-api";
 import styles from "../presentation/trip-page.module.css";
 
 const LeaveTripSession = createContext(() => window.location.replace("/login"));
@@ -10,8 +10,11 @@ export function useLeaveTripSession() {
   return useContext(LeaveTripSession);
 }
 
-export function TripSession({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<"checking" | "ready" | "error" | "leaving">("checking");
+export function TripSession({ children, renderStatus = (status) => status }: {
+  children: ReactNode;
+  renderStatus?: (status: ReactNode) => ReactNode;
+}) {
+  const [status, setStatus] = useState<"checking" | "ready" | "error" | "leaving" | "switching">("checking");
   const [authenticated, setAuthenticated] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const content = useRef<HTMLDivElement>(null);
@@ -24,8 +27,14 @@ export function TripSession({ children }: { children: ReactNode }) {
     request.current?.abort();
     if (content.current) content.current.hidden = true;
     setStatus("leaving");
-    window.location.replace("/login");
   }, []);
+
+  // Unmount the previous account's forms before navigating so their
+  // beforeunload handlers cannot block the session transition.
+  useEffect(() => {
+    if (status === "leaving") window.location.replace("/login");
+    if (status === "switching") window.location.reload();
+  }, [status]);
 
   function recheck() {
     request.current?.abort();
@@ -44,7 +53,7 @@ export function TripSession({ children }: { children: ReactNode }) {
         if (user === null) {
           leave();
         } else if (checkedUser.current !== null && checkedUser.current !== user) {
-          window.location.reload();
+          setStatus("switching");
         } else {
           checkedUser.current = user;
           if (content.current) content.current.hidden = false;
@@ -70,7 +79,7 @@ export function TripSession({ children }: { children: ReactNode }) {
 
     function checkAfterRestore(event: PageTransitionEvent) {
       if (!event.persisted) return;
-      if (leaving.current) leave();
+      if (leaving.current) window.location.replace("/login");
       else recheck();
     }
 
@@ -85,10 +94,10 @@ export function TripSession({ children }: { children: ReactNode }) {
   return (
     <LeaveTripSession.Provider value={leave}>
       <div ref={content} hidden={status !== "ready"}>
-        {authenticated && children}
+        {authenticated && status !== "leaving" && status !== "switching" && children}
       </div>
-      {status === "checking" && <p className={styles.sessionStatus} role="status">로그인 상태를 확인하는 중…</p>}
-      {status === "error" && (
+      {status === "checking" && renderStatus(<p className={styles.sessionStatus} role="status">로그인 상태를 확인하는 중…</p>)}
+      {status === "error" && renderStatus(
         <div className={styles.sessionStatus}>
           <p role="alert">로그인 상태를 확인하지 못했어요.</p>
           <button type="button" className={styles.retry} onClick={recheck}>다시 시도</button>

@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type RefObject, useState } from "react";
-import { signInMessage } from "../data/auth-api";
+import { signInMessage } from "@/features/auth/data/auth-api";
 import { deleteCard, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import type { CardDeleteState, CardDeleteVerification, CardEditBase } from "../workspace-types";

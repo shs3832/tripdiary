@@ -20,3 +20,28 @@ export async function signOut() {
   const result = (await response.json()) as { success?: unknown };
   if (result?.success !== true) throw new Error("Unexpected sign-out response");
 }
+
+export async function startGoogleLogin() {
+  const response = await fetch("/api/auth/sign-in/social", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: "google",
+      callbackURL: "/trips",
+      errorCallbackURL: "/login",
+      disableRedirect: true,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Could not start Google sign-in");
+  }
+
+  const data = (await response.json()) as { url?: unknown };
+  const googleUrl = typeof data?.url === "string" ? new URL(data.url) : null;
+
+  if (googleUrl?.origin !== "https://accounts.google.com") {
+    throw new Error("Unexpected Google sign-in URL");
+  }
+  return googleUrl.href;
+}

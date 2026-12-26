@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { signOut } from "../data/auth-api";
+import { signOut } from "@/features/auth/data/auth-api";
 import form from "../presentation/trip-form.module.css";
 import styles from "../presentation/trip-page.module.css";
 import { useLeaveTripSession } from "./trip-session";

@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { TripCard, Workspace } from "@/types/trip";
-import { signInMessage } from "../data/auth-api";
+import { signInMessage } from "@/features/auth/data/auth-api";
 import { WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace } from "../data/workspace-query";
 import { PlacementDialogView } from "../presentation/placement-dialog-view";

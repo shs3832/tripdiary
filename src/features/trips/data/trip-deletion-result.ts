@@ -10,12 +10,19 @@ export function rememberTripDeletionResult(result: TripDeletionResult) {
   }
 }
 
-export function consumeTripDeletionResult(): TripDeletionResult | null {
+export function readTripDeletionResult(): TripDeletionResult | null {
   try {
     const result = sessionStorage.getItem(storageKey);
-    sessionStorage.removeItem(storageKey);
     return result === "deleted" || result === "unavailable" ? result : null;
   } catch {
     return null;
+  }
+}
+
+export function clearTripDeletionResult() {
+  try {
+    sessionStorage.removeItem(storageKey);
+  } catch {
+    // Browser storage may be disabled.
   }
 }

@@ -23,3 +23,4 @@ export type TripSettingsPatch = Partial<Pick<TripSummary, "title" | "destination
   (TripDates | { startDate?: never; endDate?: never });
 export type CardLinkInput = Omit<CardLink, "id"> & { id?: string };
 export type CardEditInput = Pick<TripCard, "title" | "content"> & { links: CardLinkInput[] };
+export type TripFieldErrors = Partial<Record<"title" | "destination" | "startDate" | "endDate", string>>;

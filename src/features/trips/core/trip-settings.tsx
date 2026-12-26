@@ -1,15 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { TripDates, TripPeriod, TripSettingsPatch, TripSummary, Workspace } from "@/types/trip";
-import { signInMessage } from "../data/auth-api";
+import { signInMessage } from "@/features/auth/data/auth-api";
 import type { TripDeletionResult } from "../data/trip-deletion-result";
-import { previewTripPeriod, saveTripSettings, WorkspaceRequestError } from "../data/workspace-api";
-import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
+import { WorkspaceRequestError } from "../data/workspace-api";
+import { reloadWorkspace } from "../data/workspace-query";
 import { PeriodChangeConfirmation } from "../presentation/period-change-confirmation";
 import { TripDeleteDialog } from "../presentation/trip-delete-dialog";
 import { TripPeriodPicker } from "../presentation/trip-period-picker";
 import { TripSettingsView } from "../presentation/trip-settings-view";
 import { LogoutButton } from "./logout-button";
+import { matchesChanges, submitTripChanges } from "./trip-changes";
 import { useTripDeletion } from "./use-trip-deletion";
 
 type Review = { dates: TripDates; count: number };
@@ -20,12 +21,6 @@ type Notice =
 
 function tripPeriod({ startDate, endDate }: TripSummary): TripPeriod | null {
   return startDate && endDate ? { startDate, endDate } : null;
-}
-
-function matches(trip: TripSummary, changes: TripSettingsPatch) {
-  return (changes.title === undefined || changes.title === trip.title) &&
-    (changes.destination === undefined || changes.destination === trip.destination) &&
-    (changes.startDate === undefined || (changes.startDate === trip.startDate && changes.endDate === trip.endDate));
 }
 
 export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onDeleteExit }: {
@@ -109,7 +104,7 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onD
   async function verify(attempted: boolean) {
     try {
       const latest = await reloadWorkspace(client, trip.id);
-      if (attempted && matches(latest.trip, changes)) {
+      if (attempted && matchesChanges(latest.trip, changes)) {
         finish(true);
       } else if (latest.version !== version) {
         setNotice({ kind: "conflict", latest, message: "여행 정보가 바뀌었어요. 최신 내용을 확인해 주세요." });
@@ -131,44 +126,24 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onD
     if (inFlight.current || (!canSave && notice?.kind !== "verify")) return;
     inFlight.current = true;
     setBusy(true);
-    let attempted = false;
     try {
       if (notice?.kind === "verify") {
         await verify(notice.attempted);
         return;
       }
       setNotice(null);
-      if (periodChanged && !review) {
-        const preview = await previewTripPeriod(trip.id, dates);
-        if (preview.version !== version) {
-          await verify(false);
-          return;
-        }
-        if (preview.unassignmentCount > 0) {
-          setReview({ dates, count: preview.unassignmentCount });
-          return;
-        }
-      }
-      const { queryKey } = workspaceQuery(trip.id);
-      await client.cancelQueries({ queryKey, exact: true });
-      attempted = true;
-      const updated = await saveTripSettings(trip.id, changes, version, review?.count);
-      if (!matches(updated.trip, changes)) {
-        setReview(null);
-        await verify(true);
+      const result = await submitTripChanges(client, trip.id, version, changes, review?.count);
+      if (result.kind === "confirm") {
+        setReview({ dates, count: result.count });
         return;
       }
-      client.setQueryData(queryKey, updated);
-      finish(true);
-    } catch (error) {
       setReview(null);
-      const status = error instanceof WorkspaceRequestError ? error.status : null;
-      if (status === 409) await verify(false);
-      else if (status === 404) setNotice({ kind: "missing", message: "여행을 찾을 수 없어요." });
-      else if (status === 401) setNotice({ kind: "error", message: signInMessage, signIn: true });
-      else if (!attempted || status === 400 || status === 403) {
-        setNotice({ kind: "error", message: "여행 설정을 저장하지 못했어요. 입력을 확인하고 다시 시도해 주세요." });
-      } else await verify(true);
+      if (result.kind === "saved") finish(true);
+      else if (result.kind === "error") {
+        if (result.status === 404) setNotice({ kind: "missing", message: "여행을 찾을 수 없어요." });
+        else if (result.status === 401) setNotice({ kind: "error", message: signInMessage, signIn: true });
+        else setNotice({ kind: "error", message: "여행 설정을 저장하지 못했어요. 입력을 확인하고 다시 시도해 주세요." });
+      } else await verify(result.kind === "unknown");
     } finally {
       inFlight.current = false;
       setBusy(false);

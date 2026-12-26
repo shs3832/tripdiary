@@ -1,4 +1,4 @@
-import type { TripCard } from "@/types/trip";
+import type { TripCard, TripFieldErrors } from "@/types/trip";
 
 export type WorkspaceTab = "notes" | "schedule";
 export type ScheduleFocus = { cardId: string } | { date: string };
@@ -23,3 +23,7 @@ export type CardEditNotice =
   | { kind: "error" | "login" | "unavailable"; message: string }
   | { kind: "verify"; reason: CardEditVerification; message: string; signIn: boolean }
   | { kind: "review"; latest: CardEditBase };
+
+export type TripCreationState =
+  | { status: "idle" | "pending" }
+  | { status: "error"; kind: "input" | "retry" | "login" | "check"; message: string; fields?: TripFieldErrors; lockEdits?: boolean };

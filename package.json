@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
@@ -23,6 +24,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "typescript-eslint": "^8.74.0"
   },

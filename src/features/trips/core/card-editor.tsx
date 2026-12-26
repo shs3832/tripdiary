@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { CardEditInput, TripSummary, Workspace } from "@/types/trip";
 import { cardLinkHostname, draftCardLink, reviewLinkDrafts, savedLinksMatch } from "../card-links";
-import { signInMessage } from "../data/auth-api";
+import { signInMessage } from "@/features/auth/data/auth-api";
 import { saveCard, workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { CardEditorStatus, CardEditorView } from "../presentation/card-editor-view";
