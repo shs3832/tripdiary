@@ -18,7 +18,7 @@
 - 미저장 입력의 이탈을 확인한다. 목록에서 폼을 열 때 `window.location.assign()`으로 이동하고, 생성 성공 후에는 `window.location.replace()`로 폼의 기록을 새 여행 노트로 바꾼다. 새로고침을 진행하면 폼 상태와 요청 키가 초기화된다.
 - `POST /api/trips`는 제출 중 추가 실행을 막는다. 저장 결과를 알 수 없으면 같은 요청 본문과 `Idempotency-Key`를 다시 보낸다. 백엔드는 사용자·API 경로·키가 같은 요청의 정리된 입력을 비교한다. 여행과 멱등키 기록을 함께 커밋한 첫 요청이 기준이 된다. `201`과 `data.id`를 확인한 뒤에는 여행 상세 조회만 재시도한다.
 
-[내 여행 목록](../src/app/trips/trips-list.tsx) · [생성 폼](../src/app/trips/new/trip-create-form.tsx) · [날짜 선택](../src/features/trips/presentation/trip-period-picker.tsx) · [여행 노트 조회](../src/features/trips/core/trip-workspace.tsx) · [API 전달 규칙](../next.config.ts)
+[내 여행 목록](../src/features/trips/core/trips-list.tsx) · [생성 흐름](../src/features/trips/core/trip-create.tsx) · [생성 폼](../src/features/trips/presentation/trip-create-view.tsx) · [날짜 선택](../src/features/trips/presentation/trip-period-picker.tsx) · [여행 노트 조회](../src/features/trips/core/trip-workspace.tsx) · [API 전달 규칙](../next.config.ts)
 
 ## 검증 결과
 
