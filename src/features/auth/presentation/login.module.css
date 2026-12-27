@@ -35,11 +35,6 @@
 
 .content h1 {
   margin: 12px 0 0;
-  color: #1673e6;
-  font-size: clamp(40px, 8vw, 60px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
 }
 
 .tagline {

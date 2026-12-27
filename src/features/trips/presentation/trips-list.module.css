@@ -51,14 +51,6 @@
   gap: 12px;
 }
 
-.brand {
-  margin: 0;
-  color: #1673e6;
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 32px;
-}
-
 .content {
   display: flex;
   flex: 1;
@@ -233,10 +225,6 @@
   padding-block: 32px clamp(56px, 24svh, 216px);
   text-align: center;
   word-break: keep-all;
-}
-
-.empty img {
-  display: block;
 }
 
 .empty h1 {

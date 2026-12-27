@@ -1,0 +1,14 @@
+<svg width="192" height="192" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M29 67C34 62 46 60 60 61C74 62 87 67 98 73C107 65 121 60 140 59C152 58 161 61 166 66C166 75 168 87 168 100V128C167 137 164 141 156 141L119 137C112 137 105 142 98 144C82 138 74 137 61 137L37 140C30 141 25 139 24 131C23 111 24 87 26 70L29 67Z" fill="#93B9EE" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" stroke="#282622"/>
+<path d="M33 62C43 55 62 55 75 58C85 60 91 63 98 69C111 59 130 57 143 57C152 57 159 58 162 62C163 79 164 100 164 121C163 128 161 132 157 132C142 129 127 128 117 131C111 132 103 134 98 139C84 132 71 131 59 132C52 132 44 134 34 135C29 136 28 132 28 127C28 108 30 79 31 68C31 66 31 64 33 62Z" fill="#FCF7EA" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" stroke="#282622"/>
+<path d="M98 69C96 89 99 112 98 139" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#282622"/>
+<path d="M50 65C47 64 44 61 44 56C44 52 46 49 49 49C52 49 55 52 55 55C55 57 54 58 53 59M62 65C59 64 57 60 58 56C58 51 60 49 63 49C67 49 69 52 69 56L68 59" stroke-width="3.05" stroke-linecap="round" stroke-linejoin="round" stroke="#FF872D"/>
+<path d="M45 87C57 85 65 86 76 89M45 100C57 98 64 99 71 100" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke="#8FA7C7" stroke-opacity="0.62"/>
+<path d="M119 78L124 77M127 80H131" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke="#8FA7C7" stroke-opacity="0.64"/>
+<path d="M134.665 111.866L144.373 118.919L120.862 151.28L110.13 155.843L111.154 144.227L134.665 111.866Z" fill="#FFC584" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke="#282622"/>
+<path d="M112.55 144.005L120.64 149.883L110.718 155.034L112.55 144.005Z" fill="#FCF7EA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#282622"/>
+<path d="M111.451 150.623L114.687 152.974L110.718 155.034L111.451 150.623Z" fill="#282622"/>
+<path d="M132.902 114.293L136.428 109.439C138.779 106.203 140.985 106.569 144.221 108.92C146.648 110.684 147.9 114.065 146.136 116.492L142.61 121.346L132.902 114.293Z" fill="#FF872D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#282622"/>
+<path d="M135.992 120.247L119.534 142.899" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#FF872D"/>
+<path d="M145 42L149 35M154 46L161 44" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#FF872D"/>
+</svg>

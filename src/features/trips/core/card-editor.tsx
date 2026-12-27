@@ -29,6 +29,7 @@ export function CardEditor({ tripId, cardId }: { tripId: string; cardId: string 
   const fromWorkspace = origin?.cardId === cardId;
   const backLabel = fromWorkspace && origin.scheduledDate ? "일정" : "여행 노트";
   const responseStatus = query.error instanceof WorkspaceRequestError ? query.error.status : null;
+  const tripNotFound = responseStatus === 404;
   useEffect(() => {
     if (!query.data && responseStatus === 401) leave();
   }, [leave, query.data, responseStatus]);
@@ -40,9 +41,9 @@ export function CardEditor({ tripId, cardId }: { tripId: string; cardId: string 
     <CardEditorStatus
       workspaceHref={workspacePath(tripId)}
       backLabel={backLabel}
-      status={query.isPending || query.isFetching ? "loading" : "error"}
-      message={responseStatus === 404 ? "여행을 찾을 수 없어요." : "카드를 불러오지 못했어요."}
-      onRetry={responseStatus !== 404 && responseStatus !== 401 ? () => void query.refetch() : undefined}
+      status={query.isPending || query.isFetching ? "loading" : tripNotFound ? "not-found" : "error"}
+      message={tripNotFound ? "여행을 찾을 수 없어요." : "카드를 불러오지 못했어요."}
+      onRetry={!tripNotFound && responseStatus !== 401 ? () => void query.refetch() : undefined}
     />
   );
 }
@@ -57,7 +58,7 @@ function LoadedEditor({ workspace, cardId, backLabel, fromWorkspace, sessionExpi
     <CardEditorStatus
       workspaceHref={workspacePath(workspace.trip.id)}
       backLabel={backLabel}
-      status="missing-card"
+      status="not-found"
       message="이 여행에서 카드를 찾을 수 없어요."
     />
   );

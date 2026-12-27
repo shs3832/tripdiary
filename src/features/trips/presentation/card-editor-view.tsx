@@ -2,6 +2,7 @@ import Link from "next/link";
 import { type ReactNode, type RefObject, useEffect, useId, useRef } from "react";
 import { PaperButton, PaperButtonIcon } from "@/components/paper-button";
 import { PaperConfirmDialog } from "@/components/paper-confirm-dialog";
+import { PaperIllustration } from "@/components/paper-illustration";
 import { PaperInlineNotice } from "@/components/paper-inline-notice";
 import feedback from "@/components/paper-feedback.module.css";
 import { PaperPageState } from "@/components/paper-page-state";
@@ -33,7 +34,7 @@ function CardEditorShell({ back, logout, context, children }: {
 export function CardEditorStatus({ workspaceHref, backLabel, status, message, onRetry }: {
   workspaceHref: string;
   backLabel: string;
-  status: "loading" | "error" | "missing-card";
+  status: "loading" | "error" | "not-found";
   message: string;
   onRetry?: () => void;
 }) {
@@ -46,7 +47,8 @@ export function CardEditorStatus({ workspaceHref, backLabel, status, message, on
       }
     >
       {status === "loading" ? <PaperPageState loading message="카드를 불러오는 중…" /> : (
-        <PaperPageState message={message}>
+        <PaperPageState message={message}
+          illustration={status === "not-found" ? <PaperIllustration name="not-found" /> : undefined}>
           {onRetry && <PaperButton onClick={onRetry}>다시 시도</PaperButton>}
         </PaperPageState>
       )}

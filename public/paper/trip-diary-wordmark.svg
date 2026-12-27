@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="273" height="59" viewBox="-1 -2 273 59">
+  <title>Trip Diary</title>
+  <g fill="#1673E6" fill-rule="evenodd" transform="matrix(1 0 -0.088 1 0 0)">
+    <path transform="translate(0 0)" d="M6 1H32C40 1 40 12 32 12H25V38C25 46 13 46 13 38V12H6C-2 12 -2 1 6 1Z" />
+    <path transform="translate(34 0)" d="M5 12Q10 12 10 18Q13 11 19 12C25 13 24 22 19 22Q11 22 11 31V39C11 46 0 46 0 39V17Q0 12 5 12Z" />
+    <path transform="translate(59 0)" d="M0 17C0 10 11 10 11 17V39C11 46 0 46 0 39Z" />
+    <path transform="translate(74 0)" d="M0 17C0 11 9 10 10 16C17 8 33 11 33 28C33 43 20 49 11 41V51C11 58 0 58 0 51ZM11 28C11 38 22 38 22 28C22 18 11 18 11 28Z" />
+    <path transform="translate(121 0)" d="M0 8Q0 1 7 1H17C48 1 47 44 17 44H7Q0 44 0 37ZM12 12V33H16C31 33 31 12 16 12Z" />
+    <path transform="translate(163 0)" d="M0 17C0 10 11 10 11 17V39C11 46 0 46 0 39Z" />
+    <path transform="translate(177 0)" d="M22 16C23 10 33 11 33 17V39C33 45 24 46 23 41C15 49 0 44 0 28C0 12 14 7 22 16ZM11 28C11 38 22 38 22 28C22 18 11 18 11 28Z" />
+    <path transform="translate(214 0)" d="M5 12Q10 12 10 18Q13 11 19 12C25 13 24 22 19 22Q11 22 11 31V39C11 46 0 46 0 39V17Q0 12 5 12Z" />
+    <path transform="translate(239 0)" d="M0 20C-3 12 8 8 11 16L17 32L22 16C25 8 36 12 33 20L22 46Q18 57 6 56C-1 56 -2 47 5 47Q10 47 11 43Z" />
+    <circle cx="64.5" cy="4" r="5.7" />
+    <circle cx="168.5" cy="4" r="5.7" fill="#FF872D" />
+  </g>
+</svg>

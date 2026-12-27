@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { PaperButton, PaperButtonIcon } from "@/components/paper-button";
+import { PaperIllustration } from "@/components/paper-illustration";
 import type { TripCard } from "@/types/trip";
 import { daysPerPage, formatTripWeekday, tripDayPage, type TripDays } from "../trip-days";
 import type { ScheduleFocus } from "../workspace-types";
@@ -46,7 +47,7 @@ export function TripSchedule({
   if (!period) {
     return (
       <div className={styles.unset}>
-        <span className={styles.unsetIcon} aria-hidden="true" />
+        <PaperIllustration name="no-schedule" />
         <DayHeading>여행 날짜가 아직 없어요</DayHeading>
         <p>여행 기간을 정하면 날짜별 일정을 볼 수 있어요.</p>
         <PaperButton ref={periodAction} disabled={actionsDisabled || savingPlacement}

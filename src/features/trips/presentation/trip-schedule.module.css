@@ -265,17 +265,9 @@
   display: grid;
   justify-items: center;
   gap: 8px;
-  padding: clamp(32px, 8vh, 88px) 12px;
+  padding: clamp(28px, 4vh, 48px) 12px clamp(32px, 8vh, 88px);
   text-align: center;
   color: #142940;
-}
-
-.unsetIcon {
-  inline-size: 24px;
-  block-size: 24px;
-  margin-block-end: 4px;
-  background: #1268c9;
-  mask: url("/icons/phosphor/calendar-blank-fill.svg") center / contain no-repeat;
 }
 
 .unset :is(h2, h3) {

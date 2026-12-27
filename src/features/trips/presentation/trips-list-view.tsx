@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PaperButton, PaperButtonLink, PaperButtonIcon } from "@/components/paper-button";
+import { PaperIllustration } from "@/components/paper-illustration";
 import { PaperPageState } from "@/components/paper-page-state";
+import { PaperWordmark } from "@/components/paper-wordmark";
 import type { TripSummary } from "@/types/trip";
 import styles from "./trips-list.module.css";
 
@@ -11,7 +13,7 @@ export function TripsListShell({ logout, children }: { logout: ReactNode; childr
     <main className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerContent}>
-          <p className={styles.brand}>Trip Diary</p>
+          <PaperWordmark />
           {logout}
         </div>
       </header>
@@ -72,7 +74,7 @@ export function TripsListView(state: ListProps) {
       <>
         {notice}
         <div className={styles.empty}>
-          <Image src="/paper/clay-diary.png" alt="" width={120} height={120} />
+          <PaperIllustration name="no-trips" />
           <div className={styles.emptyCopy}>
             <h1>새 여행을 만들어 볼까요?</h1>
             <p>날짜는 나중에 정해도 괜찮아요.</p>

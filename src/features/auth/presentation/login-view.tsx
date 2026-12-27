@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { PaperSpinner } from "@/components/paper-button";
+import { PaperWordmark } from "@/components/paper-wordmark";
 import styles from "./login.module.css";
 
 export function LoginCallbackNotice() {
@@ -21,7 +22,7 @@ export function LoginView({ status, onLogin, callbackNotice }: {
     <main className={styles.page}>
       <div className={styles.content}>
         <Image className={styles.diary} src="/paper/clay-diary.png" alt="" width={180} height={180} preload />
-        <h1>Trip Diary</h1>
+        <h1><PaperWordmark variant="login" /></h1>
         <p className={styles.tagline}>여행 계획과 기록을 한 권에</p>
         <button className={styles.googleButton} type="button" onClick={onLogin} disabled={isPending} aria-busy={isPending || undefined}>
           {isPending ? <PaperSpinner /> : (

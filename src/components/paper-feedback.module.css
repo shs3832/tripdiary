@@ -12,6 +12,18 @@
   overflow-wrap: anywhere;
 }
 
+.pageState.illustrated {
+  gap: 12px;
+  padding-block-start: 24px;
+}
+
+.illustration {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  flex: none;
+}
+
 .pageState p {
   margin: 0;
   font-size: 18px;

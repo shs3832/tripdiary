@@ -1,0 +1,24 @@
+.wordmark {
+  display: block;
+  flex: none;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.header {
+  inline-size: 111px;
+}
+
+.login {
+  inline-size: 210px;
+}
+
+@media (min-width: 1024px) {
+  .header {
+    inline-size: 134px;
+  }
+
+  .login {
+    inline-size: 281px;
+  }
+}

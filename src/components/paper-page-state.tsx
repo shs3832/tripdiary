@@ -2,13 +2,17 @@ import type { ReactNode } from "react";
 import { PaperSpinner } from "./paper-button";
 import styles from "./paper-feedback.module.css";
 
-export function PaperPageState({ message, loading, children }: {
+export function PaperPageState({ message, loading, illustration, children }: {
   message: string;
   loading?: boolean;
+  illustration?: ReactNode;
   children?: ReactNode;
 }) {
+  const illustrated = !loading && Boolean(illustration);
+
   return (
-    <div className={styles.pageState}>
+    <div className={illustrated ? `${styles.pageState} ${styles.illustrated}` : styles.pageState}>
+      {illustrated && illustration}
       {loading ? (
         <>
           <div className={styles.skeleton} aria-hidden="true"><span /><span /><span /></div>

@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { PaperButton, PaperButtonLink, PaperButtonIcon } from "@/components/paper-button";
+import { PaperIllustration } from "@/components/paper-illustration";
 import { PaperPageState } from "@/components/paper-page-state";
+import { PaperWordmark } from "@/components/paper-wordmark";
 import type { TripCard, TripSummary } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
 import type { WorkspaceTab } from "../workspace-types";
@@ -12,7 +14,6 @@ import { TripCardPreview } from "./trip-card-preview";
 import paperLayout from "./paper-trip-layout.module.css";
 import scheduleStyles from "./trip-schedule.module.css";
 import noteStyles from "./trip-workspace.module.css";
-import listStyles from "./trips-list.module.css";
 import type { WorkspaceCardDrag } from "./use-workspace-card-drag";
 
 type TripWorkspaceViewProps = {
@@ -72,7 +73,7 @@ export function TripWorkspaceView({
       <header className={noteStyles.toolbar}>
         <div className={`${paperLayout.header} ${noteStyles.frame}`}>
           <div className={noteStyles.toolbarStart}>
-            {desktop && <p className={listStyles.brand} aria-hidden="true">Trip Diary</p>}
+            {desktop && <PaperWordmark decorative />}
             <Link href="/trips" className={paperLayout.back} inert={signingOut}>
               <span className={paperLayout.backIcon} aria-hidden="true" /> 내 여행
             </Link>
@@ -105,7 +106,7 @@ export function TripWorkspaceView({
       <div className={`${noteStyles.frame} ${noteStyles.workspaceContent}`}>
         {load.loading && <PaperPageState loading message="여행을 불러오는 중…" />}
         {load.missing && (
-          <PaperPageState message="여행을 찾을 수 없어요.">
+          <PaperPageState message="여행을 찾을 수 없어요." illustration={<PaperIllustration name="not-found" />}>
             <PaperButtonLink href="/trips">내 여행으로</PaperButtonLink>
           </PaperPageState>
         )}
