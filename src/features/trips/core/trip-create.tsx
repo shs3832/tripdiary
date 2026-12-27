@@ -5,22 +5,13 @@ import type { TripPeriod } from "@/types/trip";
 import { signInMessage } from "@/features/auth/data/auth-api";
 import { createTrip } from "../data/trips-api";
 import { workspacePath } from "../data/workspace-api";
-import { TripCreateShell, TripCreateView } from "../presentation/trip-create-view";
+import { TripCreateView } from "../presentation/trip-create-view";
 import layout from "../presentation/paper-trip-layout.module.css";
 import type { TripCreationState } from "../workspace-types";
 import { submitCreation, type CreationRequest } from "./creation-request";
 import { LogoutButton } from "./logout-button";
-import { TripSession } from "./trip-session";
 
 export function TripCreate() {
-  return (
-    <TripSession renderStatus={(status) => <TripCreateShell>{status}</TripCreateShell>}>
-      <TripCreateForm />
-    </TripSession>
-  );
-}
-
-function TripCreateForm() {
   const [title, setTitle] = useState("");
   const [destination, setDestination] = useState("");
   const [period, setPeriod] = useState<TripPeriod | null>(null);

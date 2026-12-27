@@ -25,7 +25,7 @@ export function TripsListShell({ logout, children }: { logout: ReactNode; childr
 type ListProps =
   | { status: "loading" }
   | { status: "error"; onRetry: () => void }
-  | { status: "ready"; trips: TripSummary[]; notice: string | null; onCreate: () => void };
+  | { status: "ready"; trips: TripSummary[]; notice: string | null; onCreate: () => void; onRetry?: () => void };
 
 export function TripsListView(state: ListProps) {
   if (state.status === "loading") {
@@ -65,14 +65,22 @@ export function TripsListView(state: ListProps) {
       <span>새 여행{featuredTrip ? <span className={styles.desktopCreateLabel}> 만들기</span> : " 만들기"}</span>
     </PaperButtonLink>
   );
-  const notice = state.notice && (
-    <p className={styles.notice} role="status">{state.notice}</p>
+  const notices = (
+    <>
+      {state.notice && <p className={styles.notice} role="status">{state.notice}</p>}
+      {state.onRetry && (
+        <div className={styles.notice}>
+          <span role="status">여행 목록을 새로고침하지 못했어요.</span>{" "}
+          <PaperButton onClick={state.onRetry}>다시 시도</PaperButton>
+        </div>
+      )}
+    </>
   );
 
   if (!featuredTrip) {
     return (
       <>
-        {notice}
+        {notices}
         <div className={styles.empty}>
           <PaperIllustration name="no-trips" />
           <div className={styles.emptyCopy}>
@@ -91,7 +99,7 @@ export function TripsListView(state: ListProps) {
         <h1 className={styles.title}>내 여행</h1>
         {createLink}
       </div>
-      {notice}
+      {notices}
       <div className={styles.tripLayout}>
         <TripCard trip={featuredTrip} featured />
         {remainingTrips.length > 0 && (

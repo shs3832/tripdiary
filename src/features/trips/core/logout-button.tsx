@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { PaperConfirmDialog } from "@/components/paper-confirm-dialog";
 import { signOut } from "@/features/auth/data/auth-api";
 import styles from "../presentation/trip-page.module.css";
-import { useLeaveTripSession } from "./trip-session";
+import { useTripSession } from "./trip-session";
 
 export function LogoutButton({
   disabled = false,
@@ -22,7 +22,7 @@ export function LogoutButton({
   onSignedOut?: () => void;
 } = {}) {
   const [status, setStatus] = useState<"idle" | "pending" | "error">("idle");
-  const leave = useLeaveTripSession();
+  const { finishSignOut } = useTripSession();
   const dialog = useRef<HTMLDialogElement>(null);
   const inFlight = useRef(false);
   const isPending = status === "pending";
@@ -44,7 +44,7 @@ export function LogoutButton({
     }
 
     onSignedOut?.();
-    leave();
+    finishSignOut();
   }
 
   function handleSignOut() {

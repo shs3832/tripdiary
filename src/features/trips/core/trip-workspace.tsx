@@ -2,10 +2,11 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useState } from "react";
-import type { TripCard } from "@/types/trip";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type { TripCard, TripSummary } from "@/types/trip";
 import { signInMessage } from "@/features/auth/data/auth-api";
 import { rememberTripDeletionResult, type TripDeletionResult } from "../data/trip-deletion-result";
+import { updateCachedTrips } from "../data/trips-query";
 import { workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { QuickCardForm } from "../presentation/quick-card-form";
@@ -21,7 +22,7 @@ import { LogoutButton } from "./logout-button";
 import { PlacementDialog } from "./placement-dialog";
 import { TripSettings } from "./trip-settings";
 import { TripPeriodSetup } from "./trip-period-setup";
-import { useLeaveTripSession } from "./trip-session";
+import { useTripSession } from "./trip-session";
 import { useQuickCard } from "./use-quick-card";
 import { useScheduleCardAction } from "./use-schedule-card-action";
 import { useWorkspaceUi } from "./workspace-provider";
@@ -37,7 +38,8 @@ const scheduleRetryLabels = {
 export function TripWorkspace({ tripId }: { tripId: string }) {
   const desktop = useDesktopWorkspace();
   const router = useRouter();
-  const leave = useLeaveTripSession();
+  const { leave, listClient, restoreCount } = useTripSession();
+  const lastRestore = useRef(restoreCount);
   const queryClient = useQueryClient();
   const query = useQuery(workspaceQuery(tripId));
   const clearQuickTitle = useWorkspaceUi((state) => state.setQuickTitle);
@@ -120,17 +122,14 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   }, [leave, query.data, queryExpired]);
 
   useEffect(() => {
-    function refreshAfterBack(event: PageTransitionEvent) {
-      if (event.persisted && !workspaceActionOpen && !hasRequestInFlight() && !hasPlacementInFlight()) {
-        void reloadWorkspace(queryClient, tripId).catch((error: unknown) => {
-          if (error instanceof WorkspaceRequestError && error.status === 401) leave();
-        });
-      }
+    if (lastRestore.current === restoreCount) return;
+    lastRestore.current = restoreCount;
+    if (!workspaceActionOpen && !hasRequestInFlight() && !hasPlacementInFlight()) {
+      void reloadWorkspace(queryClient, tripId).catch((error: unknown) => {
+        if (error instanceof WorkspaceRequestError && error.status === 401) leave();
+      });
     }
-
-    window.addEventListener("pageshow", refreshAfterBack);
-    return () => window.removeEventListener("pageshow", refreshAfterBack);
-  }, [leave, queryClient, tripId, hasRequestInFlight, hasPlacementInFlight, workspaceActionOpen]);
+  }, [restoreCount, leave, queryClient, tripId, hasRequestInFlight, hasPlacementInFlight, workspaceActionOpen]);
 
   useEffect(() => {
     if (workspaceToast === null) return;
@@ -189,10 +188,15 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     queryClient.clear();
   }
 
-  function returnAfterTripDeletion(result: TripDeletionResult) {
+  function updateTripSummary(trip: TripSummary) {
+    void updateCachedTrips(listClient, (trips) => trips.map((item) => item.id === trip.id ? trip : item));
+  }
+
+  async function returnAfterTripDeletion(result: TripDeletionResult) {
     setLeavingDeletedTrip(true);
     clearQuickTitle("");
     queryClient.removeQueries({ queryKey: workspaceQuery(tripId).queryKey, exact: true });
+    await updateCachedTrips(listClient, (trips) => trips.filter((trip) => trip.id !== tripId));
     rememberTripDeletionResult(result);
     router.replace("/trips");
   }
@@ -305,7 +309,11 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           onDeleteExit={returnAfterTripDeletion}
           onClose={(saved) => {
             screens.close("trigger");
-            if (saved) setWorkspaceToast("여행 설정을 저장했어요.");
+            if (saved) {
+              const latest = queryClient.getQueryData(workspaceQuery(tripId).queryKey);
+              if (latest) updateTripSummary(latest.trip);
+              setWorkspaceToast("여행 설정을 저장했어요.");
+            }
           }}
         />
       )}
@@ -317,7 +325,10 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           initialVersion={flow.version}
           hasQuickDraft={hasQuickDraft}
           onCancel={screens.close}
-          onComplete={screens.finishPeriodSetup}
+          onComplete={(latest) => {
+            updateTripSummary(latest.trip);
+            screens.finishPeriodSetup(latest);
+          }}
           onSignedOut={clearWorkspace}
         />
       )}
