@@ -49,6 +49,15 @@ Google 로그인에 성공하면 내 여행 목록으로 이동한다. 로그인
 
 운영에서 실계정으로 로그인한 뒤 화면을 왕복하는 검증과 실제 브라우저 캐시 문서의 복원 검증은 남아 있다.
 
+## 브라우저 보안 헤더와 운영 검증
+
+2026-12-27 · [프런트엔드 9159add](https://github.com/shs3832/tripdiary/commit/9159add795306c490841b2e4b96cf0ad07a8b877) · [백엔드 ec52664](https://github.com/shs3832/tripdiary-be/commit/ec52664e789734028a64527cdccf352851f33d1e) · [운영 배포](https://vercel.com/shs3832-3221s-projects/trip-diary/2Xq7Fyt4mqegwoCYmhAA7aoDA7uA)
+
+- HTML 페이지에 요청별 nonce가 포함된 CSP를 적용했다. Preview는 스크립트 정책을 Report-Only로 보내고, 운영은 스크립트 정책을 강제한다. 공통 헤더로 프레임 삽입을 차단하고 `nosniff`를 적용했다. 요청별 nonce를 사용하므로 HTML을 동적으로 렌더링한다. CSP가 브라우저의 스크립트 실행을 막지 않는지 기존 로그인과 여행 화면으로 확인하는 것을 완료 기준으로 삼았다.
+- 로컬 프로덕션 빌드에서 webpack과 Turbopack으로 Preview·운영 모드를 각각 검증했다. Chromium의 모의 API에서 로그인 버튼, 여행 목록·작업공간 이동, 새 여행 폼이 CSP 위반 없이 동작했다. 프런트엔드 테스트 14개와 lint·typecheck를 통과했다. Vercel Preview는 빌드 완료와 인증된 Chrome에서 로그인 화면이 열리는 것을 확인했다.
+- 운영 도메인에서 nonce가 실제 HTML 스크립트에 적용됐고 프레임 차단·`nosniff`가 활성화됐다. 격리 Chromium에서 비로그인 `/trips` 접근 시 `/login`으로 이동하고, Google 로그인 시작 API가 `200`으로 응답해 Google 주소로 이동하는 것을 확인했다. 기존 로그인 세션이 있는 Chrome에서는 실제 여행 목록에서 작업공간을 열고 되돌아왔으며 해당 흐름에서 CSP 경고가 없었다.
+- 실제 Google 계정 선택부터 로그아웃까지의 전체 흐름과 운영 데이터 저장은 별도 확인 범위다. 여행 생성·수정은 격리 DB의 백엔드 통합 테스트에서 확인했다. [백엔드 검증 기록](https://github.com/shs3832/tripdiary-be/blob/main/docs/auth-security.md)
+
 ## 남은 확인
 
 실제 Google 계정으로 로그인한 브라우저에서 로그아웃까지 한 번에 확인하는 검증은 별도로 남아 있다. 로그아웃 QA 중 쿠키 만료와 이전 세션 거절은 격리 환경에서 확인했다.
