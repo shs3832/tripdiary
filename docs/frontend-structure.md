@@ -56,3 +56,19 @@
 - Route Handler가 HTTP 요청을 받고 공통 래퍼가 인증, 쓰기 요청의 출처 확인, 응답을 담당한다. 여행·카드 서비스는 소유권과 버전을 확인하고 변경을 트랜잭션에서 처리한다. 생성 요청의 멱등키 기록과 실제 생성도 같은 트랜잭션에 들어간다. 검토 기준은 [백엔드 2631dd8](https://github.com/shs3832/tripdiary-be/tree/2631dd848f03365beb9fabaad750fc524968f7ff)이다.
 - 세션 엔드포인트에서 세션을 확인한 뒤 인증 핸들러를 호출하는 경로와, 카드 링크 수정이 변경된 링크마다 UPDATE를 실행하는 부분을 확인했다. 실제 조회 횟수와 성능 영향은 측정이 남아 있다.
 - 백엔드 린트·타입 검사와 단위 테스트 5개를 통과했다. 새 로컬 PostgreSQL에 마이그레이션을 적용하고 통합 테스트 4개로 여행 접근 범위, 중복 생성 방지, 카드 정렬과 기간 변경, DB 제약을 검증했다.
+
+## 2026-12-27 Paper 공용 컴포넌트와 의존성 검사
+
+로컬 구현 커밋 `6570208f1958206a801d1c970d07c0cff5692cdb` · `qa/paper`
+
+Paper 적용 뒤 여러 화면이 버튼과 입력 스타일을 공유하면서 마크업과 접근성 속성을 화면마다 구성했다. 같은 버튼 상태, 입력 오류 연결, 확인창의 취소 동작을 공용 TSX에 모으고 기존 여행·카드 흐름을 유지하는 것이 이번 정리의 완료 기준이다.
+
+- `src/components`에서 버튼과 링크, 아이콘 버튼, 입력과 텍스트 영역, 단순 확인창과 인라인 안내를 공유한다. 저장 버튼은 네이티브 폼을 제출하고, 이동 항목은 링크를 사용한다. 확인창의 취소는 `<form method="dialog">`를 사용한다. [버튼](../src/components/paper-button.tsx) · [입력](../src/components/paper-text-field.tsx) · [확인창](../src/components/paper-confirm-dialog.tsx)
+- 여행 날짜 필드와 페이지 이동, 여행 화면 틀, 카드 표시, 삭제 경고, 재로그인 링크는 여행 프레젠테이션에서 공유한다. 저장·충돌·재시도와 영향 미리보기는 기존 흐름을 따른다. 새 여행의 이탈·로그아웃은 기존 `window.confirm`을 사용한다. [여행 화면 컴포넌트](../src/features/trips/presentation/)
+- 마무리 점검에서 `src/components`의 코어 별칭 경로와 API 상대 경로가 기존 린트를 통과하는 것을 재현했다. ESLint의 `no-restricted-imports`로 공용 UI의 `src/app`과 `src/features` 정적 import와 재내보내기를 막았다. 검사 예시에서 React·Next.js 링크·공용 타입·같은 계층과 CSS Module·기능 화면의 공용 UI 사용을 허용했고, 코어·API·라우트·기능 화면과 기능 내부 타입을 차단했다. [ESLint 설정](../eslint.config.mjs)
+
+### 확인한 결과
+
+- `npm run lint`, `npm run typecheck`, `npm test` 14개, `git diff --check`, `npm run build`가 통과했다. ESLint에 허용 예시 5개와 금지 예시 6개를 입력해 규칙 적용 범위를 확인했다.
+- 로컬 프로덕션 빌드와 모의 API로 Chromium 390px·1280px, WebKit 390px에서 버튼·링크의 역할, 키보드 제출, 응답을 지연시킨 상태에서 `requestSubmit()`을 반복해도 생성 POST와 카드 편집 PATCH가 각각 한 번인 것을 확인했다. 잘못된 링크의 오류 연결과 포커스, Esc·취소·뒤로 가기 시 초안 유지, 날짜 배치·기간 변경, 저장·삭제 충돌 복구도 확인했다.
+- Chromium 320px에서 카드 편집·삭제 확인과 DELETE 응답 유실 후 GET 복구를 추가 확인했다. 확인창 취소 시 DELETE는 0회, 확정 시 카드·여행 각각 1회였다. 운영 배포와 실계정·실기기 확인은 이번 로컬 검증 이후의 범위다.
