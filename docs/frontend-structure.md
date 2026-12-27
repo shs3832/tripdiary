@@ -59,7 +59,9 @@
 
 ## 2026-12-27 Paper 공용 컴포넌트와 의존성 검사
 
-로컬 구현 커밋 `6570208f1958206a801d1c970d07c0cff5692cdb` · `qa/paper`
+[Paper v0.1 화면 적용 커밋 c1f0812](https://github.com/shs3832/tripdiary/commit/c1f081281b8fe6940d956f543d46ff7ab18fa5d2) · [공용 컴포넌트 구현 커밋 6570208](https://github.com/shs3832/tripdiary/commit/6570208f1958206a801d1c970d07c0cff5692cdb)
+
+로그인, 내 여행, 여행 관리, 작업공간과 카드 흐름에 Paper v0.1을 적용했다. 화면과 상태별 시안, 첫 적용 검증은 디자인 지침에서 확인할 수 있다. [Paper 디자인 지침](design/sky-blue.md#로컬-적용과-검증)
 
 Paper 적용 뒤 여러 화면이 버튼과 입력 스타일을 공유하면서 마크업과 접근성 속성을 화면마다 구성했다. 같은 버튼 상태, 입력 오류 연결, 확인창의 취소 동작을 공용 TSX에 모으고 기존 여행·카드 흐름을 유지하는 것이 이번 정리의 완료 기준이다.
 
@@ -72,3 +74,9 @@ Paper 적용 뒤 여러 화면이 버튼과 입력 스타일을 공유하면서 
 - `npm run lint`, `npm run typecheck`, `npm test` 14개, `git diff --check`, `npm run build`가 통과했다. ESLint에 허용 예시 5개와 금지 예시 6개를 입력해 규칙 적용 범위를 확인했다.
 - 로컬 프로덕션 빌드와 모의 API로 Chromium 390px·1280px, WebKit 390px에서 버튼·링크의 역할, 키보드 제출, 응답을 지연시킨 상태에서 `requestSubmit()`을 반복해도 생성 POST와 카드 편집 PATCH가 각각 한 번인 것을 확인했다. 잘못된 링크의 오류 연결과 포커스, Esc·취소·뒤로 가기 시 초안 유지, 날짜 배치·기간 변경, 저장·삭제 충돌 복구도 확인했다.
 - Chromium 320px에서 카드 편집·삭제 확인과 DELETE 응답 유실 후 GET 복구를 추가 확인했다. 확인창 취소 시 DELETE는 0회, 확정 시 카드·여행 각각 1회였다. 운영 배포와 실계정·실기기 확인은 이번 로컬 검증 이후의 범위다.
+
+### 컴포넌트 관리 결정
+
+현재는 같은 저장소의 `src/components`와 여행 `presentation`에서 컴포넌트를 관리한다. 공용 UI의 의존성은 ESLint로 검사하고, 저장·취소와 포커스는 앱 화면에서 확인한다.
+
+로딩·오류·확인 상태를 살펴볼 때마다 앱 데이터나 화면을 반복해서 준비하게 되면 Storybook 도입을 검토한다. 첫 범위는 `PaperButton`, `PaperTextField`, `PaperConfirmDialog`의 상태별 예시다. API 요청 횟수, 취소 후 초안 보존, 화면 간 이동은 앱에서 계속 검증한다.
