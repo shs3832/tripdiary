@@ -1,24 +1,15 @@
-.content.content {
-  max-width: 1120px;
-}
-
-.content header > button {
-  min-width: 0;
-}
-
-.content header > button > :first-child {
-  flex: none;
-}
-
 .backTitle {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.settings {
-  max-width: 480px;
-  margin-inline: auto;
+.savedTitle {
+  overflow-wrap: anywhere;
+}
+
+.settings .fields {
+  gap: 28px;
 }
 
 .clear {
@@ -27,23 +18,22 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #225a78;
+  color: #1268c9;
   font: inherit;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.actions {
-  margin-top: 12px;
-  border-top: 1px solid #dbe5ea;
+.save {
+  inline-size: 100%;
+  margin-block-start: 28px;
 }
 
 .deletionEntry {
   display: grid;
   justify-items: center;
-  margin-top: 16px;
-  border-top: 1px solid #dbe5ea;
+  margin-block-start: 16px;
 }
 
 .deletionEntry button {
@@ -51,75 +41,53 @@
   padding: 0 16px;
   border: 0;
   background: transparent;
-  color: #923640;
+  color: #b42333;
   font: inherit;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
 }
 
+.clear:disabled,
 .deletionEntry button:disabled {
-  opacity: 0.65;
+  color: #596f87;
   cursor: default;
 }
 
-.deletionDialog.deletionDialog {
-  width: min(calc(100% - 32px), 350px);
-  background: #fff;
-  overflow-wrap: anywhere;
-  font-size: 14px;
+.clear:focus-visible,
+.deletionEntry button:focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: 3px;
 }
 
-.deletionTitle {
-  color: #4b626c;
-  font-size: 16px;
-}
-
-.deletionImpact {
-  display: grid;
-  gap: 4px;
-  margin-top: 14px;
-  padding: 10px 12px;
-  border: 1px solid #e1cba0;
-  border-radius: 8px;
-  background: #faf4e7;
-  color: #6e5128;
-  line-height: 1.5;
-}
-
-.deletionImpact span {
-  font-size: 13px;
-}
-
-.deletionActions button.confirmDelete:last-child {
-  border-color: #923640;
-  background: #923640;
-  color: #fff;
-}
-
-.deletionActions button:only-child {
-  grid-column: 1 / -1;
+@media (hover: hover) {
+  .clear:enabled:hover,
+  .deletionEntry button:enabled:hover {
+    text-decoration: underline;
+  }
 }
 
 .notice {
-  margin-top: 14px;
-  padding: 12px;
-  background: #f1f7f9;
-  border: 1px solid #c6d7df;
+  display: grid;
+  gap: 4px;
+  margin-block-start: 16px;
+  padding: 12px 16px;
+  background: #f4faff;
+  border: 1px solid #b3cde5;
   border-radius: 12px;
   overflow-wrap: anywhere;
   font-size: 14px;
+  line-height: 20px;
 }
 
 .notice p {
-  margin: 0 0 6px;
+  margin: 0;
 }
 
-@media (min-width: 768px) {
-  .settings {
-    padding: 30px;
-    border: 1px solid #dbe5ea;
-    border-radius: 16px;
-    background: #fff;
-  }
+.notice a {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  justify-self: start;
+  color: #1268c9;
 }

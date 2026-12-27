@@ -1,0 +1,302 @@
+.page {
+  --stationery: url("/paper/stationery-mobile.svg");
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-block-size: 100svh;
+  flex-direction: column;
+  background: #fff;
+  color: #142940;
+}
+
+.page::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  block-size: 184px;
+  background:
+    var(--stationery) center top / min(100%, 720px) auto no-repeat,
+    linear-gradient(#e3f4ff, #f4faff);
+  content: "";
+}
+
+.page:has(.empty)::before {
+  inset: 0;
+  block-size: auto;
+  background:
+    var(--stationery) center top / min(100%, 720px) auto repeat-y,
+    linear-gradient(#e0f3ff, #f6fcff 48%, #eef8ff);
+}
+
+.header {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  padding-block: 8px;
+  background: rgb(227 244 255 / 96%);
+}
+
+.headerContent,
+.content {
+  inline-size: min(calc(100% - 40px), 720px);
+  margin-inline: auto;
+}
+
+.headerContent {
+  display: flex;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  margin: 0;
+  color: #1673e6;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 32px;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-block: 24px 48px;
+}
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 36px;
+}
+
+.desktopCreateLabel {
+  display: none;
+}
+
+.notice {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: 1px solid #b3cde5;
+  border-radius: 12px;
+  background: #f4faff;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.notice:first-child {
+  margin-block-start: 0;
+}
+
+.tripLayout {
+  display: grid;
+  gap: 20px;
+  margin-block-start: 24px;
+}
+
+.tripList {
+  margin: 0;
+  padding: 16px 0 0;
+  border-block-start: 1px solid #e7eff7;
+  list-style: none;
+}
+
+.tripList li + li {
+  margin-block-start: 16px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid #e7eff7;
+}
+
+.tripCard {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  scroll-margin-block-start: 88px;
+}
+
+.tripCard:focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .tripCard:hover h2 {
+    color: #1268c9;
+  }
+}
+
+.cover {
+  display: grid;
+  aspect-ratio: 8 / 7;
+  place-items: center;
+  border-radius: 14px;
+  background: #e4f3ff;
+}
+
+.cover img {
+  display: block;
+  inline-size: 52px;
+  block-size: auto;
+}
+
+.featured {
+  grid-template-columns: minmax(0, 1fr) 20px;
+  align-self: start;
+  border-radius: 20px;
+}
+
+.featured .cover {
+  grid-column: 1 / -1;
+  aspect-ratio: 12 / 7;
+  max-block-size: 364px;
+  border-radius: 20px;
+}
+
+.featured .cover img {
+  inline-size: clamp(92px, 15vw, 128px);
+}
+
+.tripInfo {
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.tripInfo h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  white-space: pre-line;
+}
+
+.featured h2 {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.tripInfo p {
+  margin: 4px 0 0;
+  color: #596f87;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.destination {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.pin,
+.chevron {
+  inline-size: 20px;
+  block-size: 20px;
+  flex: none;
+  background-color: #596f87;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+.pin {
+  mask-image: url("/icons/phosphor/map-pin-fill.svg");
+}
+
+.chevron {
+  mask-image: url("/icons/phosphor/caret-right-bold.svg");
+}
+
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding-block: 32px clamp(56px, 24svh, 216px);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.empty img {
+  display: block;
+}
+
+.empty h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.emptyCopy p {
+  margin: 8px 0 0;
+  color: #596f87;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+@media (min-width: 1024px) {
+  .page {
+    --stationery: url("/paper/stationery-desktop.svg");
+  }
+
+  .page::before,
+  .page:has(.empty)::before {
+    background-size: max(100%, 1280px) auto, auto;
+  }
+
+  .headerContent,
+  .content {
+    inline-size: min(calc(100% - 80px), 1120px);
+  }
+
+  .content {
+    padding-block-start: 48px;
+  }
+
+  .title {
+    font-size: 32px;
+    line-height: 42px;
+  }
+
+  .desktopCreateLabel {
+    display: inline;
+  }
+
+  .tripLayout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+    margin-block-start: 32px;
+  }
+
+  .tripList {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .tripCard:not(.featured) {
+    grid-template-columns: 136px minmax(0, 1fr) 20px;
+    gap: 20px;
+  }
+
+  .tripCard:not(.featured) .cover img {
+    inline-size: 76px;
+  }
+}

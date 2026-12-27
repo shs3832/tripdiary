@@ -6,6 +6,7 @@ import type { TripDeletionResult } from "../data/trip-deletion-result";
 import { WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace } from "../data/workspace-query";
 import { PeriodChangeConfirmation } from "../presentation/period-change-confirmation";
+import paperLayout from "../presentation/trip-create.module.css";
 import { TripDeleteDialog } from "../presentation/trip-delete-dialog";
 import { TripPeriodPicker } from "../presentation/trip-period-picker";
 import { TripSettingsView } from "../presentation/trip-settings-view";
@@ -166,6 +167,7 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onD
 
     return (
       <LogoutButton disabled={busy || deletionBusy}
+        buttonClassName={paperLayout.logoutButton}
         hasDraft={dirty || hasQuickDraft || dateDraft}
         onPendingChange={(pending) => { inFlight.current = pending; setBusy(pending); }}
         onSignedOut={() => { leaving.current = true; onSignedOut(); }} />
@@ -174,7 +176,8 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onD
 
   if (choosing) {
     return (
-      <TripPeriodPicker period={period} backLabel="여행 설정" allowClear={false} disabled={busy}
+      <TripPeriodPicker appearance="paper"
+        period={period} backLabel="여행 설정" allowClear={false} disabled={busy}
         renderLogout={logout} onCancel={() => setChoosing(false)}
         onConfirm={(next) => { setPeriod(next); setChoosing(false); }} />
     );

@@ -1,0 +1,15 @@
+.impact {
+  margin: 16px 0 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f4faff;
+  color: #596f87;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.impact strong {
+  display: block;
+  color: #142940;
+  font-weight: 600;
+}

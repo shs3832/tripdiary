@@ -1,0 +1,22 @@
+.notice {
+  margin: 16px 0 0;
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.notice[role="alert"] {
+  color: #b42333;
+}
+
+.loginLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: #1268c9;
+}
+
+.loginLink:focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: 3px;
+}

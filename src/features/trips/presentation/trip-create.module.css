@@ -1,0 +1,156 @@
+.page {
+  min-block-size: 100svh;
+  background: #fff;
+  color: #142940;
+}
+
+.banner {
+  --stationery: url("/paper/stationery-mobile.svg");
+
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(#e3f4ff, #f4faff);
+}
+
+.banner::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--stationery) center top / min(100%, 720px) auto no-repeat;
+  opacity: 0.68;
+  content: "";
+}
+
+.header {
+  display: flex;
+  min-block-size: 44px;
+  inline-size: min(calc(100% - 40px), 720px);
+  margin-inline: auto;
+  padding-block-start: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.back {
+  display: inline-flex;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.back:is(:disabled, [aria-disabled="true"]) {
+  color: #596f87;
+  cursor: wait;
+}
+
+.backIcon {
+  inline-size: 24px;
+  block-size: 24px;
+  flex: none;
+  background: currentColor;
+  mask: url("/icons/phosphor/arrow-left-bold.svg") center / contain no-repeat;
+}
+
+.header .logoutButton {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #596f87;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.back:focus-visible,
+.header .logoutButton:focus-visible,
+.content a:focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .back:not(:disabled, [aria-disabled="true"]):hover,
+  .header .logoutButton:not(:disabled):hover {
+    color: #1268c9;
+  }
+}
+
+.heading,
+.content {
+  inline-size: min(calc(100% - 40px), 560px);
+  margin-inline: auto;
+}
+
+.heading {
+  padding-block: 20px 16px;
+  word-break: keep-all;
+}
+
+.heading h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 36px;
+}
+
+.heading h1:focus {
+  outline: none;
+}
+
+.heading p {
+  margin: 8px 0 0;
+  color: #596f87;
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.content {
+  padding-block: 28px 48px;
+}
+
+.content .form {
+  margin-block-start: 0;
+}
+
+@media (min-width: 1024px) {
+  .banner {
+    --stationery: url("/paper/stationery-desktop.svg");
+  }
+
+  .banner::before {
+    background-size: max(100%, 1280px) auto;
+  }
+
+  .header {
+    inline-size: min(calc(100% - 80px), 1136px);
+  }
+
+  .heading {
+    padding-block-end: 32px;
+  }
+
+  .heading h1 {
+    font-size: 32px;
+    line-height: 42px;
+  }
+
+  .content {
+    padding-block-start: 32px;
+  }
+}

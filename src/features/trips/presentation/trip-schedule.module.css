@@ -1,36 +1,67 @@
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  margin-top: 28px;
-  padding: 4px;
-  border-radius: 999px;
-  background: #d4e9ef;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block-end: 1px solid #dfeaf4;
 }
 
 .tabs button {
-  min-height: 40px;
+  position: relative;
+  display: flex;
+  min-block-size: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
   border: 0;
-  border-radius: inherit;
   background: transparent;
-  color: #4b626c;
+  color: #596f87;
   font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabs button:active {
+  background: #e4f3ff;
 }
 
 .tabs button[aria-selected="true"] {
-  background: #fff;
-  color: #203f4c;
-  font-weight: 700;
+  color: #1268c9;
 }
 
-.tabs button:focus-visible,
-.cardActions :is(summary, button):focus-visible,
-.pagination button:focus-visible,
-.setPeriod:focus-visible,
-.sheet :is(button, a):focus-visible {
-  outline: 2px solid #225a78;
-  outline-offset: 2px;
+.tabs button[aria-selected="true"]::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: #3b9ff9;
+  content: "";
+}
+
+.tabs button:focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: -3px;
+}
+
+.tabIcon {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  background: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+.notesTabIcon {
+  mask-image: url("/icons/phosphor/notebook-fill.svg");
+}
+
+.scheduleTabIcon {
+  mask-image: url("/icons/phosphor/calendar-dots-fill.svg");
 }
 
 .note {
@@ -42,6 +73,7 @@
 .cardActions {
   position: relative;
   margin-inline-end: 4px;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .cardActions[open] {
@@ -63,62 +95,101 @@
   display: none;
 }
 
-.cardActions summary span {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.cardActions summary i {
-  width: 3px;
-  height: 3px;
-  background: url("/trip-notes/menu-dot.svg") center no-repeat;
+.cardActionIcon {
+  inline-size: 20px;
+  block-size: 20px;
+  background: #596f87;
+  mask: url("/icons/phosphor/dots-three-bold.svg") center / contain no-repeat;
 }
 
 .cardActions[open] summary,
-.cardActions summary:hover {
-  background-color: #e5f2f7;
+.cardActions summary:hover,
+.cardActions summary:active {
+  background-color: #e4f3ff;
+}
+
+.cardActions :is(summary, button):focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: -2px;
 }
 
 .cardActionMenu {
+  box-sizing: border-box;
   position: absolute;
   inset-inline-end: 0;
-  top: 100%;
-  width: max-content;
-  min-width: 140px;
-  border: 1px solid #c6d7df;
-  border-radius: 12px;
+  inset-block-start: calc(100% + 4px);
+  inline-size: max-content;
+  min-inline-size: min(192px, calc(100vw - 48px));
+  max-inline-size: calc(100vw - 48px);
+  padding: 4px;
+  border: 1px solid #b3cde5;
+  border-radius: 14px;
   background: #fff;
+  box-shadow: 0 2px 0 2px #dfeaf4;
+  color: #142940;
 }
 
 .cardActionMenu button {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
   border: 0;
-  border-radius: inherit;
+  border-radius: 8px;
   background: transparent;
   color: inherit;
   font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
   text-align: start;
   cursor: pointer;
 }
 
+.cardActionMenu button:enabled:hover {
+  background: #f4faff;
+}
+
+.cardActionMenu button:enabled:active {
+  background: #e4f3ff;
+}
+
 .cardActionMenu .deleteAction {
-  border-top: 1px solid #d7e2e7;
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
-  color: #a12626;
+  color: #b42333;
 }
 
 .cardActionMenu button:disabled {
-  color: #60747f;
+  color: #596f87;
   cursor: default;
 }
 
-.schedule,
-.unset {
+.placementIcon {
+  mask-image: url("/icons/phosphor/calendar-plus-fill.svg");
+}
+
+.moveDateIcon {
+  mask-image: url("/icons/phosphor/calendar-blank-fill.svg");
+}
+
+.returnToNotesIcon {
+  mask-image: url("/icons/phosphor/notebook-fill.svg");
+}
+
+.moveUpIcon {
+  mask-image: url("/icons/phosphor/arrow-up-bold.svg");
+}
+
+.moveDownIcon {
+  mask-image: url("/icons/phosphor/arrow-down-bold.svg");
+}
+
+.deleteIcon {
+  mask-image: url("/icons/phosphor/trash-fill.svg");
+}
+
+.schedule {
   margin-top: 24px;
 }
 
@@ -137,7 +208,7 @@
 .dayHeading,
 .dayHeading :is(h2, h3) {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
 }
 
@@ -146,39 +217,65 @@
 }
 
 .dayHeading :is(h2, h3) {
+  flex-wrap: wrap;
+  row-gap: 4px;
   margin: 0;
-  font-size: 17px;
-}
-
-.dayHeading :is(h2, h3) span,
-.dateOption small {
-  color: #225a78;
-  font-size: 14px;
+  color: #142940;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 26px;
 }
 
-.dayHeading > span,
+.dayLabel {
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: #e4f3ff;
+  color: #1268c9;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.dayCardCount {
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
 .caption,
-.card p,
 .empty p,
 .unset p,
 .periodNotice {
-  color: #4b626c;
+  color: #596f87;
   font-size: 14px;
   line-height: 1.5;
 }
 
-.empty,
-.unset {
+.empty {
   margin-top: 12px;
-  padding: 14px 16px;
-  border: 1px dashed #8499a4;
+  padding: 12px 16px;
+  border: 1px solid #dfeaf4;
   border-radius: 12px;
-  background: #f1f7f9;
+  background: #f4faff;
+  color: #142940;
 }
 
 .unset {
-  margin-top: 24px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: clamp(32px, 8vh, 88px) 12px;
+  text-align: center;
+  color: #142940;
+}
+
+.unsetIcon {
+  inline-size: 24px;
+  block-size: 24px;
+  margin-block-end: 4px;
+  background: #1268c9;
+  mask: url("/icons/phosphor/calendar-blank-fill.svg") center / contain no-repeat;
 }
 
 .unset :is(h2, h3) {
@@ -186,36 +283,121 @@
   font-size: 18px;
 }
 
-.setPeriod {
-  margin-top: 12px;
+.unset button {
+  margin-block-start: 8px;
 }
 
 .empty p,
-.unset p,
-.card p {
+.unset p {
   margin: 4px 0 0;
 }
 
 .cards {
-  display: grid;
-  gap: 8px;
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .card {
+  --card-title-center: 23px;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 8px;
-  padding: 12px 16px;
-  border: 1px solid #c6d7df;
-  border-radius: 12px;
-  background: #fff;
+  margin-inline-start: 24px;
+  color: #142940;
+}
+
+.card:not(:last-child) {
+  border-block-end: 1px solid #dfeaf4;
+}
+
+.timelineMarker {
+  position: absolute;
+  inset-block: var(--card-title-center) 0;
+  inset-inline-start: -24px;
+  inline-size: 12px;
+  pointer-events: none;
+}
+
+.timelineMarker::before {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: -5px;
+  inset-inline-start: 1px;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: #ffaa60;
+  content: "";
+}
+
+.card:not(:last-child) .timelineMarker::after {
+  position: absolute;
+  inset-block: 0 calc(-1 * var(--card-title-center));
+  inset-inline-start: 5px;
+  inline-size: 2px;
+  background: #b3cde5;
+  content: "";
+}
+
+.cardTitle,
+.cardMemo {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.cardTitle {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.cardMemo {
+  margin: 0;
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.cardContent {
+  display: grid;
+  box-sizing: border-box;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  gap: 4px;
+  padding-block: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.cardContent:hover .cardTitle {
+  text-decoration: underline;
+}
+
+.cardContent:focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: 2px;
+}
+
+.linkCount {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 4px;
+  color: #1268c9;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.linkCount::before {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  background: currentColor;
+  mask: url("/icons/phosphor/link-simple-bold.svg") center / contain no-repeat;
+  content: "";
 }
 
 .cardControls {
@@ -223,37 +405,20 @@
   align-items: center;
 }
 
-.editLink {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.editLink:hover strong {
-  text-decoration: underline;
-}
-
-.editLink:focus-visible {
-  outline: 2px solid #225a78;
-  outline-offset: 2px;
-}
-
-.desktopSchedule,
-.desktopUnset {
+.desktopSchedule {
   margin-top: 12px;
 }
 
-.desktopUnset {
-  padding: 24px;
-  border-style: solid;
-  border-color: #d4e3e8;
+.desktopSchedule .empty {
+  border-color: #b3cde5;
+  border-style: dashed;
 }
 
 .desktopSchedule .day {
   padding: 12px 16px 16px;
-  border: 1px solid #e1ebef;
+  border: 1px solid #dfeaf4;
   border-radius: 12px;
-  background: #f1f7f9;
+  background: #f4faff;
 }
 
 .desktopSchedule .day + .day {
@@ -261,20 +426,8 @@
 }
 
 .desktopSchedule .day[data-drop-active] {
-  outline: 2px solid #225a78;
-  background: #e5f2f7;
-}
-
-.desktopSchedule .card {
-  align-items: center;
-  padding-block: 8px;
-}
-
-.linkCount {
-  padding-inline: 8px;
-  color: #4b626c;
-  font-size: 13px;
-  white-space: nowrap;
+  outline: 2px solid #1268c9;
+  background: #e4f3ff;
 }
 
 .dragHandle {
@@ -285,7 +438,6 @@
   .desktopSchedule .card:has(> .dragHandle) {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 4px;
-    padding-inline-start: 6px;
   }
 
   .dragHandle {
@@ -318,34 +470,40 @@
   z-index: 1;
   height: 3px;
   border-radius: 3px;
-  background: #225a78;
+  background: #1268c9;
   pointer-events: none;
   content: "";
 }
 
 .card[data-drop-edge="before"]::before {
-  top: -6px;
+  inset-block-start: -2px;
 }
 
 .card[data-drop-edge="after"]::before {
-  bottom: -6px;
+  inset-block-end: -2px;
 }
 
-.card:focus,
-.dayHeading :is(h2, h3):focus {
-  outline: 2px solid #225a78;
+.card:focus {
+  outline: 2px solid #1268c9;
   outline-offset: 2px;
+}
+
+.dayHeading :is(h2, h3):focus {
+  outline: 2px solid #1268c9;
+  outline-offset: 3px;
 }
 
 .periodNotice {
   margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #e5f2f7;
+  padding: 12px;
+  border: 1px solid #dfeaf4;
+  border-radius: 12px;
+  background: #f4faff;
 }
 
 .scheduleFeedback p {
   margin: 0;
+  color: #142940;
 }
 
 .scheduleFeedback a,
@@ -360,56 +518,65 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  color: #596f87;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pagination .paginationButton,
+.periodControl {
+  min-block-size: 44px;
+  padding-inline: 12px;
+  font-size: 14px;
+}
+
+.pagination .paginationButton {
+  gap: 4px;
+  padding-inline: 8px;
   font-size: 13px;
 }
 
-.pagination button,
-.secondary {
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid #a7c2cd;
-  border-radius: 8px;
-  background: #fff;
-  color: #225a78;
-  font: inherit;
-  cursor: pointer;
+.previousDatesIcon {
+  mask-image: url("/icons/phosphor/caret-left-bold.svg");
 }
 
-.pagination button:disabled,
-.secondary:disabled {
-  color: #60747f;
-  cursor: default;
+.nextDatesIcon {
+  mask-image: url("/icons/phosphor/caret-right-bold.svg");
+}
+
+.periodIcon {
+  mask-image: url("/icons/phosphor/calendar-blank-fill.svg");
 }
 
 .sheet {
+  --sheet-inline-padding: 20px;
   position: fixed;
   inset: auto 0 0;
   box-sizing: border-box;
-  width: min(100%, 500px);
-  max-width: 100%;
-  max-height: 90dvh;
+  inline-size: min(100%, 500px);
+  max-inline-size: 100%;
+  max-block-size: 90dvh;
   margin: 0 auto;
-  padding: 12px 20px max(16px, env(safe-area-inset-bottom));
-  overflow: auto;
-  overscroll-behavior: contain;
+  padding: 0;
+  overflow: hidden;
   border: 0;
-  border-radius: 24px 24px 0 0;
+  border-radius: 20px 20px 0 0;
   background: #fff;
-  color: #203f4c;
+  color: #142940;
   font: inherit;
 }
 
 .sheet::backdrop {
-  background: rgb(32 63 76 / 48%);
+  background: rgb(20 41 64 / 40%);
 }
 
 @media (min-width: 1024px) {
   .sheet {
+    --sheet-inline-padding: 22px;
     inset: 0;
-    width: min(calc(100% - 48px), 400px);
+    inline-size: min(calc(100% - 48px), 460px);
     margin: auto;
-    padding: 20px;
-    border-radius: 16px;
+    border-radius: 20px;
   }
 
   .sheet .grip {
@@ -420,9 +587,13 @@
 .grip {
   width: 40px;
   height: 4px;
-  margin: 0 auto 12px;
+  margin: 0 auto 8px;
   border-radius: 4px;
-  background: #aebfc8;
+  background: #b3cde5;
+}
+
+.sheetTop {
+  padding: 12px var(--sheet-inline-padding) 8px;
 }
 
 .sheetHeader {
@@ -433,7 +604,8 @@
 
 .sheetHeader h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 22px;
+  line-height: 30px;
 }
 
 .close {
@@ -446,85 +618,121 @@
   cursor: pointer;
 }
 
+.close:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.close:focus-visible,
+.notice a:focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: 2px;
+}
+
 .caption {
   margin: 4px 0 6px;
   font-size: 12px;
   font-weight: 700;
 }
 
+.placementCaption {
+  margin: 0;
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+}
+
 .selectedCard {
-  margin: 0 0 12px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: #f1f7f9;
+  margin: 4px 0 20px;
+  font-size: 16px;
   font-weight: 700;
+  line-height: 24px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
 .placementForm {
   display: grid;
-  gap: 8px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-block-size: inherit;
+}
+
+.placementBody {
+  padding: 4px var(--sheet-inline-padding) 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .dateOptions {
   display: grid;
-  gap: 6px;
+  gap: 10px;
   min-inline-size: 0;
-  margin: 0 0 10px;
+  margin: 0;
   padding: 0;
   border: 0;
 }
 
 .dateOptions legend {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   padding: 0;
   font-size: 14px;
   font-weight: 700;
 }
 
 .dateOption {
-  position: relative;
   display: flex;
   box-sizing: border-box;
-  min-height: 56px;
-  padding: 6px 16px;
+  min-block-size: 56px;
+  padding: 8px 12px;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border: 1px solid #8499a4;
+  gap: 12px;
+  border: 1px solid #b3cde5;
   border-radius: 12px;
   cursor: pointer;
 }
 
-.dateOption input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+.dateOption input[type="radio"] {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  accent-color: #1268c9;
 }
 
-.dateOption small,
-.dateOption strong {
-  display: block;
+.dateOptionText {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.dateOptionNumber {
+  color: #1268c9;
+  white-space: nowrap;
+}
+
+.currentDate {
+  color: #596f87;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.dateOption:has(.currentDate) {
+  background: #f4faff;
 }
 
 .dateOption:has(input:checked) {
-  border-color: #225a78;
-  background: #e5f2f7;
-  box-shadow: inset 0 0 0 1px #225a78;
-}
-
-.dateOption:has(input:checked)::after {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  background: url("/trip-notes/placement-selected.svg") center no-repeat;
-  content: "";
+  border-color: #1268c9;
+  background: #f4faff;
 }
 
 .dateOption:has(input:focus-visible) {
-  outline: 2px solid #225a78;
+  outline: 2px solid #1268c9;
   outline-offset: 2px;
 }
 
@@ -532,48 +740,27 @@
   cursor: default;
 }
 
-.confirm,
-.setPeriod,
-.cancel {
-  min-height: 44px;
-  padding: 6px 16px;
-  border: 0;
-  border-radius: 8px;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+.placementFooter {
+  display: grid;
+  gap: 8px;
+  padding: 12px var(--sheet-inline-padding) max(16px, env(safe-area-inset-bottom));
+  border-block-start: 1px solid #dfeaf4;
 }
 
-.confirm,
-.setPeriod {
-  min-height: 48px;
-  background: #225a78;
-  color: #fff;
-}
-
-.confirm:disabled,
-.setPeriod:disabled {
-  background: #e7ecef;
-  color: #516570;
-  cursor: default;
-}
-
-.cancel {
-  background: transparent;
-  color: #4b626c;
+.placementForm .placementActions {
+  margin-block-start: 0;
 }
 
 .notice {
   display: grid;
   justify-items: start;
   gap: 8px;
-  padding: 8px 0;
   font-size: 14px;
 }
 
 .notice p {
   margin: 0;
-  color: #a12626;
+  color: #b42333;
   line-height: 1.5;
 }
 
@@ -581,7 +768,7 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  color: #225a78;
+  color: #1268c9;
   font-weight: 700;
 }
 

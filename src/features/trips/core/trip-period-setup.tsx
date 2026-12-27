@@ -5,6 +5,7 @@ import { signInMessage } from "@/features/auth/data/auth-api";
 import { WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace } from "../data/workspace-query";
 import { PeriodChangeConfirmation } from "../presentation/period-change-confirmation";
+import paperLayout from "../presentation/trip-create.module.css";
 import { TripPeriodPicker } from "../presentation/trip-period-picker";
 import { formatTripPeriod } from "../trip-summary";
 import { LogoutButton } from "./logout-button";
@@ -176,6 +177,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
   return (
     <>
       <TripPeriodPicker
+        appearance="paper"
         period={initialPeriod ?? null}
         currentPeriod={currentPeriod}
         backLabel={fromCard ? "여행 노트" : "일정"}
@@ -187,6 +189,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
         feedback={feedback}
         renderLogout={needsSignIn ? undefined : (hasDateDraft) => (
           <LogoutButton
+            buttonClassName={paperLayout.logoutButton}
             disabled={pending === "period"}
             confirmSignOut={() => !inFlight.current}
             hasDraft={hasQuickDraft || hasDateDraft}

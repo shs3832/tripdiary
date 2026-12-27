@@ -8,6 +8,7 @@ import { signInMessage } from "@/features/auth/data/auth-api";
 import { saveCard, workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { CardEditorStatus, CardEditorView } from "../presentation/card-editor-view";
+import paperLayout from "../presentation/trip-create.module.css";
 import { tripCardDayLabel } from "../trip-days";
 import type { CardEditBase, CardEditNotice, CardEditVerification } from "../workspace-types";
 import { LogoutButton } from "./logout-button";
@@ -247,6 +248,7 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace, sessionExpired 
       busy={busy}
       editingLocked={editingLocked}
       canSave={!busy && dirty && Boolean(title.trim()) && !needsReview && !deletion.blocksWrites}
+      savePending={mutation.isPending || checking}
       saveLabel={checking ? "저장 상태 확인 중…" : mutation.isPending ? "저장하는 중…" : "변경사항 저장"}
       leaveDialog={leaveDialog}
       onRequestLeave={requestLeave}
@@ -270,6 +272,7 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace, sessionExpired 
       }}
       logout={!needsSignIn && (
         <LogoutButton
+          buttonClassName={paperLayout.logoutButton}
           disabled={busy}
           hasDraft={dirty || Boolean(quickTitle.trim())}
           onPendingChange={(pending) => {

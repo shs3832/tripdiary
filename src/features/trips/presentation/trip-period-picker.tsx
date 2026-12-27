@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import paperButton from "@/components/paper-button.module.css";
 import type { TripPeriod } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
+import { PaperTripHeader } from "./paper-trip-header";
+import paperLayout from "./trip-create.module.css";
 import styles from "./trip-form.module.css";
+import paperPeriod from "./trip-period-picker.module.css";
 import tripStyles from "./trip-page.module.css";
 
 type PeriodFeedback = {
@@ -22,6 +26,7 @@ function displayDate(value: string) {
 }
 
 export function TripPeriodPicker({
+  appearance,
   period,
   currentPeriod,
   onCancel,
@@ -36,6 +41,7 @@ export function TripPeriodPicker({
   feedback,
   renderLogout,
 }: {
+  appearance?: "paper";
   period: TripPeriod | null;
   currentPeriod?: TripPeriod | null;
   onCancel: () => void;
@@ -70,6 +76,8 @@ export function TripPeriodPicker({
   const datesDisabled = busy || disabled || confirmationBlocked;
   const duration = canConfirm ? Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000) + 1 : 0;
   const feedbackMessage = feedback?.message;
+  const isPaper = appearance === "paper";
+  const pickerStyles = isPaper ? paperPeriod : styles;
 
   useEffect(() => { heading.current?.focus(); }, []);
 
@@ -103,79 +111,100 @@ export function TripPeriodPicker({
     }
   }
 
+  const back = (
+    <button type="button" className={isPaper ? paperLayout.back : tripStyles.back}
+      disabled={busy || disabled} onClick={onCancel}>
+      <span className={isPaper ? paperLayout.backIcon : tripStyles.backIcon} aria-hidden="true" /> {backLabel}
+    </button>
+  );
+  const logout = renderLogout?.(isEditing ? hasChanges : Boolean(startDate));
+  const title = (
+    <>
+      <h1 ref={heading} tabIndex={-1}>{isEditing ? "여행 기간 변경" : "여행 기간 설정"}</h1>
+      <p className={isPaper ? undefined : styles.intro}>여행 시작일과 종료일을 선택해 주세요.</p>
+    </>
+  );
+  const calendar = (
+    <>
+      <div className={pickerStyles.dateFields} aria-label="여행 기간" role="group">
+        <button type="button" aria-pressed={active === "start"} disabled={datesDisabled} onClick={() => chooseField("start")}>
+          <span>시작일</span><strong>{displayDate(startDate)}</strong>
+        </button>
+        <button type="button" aria-pressed={active === "end"} disabled={datesDisabled || !startDate} onClick={() => chooseField("end")}>
+          <span>종료일</span><strong>{displayDate(endDate)}</strong>
+        </button>
+      </div>
+
+      <div className={pickerStyles.monthHeader}>
+        <button type="button" aria-label="이전 달" onClick={() => changeMonth(-1)} disabled={datesDisabled || (year === 1 && monthIndex === 0)}>
+          <span className={pickerStyles.previousMonthIcon} aria-hidden="true" />
+        </button>
+        <p aria-live="polite">{year}년 {monthIndex + 1}월</p>
+        <button type="button" aria-label="다음 달" onClick={() => changeMonth(1)} disabled={datesDisabled || (year === 9999 && monthIndex === 11)}>
+          <span className={pickerStyles.nextMonthIcon} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className={pickerStyles.calendar} role="group" aria-label={active === "start" ? "시작일 선택" : "종료일 선택"}>
+        {weekdays.map((day) => <span className={pickerStyles.weekday} key={day} aria-hidden="true">{day}</span>)}
+        {Array.from({ length: firstWeekday }, (_, index) => <span key={`blank-${index}`} aria-hidden="true" />)}
+        {Array.from({ length: lastDay }, (_, index) => {
+          const day = index + 1;
+          const date = dateValue(year, monthIndex + 1, day);
+          const isBoundary = date === startDate || date === endDate;
+          return (
+            <button type="button" key={date} aria-label={`${year}년 ${monthIndex + 1}월 ${day}일`}
+              aria-pressed={isBoundary} disabled={datesDisabled || (active === "end" && date < startDate)}
+              className={date > startDate && date < endDate ? pickerStyles.inPeriod : undefined}
+              onClick={() => selectDate(date)}>{day}</button>
+          );
+        })}
+      </div>
+
+      <div className={pickerStyles.periodSummary} aria-live="polite">
+        <p>선택한 여행 기간</p>
+        <div>
+          <span>{canConfirm ? formatTripPeriod(startDate, endDate) : "시작일과 종료일을 선택해 주세요."}</span>
+          {canConfirm && <strong>{duration}일</strong>}
+        </div>
+      </div>
+    </>
+  );
+
   return (
-    <main className={`${tripStyles.page} ${styles.page} ${styles.periodPage}`}>
-      <div className={`${styles.content} ${styles.periodContent}`}>
-        <div className={styles.periodBody}>
-          <header className={`${tripStyles.header} ${tripStyles.actionHeader}`}>
-            <button type="button" className={tripStyles.back} disabled={busy || disabled} onClick={onCancel}>
-              <span className={tripStyles.backIcon} aria-hidden="true" /> {backLabel}
-            </button>
-            {renderLogout?.(isEditing ? hasChanges : Boolean(startDate))}
-          </header>
-          <h1 ref={heading} tabIndex={-1}>{isEditing ? "여행 기간 변경" : "여행 기간 설정"}</h1>
-          <p className={styles.intro}>여행 시작일과 종료일을 선택해 주세요.</p>
-
-          <div className={styles.dateFields} aria-label="여행 기간" role="group">
-            <button type="button" aria-pressed={active === "start"} disabled={datesDisabled} onClick={() => chooseField("start")}>
-              <span>시작일</span><strong>{displayDate(startDate)}</strong>
-            </button>
-            <button type="button" aria-pressed={active === "end"} disabled={datesDisabled || !startDate} onClick={() => chooseField("end")}>
-              <span>종료일</span><strong>{displayDate(endDate)}</strong>
-            </button>
-          </div>
-
-          <div className={styles.monthHeader}>
-            <button type="button" aria-label="이전 달" onClick={() => changeMonth(-1)} disabled={datesDisabled || (year === 1 && monthIndex === 0)}>
-              <span className={styles.previousMonthIcon} aria-hidden="true" />
-            </button>
-            <p aria-live="polite">{year}년 {monthIndex + 1}월</p>
-            <button type="button" aria-label="다음 달" onClick={() => changeMonth(1)} disabled={datesDisabled || (year === 9999 && monthIndex === 11)}>
-              <span className={styles.nextMonthIcon} aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className={styles.calendar} role="group" aria-label={active === "start" ? "시작일 선택" : "종료일 선택"}>
-            {weekdays.map((day) => <span className={styles.weekday} key={day} aria-hidden="true">{day}</span>)}
-            {Array.from({ length: firstWeekday }, (_, index) => <span key={`blank-${index}`} aria-hidden="true" />)}
-            {Array.from({ length: lastDay }, (_, index) => {
-              const day = index + 1;
-              const date = dateValue(year, monthIndex + 1, day);
-              const isBoundary = date === startDate || date === endDate;
-              return (
-                <button type="button" key={date} aria-label={`${year}년 ${monthIndex + 1}월 ${day}일`}
-                  aria-pressed={isBoundary} disabled={datesDisabled || (active === "end" && date < startDate)}
-                  className={date > startDate && date < endDate ? styles.inPeriod : undefined}
-                  onClick={() => selectDate(date)}>{day}</button>
-              );
-            })}
-          </div>
-
-          <div className={styles.periodSummary} aria-live="polite">
-            <p>선택한 여행 기간</p>
-            <div>
-              <span>{canConfirm ? formatTripPeriod(startDate, endDate) : "시작일과 종료일을 선택해 주세요."}</span>
-              {canConfirm && <strong>{duration}일</strong>}
-            </div>
-          </div>
+    <main className={isPaper ? `${paperLayout.page} ${paperPeriod.periodPage}` : `${tripStyles.page} ${styles.page} ${styles.periodPage}`}>
+      <div className={isPaper ? paperPeriod.periodContent : `${styles.content} ${styles.periodContent}`}>
+        <div className={pickerStyles.periodBody}>
+          {isPaper ? (
+            <PaperTripHeader back={back} logout={logout}>{title}</PaperTripHeader>
+          ) : (
+            <>
+              <header className={`${tripStyles.header} ${tripStyles.actionHeader}`}>{back}{logout}</header>
+              {title}
+            </>
+          )}
+          {isPaper ? <div className={paperPeriod.calendarContent}>{calendar}</div> : calendar}
         </div>
 
         {feedback && (
-          <div ref={feedbackRegion} className={styles.error} tabIndex={isEditing ? -1 : undefined}>
+          <div ref={feedbackRegion} className={isPaper ? `${styles.error} ${paperPeriod.feedback}` : styles.error} tabIndex={isEditing ? -1 : undefined}>
             <p role="alert">{feedback.message}</p>
             {feedback.signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
             {feedback.action && (
-              <button type="button" className={styles.clearDates} disabled={busy || disabled} onClick={feedback.action.onClick}>
+              <button type="button" className={pickerStyles.clearDates} disabled={busy || disabled} onClick={feedback.action.onClick}>
                 {feedback.action.label}
               </button>
             )}
           </div>
         )}
 
-        <div className={styles.periodActions}>
-          {period && !isEditing && allowClear && <button type="button" className={styles.clearDates} disabled={datesDisabled} onClick={() => onConfirm(null)}>날짜 미정으로 두기</button>}
-          <button ref={confirmButtonRef} type="button" className={styles.primary} disabled={!canConfirm || datesDisabled || (isEditing && !hasChanges)}
+        <div className={pickerStyles.periodActions}>
+          {period && !isEditing && allowClear && <button type="button" className={pickerStyles.clearDates} disabled={datesDisabled} onClick={() => onConfirm(null)}>날짜 미정으로 두기</button>}
+          <button ref={confirmButtonRef} type="button" className={isPaper ? paperButton.primary : styles.primary}
+            disabled={!canConfirm || datesDisabled || (isEditing && !hasChanges)}
+            data-loading={(isPaper && busy) || undefined}
             onClick={() => onConfirm({ startDate, endDate })}>
+            {isPaper && busy && <span className={`${paperButton.icon} ${paperButton.loadingIcon}`} aria-hidden="true" />}
             {busy ? "기간 확인 중…" : confirmLabel}
           </button>
         </div>

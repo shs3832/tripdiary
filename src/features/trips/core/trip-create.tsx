@@ -6,6 +6,7 @@ import { signInMessage } from "@/features/auth/data/auth-api";
 import { createTrip } from "../data/trips-api";
 import { workspacePath } from "../data/workspace-api";
 import { TripCreateShell, TripCreateView } from "../presentation/trip-create-view";
+import layout from "../presentation/trip-create.module.css";
 import type { TripCreationState } from "../workspace-types";
 import { submitCreation, type CreationRequest } from "./creation-request";
 import { LogoutButton } from "./logout-button";
@@ -89,7 +90,7 @@ function TripCreateForm() {
       onPeriod={(value) => { setPeriod(value); clearInputError(); }}
       onSubmit={submit}
       canLeave={() => !busy && !submitting.current && (!dirty || window.confirm("입력한 내용을 저장하지 않고 내 여행으로 돌아갈까요?"))}
-      logout={<LogoutButton disabled={busy}
+      logout={<LogoutButton disabled={busy} buttonClassName={layout.logoutButton}
         confirmSignOut={() => !dirty || window.confirm("입력한 내용을 저장하지 않고 로그아웃할까요?")}
         onPendingChange={setSigningOut} onSignedOut={() => { leaving.current = true; }} />}
     />

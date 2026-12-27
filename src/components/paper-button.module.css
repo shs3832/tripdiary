@@ -1,0 +1,109 @@
+.primary,
+.secondary,
+.danger {
+  box-sizing: border-box;
+  display: inline-flex;
+  min-block-size: 48px;
+  padding: 0 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background-color: #83cbff;
+  color: #142940;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.secondary {
+  border: 1px solid #b3cde5;
+  background-color: #fff;
+  color: #1268c9;
+}
+
+.danger {
+  background-color: #b42333;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .primary:not(:disabled):hover {
+    background-color: #69bdff;
+  }
+
+  .secondary:not(:disabled):hover {
+    background-color: #f4faff;
+  }
+
+  .danger:not(:disabled):hover {
+    background-color: #991d2d;
+  }
+}
+
+.primary:not(:disabled):active {
+  background-color: #4faef5;
+}
+
+.secondary:not(:disabled):active {
+  background-color: #e4f3ff;
+}
+
+.danger:not(:disabled):active {
+  background-color: #831829;
+}
+
+:is(.primary, .secondary, .danger):not(:disabled):focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: 3px;
+}
+
+:is(.primary, .secondary, .danger):disabled {
+  cursor: default;
+}
+
+:is(.primary, .secondary, .danger):disabled:not([data-loading="true"]) {
+  border-color: transparent;
+  background-color: #eaf0f5;
+  color: #596f87;
+}
+
+:is(.primary, .secondary, .danger):disabled[data-loading="true"] {
+  cursor: wait;
+}
+
+.icon {
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+.plusIcon {
+  mask-image: url("/icons/phosphor/plus-bold.svg");
+}
+
+.retryIcon {
+  mask-image: url("/icons/phosphor/arrow-clockwise-bold.svg");
+}
+
+.loadingIcon {
+  mask-image: url("/icons/phosphor/circle-notch-bold.svg");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loadingIcon {
+    animation: loadingSpin 800ms linear infinite;
+  }
+}
+
+@keyframes loadingSpin {
+  to { transform: rotate(1turn); }
+}

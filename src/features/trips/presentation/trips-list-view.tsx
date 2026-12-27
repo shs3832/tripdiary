@@ -1,19 +1,21 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import paperButton from "@/components/paper-button.module.css";
+import { PaperPageState } from "@/components/paper-page-state";
 import type { TripSummary } from "@/types/trip";
-import styles from "./trip-page.module.css";
+import styles from "./trips-list.module.css";
 
 export function TripsListShell({ logout, children }: { logout: ReactNode; children: ReactNode }) {
   return (
     <main className={styles.page}>
-      <div className={styles.content}>
-        <header className={`${styles.header} ${styles.stickyHeader}`}>
+      <header className={styles.header}>
+        <div className={styles.headerContent}>
           <p className={styles.brand}>Trip Diary</p>
           {logout}
-        </header>
-        <h1>내 여행</h1>
-        {children}
-      </div>
+        </div>
+      </header>
+      <div className={styles.content}>{children}</div>
     </main>
   );
 }
@@ -25,44 +27,57 @@ type ListProps =
 
 export function TripsListView(state: ListProps) {
   if (state.status === "loading") {
-    return <p className={styles.message} role="status">여행을 불러오는 중…</p>;
+    return (
+      <>
+        <h1 className={styles.title}>내 여행</h1>
+        <PaperPageState loading message="여행을 불러오는 중…" />
+      </>
+    );
   }
 
   if (state.status === "error") {
     return (
-      <div className={styles.message}>
-        <p role="alert">여행 목록을 불러오지 못했어요.</p>
-        <button
-          type="button"
-          className={styles.retry}
-          onClick={state.onRetry}
-        >
-          다시 시도
-        </button>
-      </div>
+      <>
+        <h1 className={styles.title}>내 여행</h1>
+        <PaperPageState message="여행 목록을 불러오지 못했어요.">
+          <button type="button" className={paperButton.primary} onClick={state.onRetry}>
+            <span className={`${paperButton.icon} ${paperButton.retryIcon}`} aria-hidden="true" />
+            다시 시도
+          </button>
+        </PaperPageState>
+      </>
     );
   }
 
+  const [featuredTrip, ...remainingTrips] = state.trips;
   const createLink = (
-    <Link href="/trips/new" prefetch={false} className={styles.createTrip} onNavigate={(event) => {
-      event.preventDefault();
-      state.onCreate();
-    }}>
-      새 여행 만들기
+    <Link
+      href="/trips/new"
+      prefetch={false}
+      className={paperButton.primary}
+      onNavigate={(event) => {
+        event.preventDefault();
+        state.onCreate();
+      }}
+    >
+      <span className={`${paperButton.icon} ${paperButton.plusIcon}`} aria-hidden="true" />
+      <span>새 여행{featuredTrip ? <span className={styles.desktopCreateLabel}> 만들기</span> : " 만들기"}</span>
     </Link>
   );
-  const deletionNotice = state.notice && (
-    <p className={styles.result} role="status">
-      {state.notice}
-    </p>
+  const notice = state.notice && (
+    <p className={styles.notice} role="status">{state.notice}</p>
   );
 
-  if (state.trips.length === 0) {
+  if (!featuredTrip) {
     return (
       <>
-        {deletionNotice}
-        <div className={`${styles.message} ${styles.empty}`}>
-          <p>아직 만든 여행이 없어요.</p>
+        {notice}
+        <div className={styles.empty}>
+          <Image src="/paper/clay-diary.png" alt="" width={120} height={120} />
+          <div className={styles.emptyCopy}>
+            <h1>새 여행을 만들어 볼까요?</h1>
+            <p>날짜는 나중에 정해도 괜찮아요.</p>
+          </div>
           {createLink}
         </div>
       </>
@@ -71,34 +86,58 @@ export function TripsListView(state: ListProps) {
 
   return (
     <>
-      {deletionNotice}
-      <div className={styles.listAction}>
+      <div className={styles.headingRow}>
+        <h1 className={styles.title}>내 여행</h1>
         {createLink}
       </div>
-      <ul className={styles.list} role="list">
-        {state.trips.map((trip) => (
-          <li key={trip.id}>
-            <Link href={`/trips/${encodeURIComponent(trip.id)}`} className={`${styles.card} ${styles.tripLink}`}
-              aria-label={trip.title}>
-              <h2>{trip.title}</h2>
-              {trip.destination && <p>{trip.destination}</p>}
-              <p>
-                {trip.startDate && trip.endDate ? (
-                  <>
-                    <time dateTime={trip.startDate}>{trip.startDate.replaceAll("-", ".")}</time>
-                    {trip.endDate !== trip.startDate && (
-                      <>
-                        {" ~ "}
-                        <time dateTime={trip.endDate}>{trip.endDate.replaceAll("-", ".")}</time>
-                      </>
-                    )}
-                  </>
-                ) : "날짜 미정"}
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {notice}
+      <div className={styles.tripLayout}>
+        <TripCard trip={featuredTrip} featured />
+        {remainingTrips.length > 0 && (
+          <ul className={styles.tripList} aria-label="다른 여행" role="list">
+            {remainingTrips.map((trip) => (
+              <li key={trip.id}><TripCard trip={trip} /></li>
+            ))}
+          </ul>
+        )}
+      </div>
     </>
+  );
+}
+
+function TripCard({ trip, featured = false }: { trip: TripSummary; featured?: boolean }) {
+  return (
+    <Link
+      href={`/trips/${encodeURIComponent(trip.id)}`}
+      className={featured ? `${styles.tripCard} ${styles.featured}` : styles.tripCard}
+      aria-label={trip.title}
+    >
+      <span className={styles.cover}>
+        <Image src="/paper/clay-diary.png" alt="" width={120} height={120} />
+      </span>
+      <div className={styles.tripInfo}>
+        <h2>{trip.title}</h2>
+        {trip.destination && (
+          <p className={styles.destination}>
+            <span className={styles.pin} aria-hidden="true" />
+            {trip.destination}
+          </p>
+        )}
+        <p>
+          {trip.startDate && trip.endDate ? (
+            <>
+              <time dateTime={trip.startDate}>{trip.startDate.replaceAll("-", ".")}</time>
+              {trip.endDate !== trip.startDate && (
+                <>
+                  {" ~ "}
+                  <time dateTime={trip.endDate}>{trip.endDate.replaceAll("-", ".")}</time>
+                </>
+              )}
+            </>
+          ) : "날짜 미정"}
+        </p>
+      </div>
+      <span className={styles.chevron} aria-hidden="true" />
+    </Link>
   );
 }

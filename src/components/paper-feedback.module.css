@@ -1,0 +1,73 @@
+.pageState {
+  display: grid;
+  box-sizing: border-box;
+  max-inline-size: 560px;
+  justify-items: center;
+  gap: 16px;
+  margin-inline: auto;
+  padding: clamp(28px, 8vh, 72px) 16px;
+  color: #142940;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.pageState p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.pageState [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #596f87;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.skeleton {
+  display: grid;
+  inline-size: min(100%, 440px);
+  gap: 24px;
+  padding-block-end: 8px;
+}
+
+.skeleton span::before,
+.skeleton span::after {
+  display: block;
+  border-radius: 8px;
+  content: "";
+}
+
+.skeleton span::before {
+  inline-size: 52%;
+  block-size: 20px;
+  background: #eaf0f5;
+}
+
+.skeleton span::after {
+  inline-size: 88%;
+  block-size: 14px;
+  margin-block-start: 8px;
+  background: #f4faff;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.panel {
+  padding: 16px;
+  border: 1px solid #dfeaf4;
+  border-radius: 12px;
+  background: #f4faff;
+  color: #142940;
+  overflow-wrap: anywhere;
+}

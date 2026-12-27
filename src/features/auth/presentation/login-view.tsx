@@ -1,4 +1,6 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
+import paperButton from "@/components/paper-button.module.css";
 import styles from "./login.module.css";
 
 export function LoginCallbackNotice() {
@@ -18,9 +20,13 @@ export function LoginView({ status, onLogin, callbackNotice }: {
   return (
     <main className={styles.page}>
       <div className={styles.content}>
+        <Image className={styles.diary} src="/paper/clay-diary.png" alt="" width={180} height={180} preload />
         <h1>Trip Diary</h1>
-        <p>가고 싶은 곳을 모아 나만의 여행을 계획해요.</p>
-        <button type="button" onClick={onLogin} disabled={isPending}>
+        <p className={styles.tagline}>여행 계획과 기록을 한 권에</p>
+        <button className={styles.googleButton} type="button" onClick={onLogin} disabled={isPending} aria-busy={isPending || undefined}>
+          {isPending ? <span className={`${paperButton.icon} ${paperButton.loadingIcon}`} aria-hidden="true" /> : (
+            <Image className={styles.googleIcon} src="/paper/google-signin-g.png" alt="" width={200} height={204} unoptimized />
+          )}
           {isPending ? "Google로 이동 중…" : "Google로 계속하기"}
         </button>
         {status === "idle" && callbackNotice}

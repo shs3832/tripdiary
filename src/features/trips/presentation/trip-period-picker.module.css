@@ -1,0 +1,293 @@
+.periodContent {
+  display: flex;
+  min-block-size: 100svh;
+  flex-direction: column;
+}
+
+.periodBody {
+  display: contents;
+}
+
+.calendarContent,
+.feedback,
+.periodActions {
+  inline-size: min(calc(100% - 40px), 560px);
+  margin-inline: auto;
+}
+
+.calendarContent {
+  padding-block-start: 28px;
+}
+
+.dateFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dateFields button {
+  display: grid;
+  min-block-size: 72px;
+  align-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid #b3cde5;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dateFields button[aria-pressed="true"] {
+  border-color: #1268c9;
+  background: #f4faff;
+}
+
+.dateFields span {
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.dateFields button[aria-pressed="true"] span {
+  color: #1268c9;
+  font-weight: 600;
+}
+
+.dateFields strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.dateFields button:disabled {
+  background: #f1f5f9;
+  color: #596f87;
+  cursor: default;
+}
+
+.monthHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-start: 24px;
+}
+
+.monthHeader p {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.monthHeader button {
+  display: grid;
+  inline-size: 44px;
+  block-size: 44px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.monthHeader button:disabled {
+  color: #73879b;
+  cursor: default;
+}
+
+.previousMonthIcon,
+.nextMonthIcon {
+  inline-size: 24px;
+  block-size: 24px;
+  background: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+.previousMonthIcon {
+  mask-image: url("/icons/phosphor/caret-left-bold.svg");
+}
+
+.nextMonthIcon {
+  mask-image: url("/icons/phosphor/caret-right-bold.svg");
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 4px;
+  margin-block-start: 12px;
+  text-align: center;
+}
+
+.weekday {
+  color: #596f87;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+.calendar button {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.calendar button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  inline-size: min(100%, 44px);
+  block-size: 44px;
+  margin: auto;
+  border-radius: 50%;
+  content: "";
+}
+
+.calendar .inPeriod::before {
+  background: #e4f3ff;
+}
+
+.calendar button[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+.calendar button[aria-pressed="true"]::before {
+  background: #83cbff;
+}
+
+.calendar button:disabled:not([aria-pressed="true"]) {
+  color: #73879b;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .monthHeader button:enabled:hover,
+  .calendar button:enabled:not(.inPeriod, [aria-pressed="true"]):hover::before {
+    background: #f4faff;
+  }
+}
+
+.periodSummary {
+  box-sizing: border-box;
+  min-block-size: 72px;
+  margin-block-start: 24px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f4faff;
+}
+
+.periodSummary p {
+  margin: 0 0 4px;
+  color: #596f87;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.periodSummary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.periodSummary strong {
+  flex: none;
+  color: #1268c9;
+}
+
+.feedback {
+  margin-block-start: 16px;
+}
+
+.periodActions {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 24px;
+  padding-block-end: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.clearDates {
+  min-block-size: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #1268c9;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.clearDates:disabled {
+  color: #596f87;
+  cursor: default;
+}
+
+.calendarContent button:focus-visible,
+.clearDates:focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: -2px;
+}
+
+@media (min-width: 1024px) {
+  .calendarContent {
+    padding-block-start: 32px;
+  }
+}
+
+@media (max-width: 347px) {
+  .calendar {
+    margin-inline: -14px;
+  }
+}
+
+@media (max-height: 740px) {
+  .periodPage {
+    min-block-size: 0;
+    block-size: 100dvh;
+  }
+
+  .periodContent {
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
+  .periodBody {
+    display: block;
+    min-block-size: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .calendarContent {
+    padding-block-end: 8px;
+  }
+
+  .periodActions {
+    flex: none;
+    margin-block-start: 0;
+    padding-block: 8px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-block-start: 1px solid #b3cde5;
+  }
+}

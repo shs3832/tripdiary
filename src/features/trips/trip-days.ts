@@ -2,10 +2,18 @@ import type { TripSummary } from "@/types/trip";
 
 const dayMs = 86_400_000;
 const dayLabel = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "UTC" });
+const weekdays = {
+  short: new Intl.DateTimeFormat("ko-KR", { weekday: "short", timeZone: "UTC" }),
+  long: new Intl.DateTimeFormat("ko-KR", { weekday: "long", timeZone: "UTC" }),
+};
 
 export const daysPerPage = 14;
 
 export type TripDays = { start: number; count: number };
+
+export function formatTripWeekday(date: string, format: keyof typeof weekdays) {
+  return weekdays[format].format(Date.parse(`${date}T00:00:00Z`));
+}
 
 export function tripDays({ startDate, endDate }: Pick<TripSummary, "startDate" | "endDate">): TripDays | null {
   if (!startDate || !endDate) return null;

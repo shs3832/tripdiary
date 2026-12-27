@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import paperButton from "@/components/paper-button.module.css";
+import { PaperPageState } from "@/components/paper-page-state";
 import { readTripSession } from "@/features/auth/data/auth-api";
-import styles from "../presentation/trip-page.module.css";
 
 const LeaveTripSession = createContext(() => window.location.replace("/login"));
 
@@ -96,12 +97,11 @@ export function TripSession({ children, renderStatus = (status) => status }: {
       <div ref={content} hidden={status !== "ready"}>
         {authenticated && status !== "leaving" && status !== "switching" && children}
       </div>
-      {status === "checking" && renderStatus(<p className={styles.sessionStatus} role="status">로그인 상태를 확인하는 중…</p>)}
+      {status === "checking" && renderStatus(<PaperPageState loading message="로그인 상태를 확인하는 중…" />)}
       {status === "error" && renderStatus(
-        <div className={styles.sessionStatus}>
-          <p role="alert">로그인 상태를 확인하지 못했어요.</p>
-          <button type="button" className={styles.retry} onClick={recheck}>다시 시도</button>
-        </div>
+        <PaperPageState message="로그인 상태를 확인하지 못했어요.">
+          <button type="button" className={paperButton.primary} onClick={recheck}>다시 시도</button>
+        </PaperPageState>
       )}
     </LeaveTripSession.Provider>
   );

@@ -1,0 +1,79 @@
+.dialog {
+  box-sizing: border-box;
+  inline-size: min(calc(100% - 36px), 460px);
+  max-inline-size: none;
+  max-block-size: calc(100% - 36px);
+  padding: 24px 22px 22px;
+  overflow: auto;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: #142940;
+  word-break: keep-all;
+}
+
+.dialog::backdrop {
+  background: rgb(20 41 64 / 40%);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 28px;
+}
+
+.context {
+  margin: 12px 0 0;
+  color: #596f87;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 12px;
+  margin-block-start: 22px;
+}
+
+.actions > button {
+  padding-inline: 8px;
+}
+
+.actions > button:only-child {
+  grid-column: 1 / -1;
+}
+
+.actions.stackedActions {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.impact {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block-start: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff4eb;
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.impact strong {
+  color: #b42333;
+  font-weight: 600;
+}
+
+.impact p {
+  margin: 4px 0 0;
+}
+
+.warningIcon {
+  margin-block-start: 2px;
+  color: #b42333;
+  mask-image: url("/icons/phosphor/warning-circle-fill.svg");
+}

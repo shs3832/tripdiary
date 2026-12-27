@@ -31,14 +31,6 @@
   background: #eaf5f8;
 }
 
-.sessionStatus {
-  box-sizing: border-box;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 28px 20px;
-  color: #203f4c;
-}
-
 .back {
   display: inline-flex;
   min-height: 44px;
@@ -71,7 +63,7 @@
   text-align: end;
 }
 
-.logout button {
+.logout > button {
   min-width: 80px;
   min-height: 44px;
   padding: 6px 12px;
@@ -86,27 +78,21 @@
 }
 
 .back:focus-visible,
-.logout button:focus-visible {
+.logout > button:focus-visible {
   outline: 2px solid #225a78;
   outline-offset: 2px;
 }
 
-.logout button:disabled {
+.logout > button:disabled {
   cursor: wait;
 }
 
-.logout p {
+.logout > p {
   margin: 8px 0 0;
   color: #a12626;
   font-size: 14px;
   line-height: 1.5;
   word-break: keep-all;
-}
-
-.brand {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
 }
 
 .content h1 {
@@ -129,23 +115,7 @@
   margin: 0;
 }
 
-.result {
-  margin: 20px 0 0;
-  padding: 12px 16px;
-  border: 1px solid #c6d7df;
-  border-radius: 8px;
-  background: #f1f7f9;
-  color: #203f4c;
-  font-size: 14px;
-}
-
-.empty {
-  padding: 36px 16px;
-  text-align: center;
-}
-
-.retry,
-.createTrip {
+.retry {
   box-sizing: border-box;
   min-height: 48px;
   margin-block-start: 12px;
@@ -162,14 +132,7 @@
   cursor: pointer;
 }
 
-.createTrip {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-
-.retry:focus-visible,
-.createTrip:focus-visible {
+.retry:focus-visible {
   outline: 2px solid #225a78;
   outline-offset: 3px;
 }
@@ -181,24 +144,10 @@
   list-style: none;
 }
 
-.listAction {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-
-.listAction + .list {
-  margin-top: 16px;
-}
-
-.card,
-.empty {
+.card {
   border: 1px solid #d4e3e8;
   border-radius: 12px;
   background: #fff;
-}
-
-.card {
   padding: 16px;
   overflow-wrap: anywhere;
 }
@@ -208,23 +157,6 @@
   font-size: 20px;
   line-height: 1.4;
   white-space: pre-line;
-}
-
-.tripLink {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.tripLink:focus-visible {
-  outline: 2px solid #225a78;
-  outline-offset: 3px;
-}
-
-@media (hover: hover) {
-  .tripLink:hover {
-    border-color: #225a78;
-  }
 }
 
 .card p {

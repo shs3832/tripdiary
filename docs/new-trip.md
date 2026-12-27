@@ -35,6 +35,31 @@ Playwright 브라우저와 격리 PostgreSQL, 임시 인증 세션을 사용했�
 
 사용자는 빈 상태부터 진행하는 순서, 화면을 먼저 만들고 동작을 붙이는 범위, 제목 길이 정책을 정했다. 이동 방식과 입력 보호의 관계를 질문해 현재 동작의 근거를 검토했다. AI는 기획·디자인 근거 확인, 구현, 실패 재현과 검증을 지원했다. `fetch`의 상태 코드 분기, `useRef`의 유지 범위, 타임아웃과 DB 커밋의 관계를 실제 코드로 함께 살펴봤다. [프론트엔드 문제 해결 스터디](https://app.notion.com/p/40021229f0ec8175bd3ad9f33102d8d8)
 
+## Paper v0.1 입력창
+
+- 새 여행의 여행 이름과 여행지에 52px 높이, 12px 모서리, 고정 라벨을 쓰는 공통 입력창을 적용했다. 여행지는 Phosphor `map-pin` Fill을 재사용한다. 포커스는 입력창 크기를 유지하고, 서버 오류 문구는 해당 입력창과 연결한다. [공통 입력창](../src/components/paper-text-field.tsx) · [입력창 스타일](../src/components/paper-text-field.module.css)
+- 로컬 프로덕션 빌드와 모의 API로 Chromium 390px·1280px에서 기본, 포커스, 입력 후, 필드 오류, 제출 중 비활성 상태를 확인했다. `400`에서 값 유지와 오류 연결, 날짜 선택 취소 후 입력과 포커스 복원, 이름만 보낸 요청의 저장·재시도와 기존 여행 설정 입력창을 검증했다. 320px에서는 긴 입력값이 폼 너비를 넘기지 않았다.
+
+## Paper v0.1 날짜 선택 버튼
+
+- 새 여행의 날짜 선택 버튼은 입력창과 52px 높이, 12px 모서리, 16px 좌우 여백, 포커스·오류·비활성 스타일을 공유한다. 날짜를 뜻하는 Phosphor `calendar-blank` Fill과 이동을 나타내는 `caret-right` Bold를 16px로 배치했다. [새 여행 폼](../src/features/trips/presentation/trip-create-view.tsx) · [공통 필드 스타일](../src/components/paper-text-field.module.css)
+- 로컬 프로덕션 빌드와 모의 API에서 날짜 미정, 해를 넘는 기간, 당일치기, 취소 후 날짜·이름 유지와 키보드 포커스 복원을 확인했다. 저장 중 날짜 버튼이 비활성화되고 날짜 오류가 해당 버튼과 연결됐다. 기간을 비우면 날짜 필드 없이 저장했다. Chromium 390px·1280px에서 실행했고 320px에서 날짜 문구와 기간이 넘치지 않았다.
+
+## Paper v0.1 제출 버튼
+
+- `여행 만들기`에 공통 Paper Primary 스타일을 적용했다. 저장 중에는 너비를 유지한 채 `만드는 중…`과 Phosphor `circle-notch` Bold를 표시하고 네이티브 비활성 상태로 중복 입력을 막는다. 움직임 줄이기 설정에서는 아이콘이 회전하지 않는다. 실패 후 재시도에는 `arrow-clockwise` Bold를 재사용한다. [공통 스타일](../src/components/paper-button.module.css) · [새 여행 폼](../src/features/trips/presentation/trip-create-view.tsx)
+- 로컬 프로덕션 빌드와 모의 API로 Chromium 390px·1280px에서 버튼 상태, Enter 제출, Space 재시도, 저장 중 추가 요청 차단, `400` 후 입력값 유지, 동일한 본문·키를 사용하는 재시도, `409` 후 재제출 차단을 확인했다. 320px에서도 버튼이 폼 안에 표시됐다.
+
+## Paper v0.1 헤더와 배경
+
+- 새 여행 폼의 헤더에 기존 Paper 문구 패턴과 Phosphor `arrow-left` Bold를 적용했다. PC에서는 전체 헤더와 별도로 제목·폼을 560px 너비에 맞췄다. 내 여행 링크와 텍스트형 로그아웃의 터치 영역은 44px 이상이다. [화면 구성](../src/features/trips/presentation/trip-create-view.tsx) · [배치 스타일](../src/features/trips/presentation/trip-create.module.css)
+- 로컬 프로덕션 빌드와 모의 API에서 Chromium 390px·1280px로 세션 확인 실패 후 다시 시도, 미저장 입력을 두고 돌아가기 취소·확인, 달력에서 복귀, 저장 후 여행 노트 이동을 확인했다. 로그아웃 취소·처리 중·실패·성공도 재현했다. 취소하거나 로그아웃이 실패해도 입력값이 보존됐다. 320px에서는 헤더와 입력창이 가로로 넘치지 않았다.
+
+## Paper v0.1 여행 기간 설정 화면
+
+- 새 여행에서 여는 달력에 공통 Paper 헤더와 Primary 버튼을 적용했다. 활성 날짜 필드, 시작일·종료일, 기간 안의 날짜를 시각적으로 구별한다. 월 전환은 Phosphor `caret-left`·`caret-right` Bold를 쓴다. 날짜 선택 규칙과 날짜 표기 형식은 기존 흐름을 따른다. [공유 달력](../src/features/trips/presentation/trip-period-picker.tsx) · [Paper 달력 스타일](../src/features/trips/presentation/trip-period-picker.module.css)
+- 로컬 프로덕션 빌드와 모의 API로 Chromium 390px·1280px에서 키보드 선택, 해를 넘는 기간, 당일치기, 취소 후 값 유지, 날짜 미정 복귀, 제출 날짜와 기존 기간 변경 화면을 확인했다. 320×640px에서는 6주 달력을 스크롤해도 하단 확인 버튼이 보였으며 날짜 버튼의 터치 영역은 44×44px 이상이었다.
+
 ## 남은 질문
 
 - 새 여행의 시작일로 과거 날짜를 선택할 수 있도록 둘지 검토한다.

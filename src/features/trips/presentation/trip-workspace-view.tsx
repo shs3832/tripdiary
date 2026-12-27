@@ -1,12 +1,16 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
+import paperButton from "@/components/paper-button.module.css";
+import { PaperPageState } from "@/components/paper-page-state";
 import type { TripCard, TripSummary } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
 import type { WorkspaceTab } from "../workspace-types";
 import { CardActions } from "./card-actions";
-import styles from "./trip-page.module.css";
+import paperLayout from "./trip-create.module.css";
 import scheduleStyles from "./trip-schedule.module.css";
 import noteStyles from "./trip-workspace.module.css";
+import listStyles from "./trips-list.module.css";
 import type { WorkspaceCardDrag } from "./use-workspace-card-drag";
 
 type TripWorkspaceViewProps = {
@@ -54,58 +58,83 @@ export function TripWorkspaceView({
   const hasPeriod = Boolean(trip?.startDate && trip.endDate);
   const dropZones = desktop && hasPeriod;
   const settings = trip && (
-    <button type="button" className={noteStyles.settings} aria-label="여행 설정"
+    <button type="button" className={`${paperButton.secondary} ${noteStyles.settings}`} aria-label="여행 설정"
       disabled={!actions.canPlace || signingOut} onClick={(event) => actions.onSettings(event.currentTarget)}>
-      <span>여행 설정</span> ···
+      <span className={`${paperButton.icon} ${noteStyles.settingsIcon}`} aria-hidden="true" />
+      <span className={noteStyles.settingsLabel}>여행 설정</span>
     </button>
   );
 
   return (
-    <main className={`${styles.page} ${desktop ? noteStyles.desktopPage : ""}`} hidden={hidden}>
-      <div className={`${styles.content} ${desktop ? noteStyles.desktopContent : ""}`}>
-        <header className={`${styles.header} ${styles.stickyHeader}`}>
-          <Link href="/trips" className={styles.back} inert={signingOut}>
-            <span className={styles.backIcon} aria-hidden="true" /> 내 여행
-          </Link>
+    <main className={noteStyles.workspace} hidden={hidden}>
+      <header className={noteStyles.toolbar}>
+        <div className={`${paperLayout.header} ${noteStyles.frame}`}>
+          <div className={noteStyles.toolbarStart}>
+            {desktop && <p className={listStyles.brand} aria-hidden="true">Trip Diary</p>}
+            <Link href="/trips" className={paperLayout.back} inert={signingOut}>
+              <span className={paperLayout.backIcon} aria-hidden="true" /> 내 여행
+            </Link>
+          </div>
           <div className={noteStyles.headerActions}>
             {!desktop && settings}
             {logout}
           </div>
-        </header>
-        <div className={desktop ? noteStyles.desktopIntro : undefined} inert={signingOut}>
-          <h1>{trip?.title ?? "여행 노트"}</h1>
-          {trip && (
-            <p className={styles.tripDetails}>
-              {trip.destination && <>{trip.destination} · </>}
-              {formatTripPeriod(trip.startDate, trip.endDate)}
-            </p>
+        </div>
+      </header>
+      <div className={paperLayout.banner} inert={signingOut}>
+        <div className={`${noteStyles.frame} ${noteStyles.intro}`}>
+          {desktop && trip && (
+            <div className={noteStyles.cover}>
+              <Image src="/paper/clay-diary.png" alt="" width={84} height={84} />
+            </div>
           )}
+          <div className={noteStyles.tripIdentity}>
+            <h1>{trip?.title ?? "여행 노트"}</h1>
+            {trip && (
+              <p>
+                {trip.destination && <>{trip.destination} · </>}
+                {formatTripPeriod(trip.startDate, trip.endDate)}
+              </p>
+            )}
+          </div>
           {desktop && settings}
         </div>
-        {load.loading && <p className={styles.message} role="status">여행을 불러오는 중…</p>}
-        {load.missing && <p className={styles.message} role="alert">여행을 찾을 수 없어요.</p>}
+      </div>
+      <div className={`${noteStyles.frame} ${noteStyles.workspaceContent}`}>
+        {load.loading && <PaperPageState loading message="여행을 불러오는 중…" />}
+        {load.missing && (
+          <PaperPageState message="여행을 찾을 수 없어요.">
+            <Link href="/trips" className={paperButton.primary}>내 여행으로</Link>
+          </PaperPageState>
+        )}
         {load.signIn && (
-          <div className={styles.message}>
-            <p role="alert">{load.signIn}</p>
-            <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>{" "}
-            <button type="button" className={styles.retry} onClick={load.retry}>다시 시도</button>
-          </div>
+          <PaperPageState message={load.signIn}>
+            <Link className={paperButton.primary} href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>
+            <button type="button" className={paperButton.secondary} onClick={load.retry}>다시 시도</button>
+          </PaperPageState>
         )}
         {load.error && (
-          <div className={styles.message}>
-            <p role="alert">여행을 불러오지 못했어요.</p>
-            <button type="button" className={styles.retry} disabled={signingOut} onClick={load.retry}>다시 시도</button>
-          </div>
+          <PaperPageState message="여행을 불러오지 못했어요.">
+            <button type="button" className={paperButton.primary} disabled={signingOut} onClick={load.retry}>
+              <span className={`${paperButton.icon} ${paperButton.retryIcon}`} aria-hidden="true" /> 다시 시도
+            </button>
+          </PaperPageState>
         )}
         {trip && (
           <>
             {!desktop && <div role="tablist" aria-label="여행 작업공간" className={scheduleStyles.tabs} inert={signingOut}>
               <button type="button" role="tab" id="notes-tab" ref={notesTabRef} aria-controls="notes-panel"
                 aria-selected={tabs.selected === "notes"} tabIndex={tabs.selected === "notes" ? 0 : -1}
-                onKeyDown={tabs.onKeyDown} onClick={() => tabs.onChange("notes")}>여행 노트</button>
+                onKeyDown={tabs.onKeyDown} onClick={() => tabs.onChange("notes")}>
+                <span className={`${scheduleStyles.tabIcon} ${scheduleStyles.notesTabIcon}`} aria-hidden="true" />
+                여행 노트
+              </button>
               <button type="button" role="tab" id="schedule-tab" ref={scheduleTabRef} aria-controls="schedule-panel"
                 aria-selected={tabs.selected === "schedule"} tabIndex={tabs.selected === "schedule" ? 0 : -1}
-                onKeyDown={tabs.onKeyDown} onClick={() => tabs.onChange("schedule")}>일정</button>
+                onKeyDown={tabs.onKeyDown} onClick={() => tabs.onChange("schedule")}>
+                <span className={`${scheduleStyles.tabIcon} ${scheduleStyles.scheduleTabIcon}`} aria-hidden="true" />
+                일정
+              </button>
             </div>}
             <div className={desktop ? noteStyles.columns : undefined} inert={signingOut}>
               <section className={noteStyles.notes} id="notes-panel" role={desktop ? undefined : "tabpanel"}
@@ -121,15 +150,21 @@ export function TripWorkspaceView({
                   <p className={scheduleStyles.periodNotice} role="alert">{placementNotice}</p>
                 )}
                 {notes.length ? (
-                  <ul className={`${styles.list} ${noteStyles.list}`}>
+                  <ul className={noteStyles.list} role="list">
                     {notes.map((note) => {
                       const content = (
                         <>
-                          {note.title}
-                          {desktop && note.content && <span className={noteStyles.noteDescription}>{note.content}</span>}
+                          <span className={noteStyles.noteTitle}>{note.title}</span>
+                          {note.content && <span className={noteStyles.noteDescription}>{note.content}</span>}
+                          {note.links.length > 0 && (
+                            <span className={noteStyles.noteLinks}>
+                              <span className={`${paperButton.icon} ${noteStyles.noteLinkIcon}`} aria-hidden="true" />
+                              참고 링크 {note.links.length}개
+                            </span>
+                          )}
                         </>
                       );
-                      return <li className={`${styles.card} ${noteStyles.card} ${scheduleStyles.note}`} key={note.id}>
+                      return <li className={`${noteStyles.card} ${scheduleStyles.note}`} key={note.id}>
                         {dropZones && (
                           <span className={scheduleStyles.dragHandle} draggable={drag.enabled} aria-hidden="true"
                             title="끌어서 일정에 배치" onDragStart={(event) => drag.start(event, note)} onDragEnd={drag.end} />
@@ -138,6 +173,7 @@ export function TripWorkspaceView({
                           <Link
                             className={noteStyles.cardLink}
                             href={`${tripHref}/cards/${encodeURIComponent(note.id)}/edit`}
+                            aria-label={note.title}
                             onNavigate={() => actions.onOpenEditor(note.id)}
                           >
                             {content}
@@ -147,7 +183,8 @@ export function TripWorkspaceView({
                           <CardActions title={note.title}
                             onDelete={onDelete && ((trigger) => onDelete(note, trigger))}
                             actions={[
-                              { label: "일정에 배치", onSelect: (trigger) => actions.onPlace(note, trigger) },
+                              { label: "일정에 배치", iconClassName: scheduleStyles.placementIcon,
+                                onSelect: (trigger) => actions.onPlace(note, trigger) },
                             ]} />
                         )}
                       </li>;
@@ -155,6 +192,7 @@ export function TripWorkspaceView({
                   </ul>
                 ) : (
                   <div className={noteStyles.empty}>
+                    <span className={noteStyles.emptyIcon} aria-hidden="true" />
                     <strong>아직 미배정 노트가 없어요</strong>
                     <p>위 입력창에서 첫 카드를 추가해 보세요.</p>
                   </div>
@@ -175,8 +213,11 @@ export function TripWorkspaceView({
                     {hasPeriod && (
                       <div className={noteStyles.scheduleTools}>
                         <p className={noteStyles.dragHint}>핸들을 잡고 날짜나 순서를 변경하세요.</p>
-                        <button type="button" className={scheduleStyles.secondary} disabled={!actions.canPlace}
-                          onClick={(event) => actions.onOpenPeriod(event.currentTarget)}>여행 기간 변경</button>
+                        <button type="button" className={`${paperButton.secondary} ${scheduleStyles.periodControl}`} disabled={!actions.canPlace}
+                          onClick={(event) => actions.onOpenPeriod(event.currentTarget)}>
+                          <span className={`${paperButton.icon} ${scheduleStyles.periodIcon}`} aria-hidden="true" />
+                          여행 기간 변경
+                        </button>
                       </div>
                     )}
                   </div>

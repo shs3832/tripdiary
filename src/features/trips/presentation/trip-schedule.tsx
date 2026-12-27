@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import paperButton from "@/components/paper-button.module.css";
 import type { TripCard } from "@/types/trip";
-import { daysPerPage, tripDayPage, type TripDays } from "../trip-days";
+import { daysPerPage, formatTripWeekday, tripDayPage, type TripDays } from "../trip-days";
 import type { ScheduleFocus } from "../workspace-types";
 import { CardActions } from "./card-actions";
 import styles from "./trip-schedule.module.css";
@@ -14,9 +15,17 @@ export function DaysPagination({ count, page, disabled, onChange }: {
   if (pageCount <= 1) return null;
   return (
     <nav className={styles.pagination} aria-label="여행 날짜 목록">
-      <button type="button" disabled={disabled || page === 0} onClick={() => onChange(page - 1)}>이전 날짜</button>
+      <button type="button" className={`${paperButton.secondary} ${styles.paginationButton}`}
+        disabled={disabled || page === 0} onClick={() => onChange(page - 1)}>
+        <span className={`${paperButton.icon} ${styles.previousDatesIcon}`} aria-hidden="true" />
+        이전 날짜
+      </button>
       <span>DAY {page * daysPerPage + 1}–{Math.min((page + 1) * daysPerPage, count)}</span>
-      <button type="button" disabled={disabled || page >= pageCount - 1} onClick={() => onChange(page + 1)}>다음 날짜</button>
+      <button type="button" className={`${paperButton.secondary} ${styles.paginationButton}`}
+        disabled={disabled || page >= pageCount - 1} onClick={() => onChange(page + 1)}>
+        다음 날짜
+        <span className={`${paperButton.icon} ${styles.nextDatesIcon}`} aria-hidden="true" />
+      </button>
     </nav>
   );
 }
@@ -55,10 +64,11 @@ export function TripSchedule({
 
   if (!period) {
     return (
-      <div className={`${styles.unset} ${desktop ? styles.desktopUnset : ""}`}>
-        <DayHeading>{desktop ? "여행 날짜를 먼저 정해볼까요?" : "여행 날짜가 아직 없어요"}</DayHeading>
-        <p>{desktop ? "기간을 정하면 날짜별로 카드를 배치할 수 있어요." : "여행 기간을 정하면 날짜별 일정을 볼 수 있어요."}</p>
-        <button type="button" className={styles.setPeriod} ref={periodAction} disabled={actionsDisabled || savingPlacement}
+      <div className={styles.unset}>
+        <span className={styles.unsetIcon} aria-hidden="true" />
+        <DayHeading>여행 날짜가 아직 없어요</DayHeading>
+        <p>여행 기간을 정하면 날짜별 일정을 볼 수 있어요.</p>
+        <button type="button" className={paperButton.primary} ref={periodAction} disabled={actionsDisabled || savingPlacement}
           onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 날짜 설정</button>
       </div>
     );
@@ -68,12 +78,16 @@ export function TripSchedule({
   return (
     <div className={`${styles.schedule} ${desktop ? styles.desktopSchedule : ""}`}>
       {!desktop && <div className={styles.scheduleActions}>
-        <button type="button" className={styles.setPeriod} ref={periodAction} disabled={actionsDisabled || savingPlacement}
-          onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 기간 변경</button>
+        <button type="button" className={`${paperButton.secondary} ${styles.periodControl}`} ref={periodAction}
+          disabled={actionsDisabled || savingPlacement} onClick={(event) => onOpenPeriod(event.currentTarget)}>
+          <span className={`${paperButton.icon} ${styles.periodIcon}`} aria-hidden="true" />
+          여행 기간 변경
+        </button>
       </div>}
       <DaysPagination count={period.count} page={visiblePage} disabled={savingPlacement} onChange={onPageChange} />
       {tripDayPage(period, visiblePage).map((day) => {
         const dayCards = cards.filter(({ scheduledDate }) => scheduledDate === day.date);
+        const weekday = formatTripWeekday(day.date, desktop ? "long" : "short");
         return (
           <section key={day.date} className={styles.day} aria-labelledby={`day-${day.date}`}
             data-drop-active={drag.target?.kind === "move" && drag.target.date === day.date || undefined}
@@ -81,18 +95,19 @@ export function TripSchedule({
             <div className={styles.dayHeading}>
               <DayHeading id={`day-${day.date}`} tabIndex={-1}
                 ref={focusTarget && "date" in focusTarget && focusTarget.date === day.date ? originalDay : undefined}>
-                <span>DAY {day.number}</span><time dateTime={day.date}>{day.label}</time>
+                <span className={styles.dayLabel}>DAY {day.number}</span>
+                <time dateTime={day.date}>{day.label} {desktop ? weekday : `(${weekday})`}</time>
               </DayHeading>
-              <span>{dayCards.length}개</span>
+              <span className={styles.dayCardCount}>{dayCards.length}개</span>
             </div>
             {dayCards.length ? (
-              <ul className={styles.cards} data-scheduled-cards>
+              <ul className={styles.cards} role="list" data-scheduled-cards>
                 {dayCards.map((card, index) => {
                   const content = (
                     <>
-                      <strong>{card.title}</strong>
-                      {card.content && <p>{card.content}</p>}
-                      {!desktop && card.links.length > 0 && <p>참고 링크 {card.links.length}개</p>}
+                      <strong className={styles.cardTitle}>{card.title}</strong>
+                      {card.content && <p className={styles.cardMemo}>{card.content}</p>}
+                      {card.links.length > 0 && <span className={styles.linkCount}>참고 링크 {card.links.length}개</span>}
                     </>
                   );
                   const handle = !actionsDisabled && (desktop || dayCards.length > 1) && (
@@ -104,25 +119,27 @@ export function TripSchedule({
                     <li key={card.id} className={styles.card} tabIndex={-1}
                       data-drop-edge={drag.target?.kind === "reorder" && drag.target.cardId === card.id ? drag.target.edge : undefined}
                       ref={focusTarget && "cardId" in focusTarget && focusTarget.cardId === card.id ? movedCard : undefined}>
+                      <span className={styles.timelineMarker} aria-hidden="true" />
                       {desktop && handle}
                       {editCard ? (
-                        <Link className={styles.editLink} href={`${editCard.tripHref}/cards/${encodeURIComponent(card.id)}/edit`}
+                        <Link className={styles.cardContent} href={`${editCard.tripHref}/cards/${encodeURIComponent(card.id)}/edit`}
                           onNavigate={() => editCard.onOpen(card)}>
                           {content}
                         </Link>
-                      ) : <div>{content}</div>}
-                      {(!actionsDisabled || (desktop && card.links.length > 0)) && (
+                      ) : <div className={styles.cardContent}>{content}</div>}
+                      {!actionsDisabled && (
                         <div className={styles.cardControls}>
                           {!desktop && handle}
-                          {desktop && card.links.length > 0 && <span className={styles.linkCount}>참고 링크 {card.links.length}개</span>}
-                          {!actionsDisabled && <CardActions title={card.title} onDelete={onDeleteCard && ((trigger) => onDeleteCard(card, trigger))} actions={[
-                            { label: "날짜 변경", disabled: savingPlacement, onSelect: (trigger) => onMoveCard(card, trigger) },
-                            { label: "여행 노트로 돌리기", disabled: !canReorder, onSelect: () => onReturnCard(card) },
-                            { label: "위로 이동", disabled: !canReorder || index === 0,
+                          <CardActions title={card.title} onDelete={onDeleteCard && ((trigger) => onDeleteCard(card, trigger))} actions={[
+                            { label: "날짜 변경", iconClassName: styles.moveDateIcon,
+                              disabled: savingPlacement, onSelect: (trigger) => onMoveCard(card, trigger) },
+                            { label: "여행 노트로 돌리기", iconClassName: styles.returnToNotesIcon,
+                              disabled: !canReorder, onSelect: () => onReturnCard(card) },
+                            { label: "위로 이동", iconClassName: styles.moveUpIcon, disabled: !canReorder || index === 0,
                               onSelect: () => onReorderCard(card, dayCards[index - 1].id) },
-                            { label: "아래로 이동", disabled: !canReorder || index === dayCards.length - 1,
+                            { label: "아래로 이동", iconClassName: styles.moveDownIcon, disabled: !canReorder || index === dayCards.length - 1,
                               onSelect: () => onReorderCard(card, dayCards[index + 2]?.id ?? null) },
-                          ]} />}
+                          ]} />
                         </div>
                       )}
                     </li>
@@ -168,7 +185,7 @@ export function ScheduleCardFeedback({ busy, message, signIn, retryLabel, retryD
       <p ref={alert} tabIndex={-1} role="alert">{message}</p>
       {signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
       {retryLabel && (
-        <button type="button" className={styles.secondary} ref={retry}
+        <button type="button" className={paperButton.secondary} ref={retry}
           disabled={retryDisabled} onClick={onRetry}>{retryLabel}</button>
       )}
     </div>

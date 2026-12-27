@@ -1,10 +1,11 @@
 import { useRef } from "react";
+import paperButton from "@/components/paper-button.module.css";
 import styles from "./trip-schedule.module.css";
 
 export function CardActions({ title, actions, onDelete }: {
   title: string;
   onDelete?: (trigger: HTMLElement) => void;
-  actions: { label: string; disabled?: boolean; onSelect: (trigger: HTMLElement) => void }[];
+  actions: { label: string; iconClassName: string; disabled?: boolean; onSelect: (trigger: HTMLElement) => void }[];
 }) {
   const details = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
@@ -33,16 +34,24 @@ export function CardActions({ title, actions, onDelete }: {
       }}
     >
       <summary aria-label={`${title} 카드 메뉴`} ref={summary}>
-        <span aria-hidden="true"><i /><i /><i /></span>
+        <span className={styles.cardActionIcon} aria-hidden="true" />
       </summary>
       {/* WebKit blurs the summary before a button click, which would close the menu first. */}
       <div className={styles.cardActionMenu} onMouseDown={(event) => {
-        if (event.button === 0 && event.target instanceof HTMLButtonElement) event.preventDefault();
+        if (event.button === 0 && event.target instanceof Element && event.target.closest("button")) event.preventDefault();
       }}>
-        {actions.map(({ label, disabled, onSelect }) => (
-          <button key={label} type="button" disabled={disabled} onClick={() => select(onSelect)}>{label}</button>
+        {actions.map(({ label, iconClassName, disabled, onSelect }) => (
+          <button key={label} type="button" disabled={disabled} onClick={() => select(onSelect)}>
+            <span className={`${paperButton.icon} ${iconClassName}`} aria-hidden="true" />
+            {label}
+          </button>
         ))}
-        {onDelete && <button className={styles.deleteAction} type="button" onClick={() => select(onDelete)}>삭제</button>}
+        {onDelete && (
+          <button className={styles.deleteAction} type="button" onClick={() => select(onDelete)}>
+            <span className={`${paperButton.icon} ${styles.deleteIcon}`} aria-hidden="true" />
+            삭제
+          </button>
+        )}
       </div>
     </details>
   );

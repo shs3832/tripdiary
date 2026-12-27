@@ -1,62 +1,101 @@
 .page {
+  --stationery: url("/paper/stationery-mobile.svg");
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
   box-sizing: border-box;
-  min-height: 100svh;
-  padding: 88px 20px 48px;
-  background: linear-gradient(180deg, #d9eff7, #f7f8f9 248px);
-  color: #203f4c;
+  min-block-size: 100svh;
+  place-items: center;
+  padding: 40px 24px;
+  background: linear-gradient(#e0f3ff, #f4faff 54%, #edf8ff);
+  color: #142940;
+}
+
+.page::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--stationery) center top / min(100%, 720px) auto repeat-y;
+  opacity: 0.68;
+  content: "";
 }
 
 .content {
-  max-width: 384px;
-  margin-inline: auto;
+  display: grid;
+  inline-size: min(100%, 360px);
+  justify-items: center;
+  text-align: center;
+}
+
+.diary {
+  inline-size: clamp(132px, 45vw, 180px);
+  block-size: auto;
 }
 
 .content h1 {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-}
-
-.content p {
   margin: 12px 0 0;
-  color: #4b626c;
-  font-size: 16px;
-  line-height: 1.6;
-  word-break: keep-all;
+  color: #1673e6;
+  font-size: clamp(40px, 8vw, 60px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 
-.content button {
-  width: 100%;
-  min-height: 48px;
-  margin-block-start: 32px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 8px;
-  background-color: #225a78;
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
+.tagline {
+  margin: 12px 0 0;
+  color: #596f87;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.googleButton {
+  display: inline-flex;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-block-start: 40px;
+  padding: 8px 12px;
+  border: 1px solid #747775;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f1f1f;
+  font: 500 14px / 20px "Google Sans", Arial, sans-serif;
   cursor: pointer;
 }
 
-.content button:disabled {
+.googleIcon {
+  flex: none;
+  inline-size: 18px;
+  block-size: auto;
+}
+
+.googleButton:disabled {
   cursor: wait;
 }
 
-.content button:focus-visible {
-  outline: 2px solid #225a78;
+.googleButton:focus-visible {
+  outline: 2px solid #1268c9;
   outline-offset: 3px;
 }
 
-.content .error {
-  color: #a12626;
+.error {
+  margin: 12px 0 0;
+  color: #b42333;
   font-size: 14px;
+  line-height: 20px;
+  word-break: keep-all;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .page {
-    padding-block-start: clamp(96px, 20vh, 160px);
+    --stationery: url("/paper/stationery-desktop.svg");
+  }
+
+  .page::before {
+    background-size: max(100%, 1280px) auto;
   }
 }
