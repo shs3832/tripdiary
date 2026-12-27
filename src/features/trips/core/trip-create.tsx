@@ -6,7 +6,7 @@ import { signInMessage } from "@/features/auth/data/auth-api";
 import { createTrip } from "../data/trips-api";
 import { workspacePath } from "../data/workspace-api";
 import { TripCreateShell, TripCreateView } from "../presentation/trip-create-view";
-import layout from "../presentation/trip-create.module.css";
+import layout from "../presentation/paper-trip-layout.module.css";
 import type { TripCreationState } from "../workspace-types";
 import { submitCreation, type CreationRequest } from "./creation-request";
 import { LogoutButton } from "./logout-button";

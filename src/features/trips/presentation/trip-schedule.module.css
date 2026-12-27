@@ -342,24 +342,6 @@
   content: "";
 }
 
-.cardTitle,
-.cardMemo {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.cardTitle {
-  font-size: 18px;
-  line-height: 26px;
-}
-
-.cardMemo {
-  margin: 0;
-  color: #596f87;
-  font-size: 14px;
-  line-height: 20px;
-}
-
 .cardContent {
   display: grid;
   box-sizing: border-box;
@@ -371,33 +353,9 @@
   text-decoration: none;
 }
 
-a.cardContent:hover .cardTitle {
-  text-decoration: underline;
-}
-
 .cardContent:focus-visible {
   outline: 2px solid #1268c9;
   outline-offset: 2px;
-}
-
-.linkCount {
-  display: inline-flex;
-  justify-self: start;
-  align-items: center;
-  gap: 4px;
-  color: #1268c9;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-}
-
-.linkCount::before {
-  flex: none;
-  inline-size: 16px;
-  block-size: 16px;
-  background: currentColor;
-  mask: url("/icons/phosphor/link-simple-bold.svg") center / contain no-repeat;
-  content: "";
 }
 
 .cardControls {
@@ -511,37 +469,10 @@ a.cardContent:hover .cardTitle {
   margin: 8px 8px 0 0;
 }
 
-.pagination {
-  display: flex;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: #596f87;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.pagination .paginationButton,
 .periodControl {
   min-block-size: 44px;
   padding-inline: 12px;
   font-size: 14px;
-}
-
-.pagination .paginationButton {
-  gap: 4px;
-  padding-inline: 8px;
-  font-size: 13px;
-}
-
-.previousDatesIcon {
-  mask-image: url("/icons/phosphor/caret-left-bold.svg");
-}
-
-.nextDatesIcon {
-  mask-image: url("/icons/phosphor/caret-right-bold.svg");
 }
 
 .periodIcon {

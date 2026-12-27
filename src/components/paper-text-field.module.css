@@ -98,3 +98,14 @@
 .error {
   color: #b42333;
 }
+
+.textarea {
+  min-block-size: 82px;
+  padding-block: 12px;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+
+.textarea[rows="1"] {
+  min-block-size: 52px;
+}

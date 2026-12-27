@@ -71,3 +71,13 @@
   color: #142940;
   overflow-wrap: anywhere;
 }
+
+.inlineNotice {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.inlineNotice p {
+  margin: 0;
+}

@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import paperButton from "@/components/paper-button.module.css";
-import paperField from "@/components/paper-text-field.module.css";
+import { PaperButton, PaperButtonIcon } from "@/components/paper-button";
 import { PaperTextField } from "@/components/paper-text-field";
 import type { TripPeriod } from "@/types/trip";
-import { formatTripPeriod } from "../trip-summary";
+import { TripPeriodField } from "./trip-period-field";
+import { TripSignInLink } from "./trip-sign-in-link";
 import type { TripCreationState } from "../workspace-types";
-import { PaperTripHeader } from "./paper-trip-header";
+import { PaperTripFormPage } from "./paper-trip-header";
 import { TripPeriodPicker } from "./trip-period-picker";
 import styles from "./trip-form.module.css";
-import layout from "./trip-create.module.css";
+import layout from "./paper-trip-layout.module.css";
 
 export function TripCreateShell({ children, logout, busy, canLeave }: {
   children: ReactNode;
@@ -18,26 +18,23 @@ export function TripCreateShell({ children, logout, busy, canLeave }: {
   canLeave?: () => boolean;
 }) {
   return (
-    <main className={layout.page}>
-      <PaperTripHeader
-        back={
-          <Link
-            href="/trips"
-            className={layout.back}
-            aria-disabled={busy}
-            onNavigate={(event) => { if (canLeave && !canLeave()) event.preventDefault(); }}
-          >
-            <span className={layout.backIcon} aria-hidden="true" />
-            내 여행
-          </Link>
-        }
-        logout={logout}
-      >
-        <h1>새 여행 만들기</h1>
-        <p>여행 이름만 있어도 시작할 수 있어요.</p>
-      </PaperTripHeader>
-      <div className={layout.content}>{children}</div>
-    </main>
+    <PaperTripFormPage
+      back={
+        <Link
+          href="/trips"
+          className={layout.back}
+          aria-disabled={busy}
+          onNavigate={(event) => { if (canLeave && !canLeave()) event.preventDefault(); }}
+        >
+          <span className={layout.backIcon} aria-hidden="true" />
+          내 여행
+        </Link>
+      }
+      logout={logout}
+      heading={<><h1>새 여행 만들기</h1><p>여행 이름만 있어도 시작할 수 있어요.</p></>}
+    >
+      {children}
+    </PaperTripFormPage>
   );
 }
 
@@ -63,7 +60,6 @@ export function TripCreateView({
   const error = submission.status === "error" ? submission : null;
   const periodError = error?.fields?.startDate || error?.fields?.endDate;
   const isRetry = error?.kind === "retry";
-  const submitIcon = isPending ? paperButton.loadingIcon : isRetry ? paperButton.retryIcon : null;
 
   useEffect(() => {
     if (!isChoosingPeriod && restoreDateFocus.current) {
@@ -93,7 +89,7 @@ export function TripCreateView({
 
   return (
     <TripCreateShell busy={busy} logout={logout} canLeave={canLeave}>
-      <form className={`${styles.form} ${layout.form}`} onSubmit={(event) => { event.preventDefault(); onSubmit(); }} aria-busy={isPending}>
+      <form className={styles.createForm} onSubmit={(event) => { event.preventDefault(); onSubmit(); }} aria-busy={isPending}>
         <fieldset className={styles.fields}
           disabled={busy || error?.kind === "retry" || error?.kind === "check" || error?.lockEdits}>
           <PaperTextField
@@ -116,39 +112,17 @@ export function TripCreateView({
             leadingIcon={<span className={styles.destinationIcon} />}
             onChange={onDestination}
           />
-          <div className={paperField.field}>
-            <p id="trip-period-label" className={paperField.label}>여행 날짜 (선택)</p>
-            <button
-              type="button"
-              className={`${paperField.surface} ${styles.paperDateButton}`}
-              ref={dateButton}
-              data-empty={!period}
-              aria-invalid={Boolean(periodError)}
-              aria-labelledby="trip-period-label trip-period-value"
-              aria-describedby={periodError ? "period-hint period-error" : "period-hint"}
-              onClick={() => setIsChoosingPeriod(true)}
-            >
-              <span className={styles.paperCalendarIcon} aria-hidden="true" />
-              <span id="trip-period-value" className={styles.paperDateValue}>
-                {period ? formatTripPeriod(period.startDate, period.endDate) : "날짜 선택 또는 나중에 정하기"}
-              </span>
-              <span className={styles.paperDateCaret} aria-hidden="true" />
-            </button>
-            <p id="period-hint" className={paperField.hint}>날짜를 정하기 전에도 여행 노트를 작성할 수 있어요.</p>
-            {periodError && <p id="period-error" className={paperField.error}>{periodError}</p>}
-          </div>
+          <TripPeriodField ref={dateButton} period={period} label="여행 날짜 (선택)"
+            emptyLabel="날짜 선택 또는 나중에 정하기" hint="날짜를 정하기 전에도 여행 노트를 작성할 수 있어요."
+            error={periodError} onChoose={() => setIsChoosingPeriod(true)} />
         </fieldset>
         {error && <p className={styles.error} role="alert">{error.message}</p>}
-        {error?.kind === "login" && <a className={styles.loginLink} href="/login" target="_blank" rel="noopener">로그인 화면 열기</a>}
-        <button
-          type="submit"
-          className={`${paperButton.primary} ${styles.createSubmit}`}
-          disabled={!title.trim() || busy || error?.kind === "check"}
-          data-loading={isPending || undefined}
-        >
-          {submitIcon && <span className={`${paperButton.icon} ${submitIcon}`} aria-hidden="true" />}
+        {error?.kind === "login" && <TripSignInLink className={styles.loginLink} label="로그인 화면 열기" />}
+        <PaperButton type="submit"
+          className={styles.createSubmit}
+          disabled={!title.trim() || busy || error?.kind === "check"} loading={isPending} icon={isRetry && <PaperButtonIcon name="retry" />}>
           {isPending ? "만드는 중…" : isRetry ? "다시 시도" : "여행 만들기"}
-        </button>
+        </PaperButton>
       </form>
     </TripCreateShell>
   );

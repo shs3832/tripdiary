@@ -124,10 +124,6 @@
   padding-block: 28px 48px;
 }
 
-.content .form {
-  margin-block-start: 0;
-}
-
 @media (min-width: 1024px) {
   .banner {
     --stationery: url("/paper/stationery-desktop.svg");

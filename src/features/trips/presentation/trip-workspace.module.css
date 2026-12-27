@@ -179,45 +179,9 @@
   text-decoration: none;
 }
 
-a.cardLink:hover .noteTitle {
-  text-decoration: underline;
-}
-
 .cardLink:focus-visible {
   outline: 2px solid #1268c9;
   outline-offset: -2px;
-}
-
-.noteTitle {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 24px;
-}
-
-.noteDescription {
-  overflow: hidden;
-  color: #596f87;
-  font-size: 14px;
-  line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.noteLinks {
-  display: inline-flex;
-  justify-self: start;
-  align-items: center;
-  gap: 4px;
-  color: #1268c9;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-}
-
-.noteLinkIcon {
-  mask-image: url("/icons/phosphor/link-simple-bold.svg");
 }
 
 .empty {

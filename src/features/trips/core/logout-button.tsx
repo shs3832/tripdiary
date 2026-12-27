@@ -1,8 +1,7 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import paperButton from "@/components/paper-button.module.css";
-import paperDialog from "@/components/paper-dialog.module.css";
+import { useRef, useState } from "react";
+import { PaperConfirmDialog } from "@/components/paper-confirm-dialog";
 import { signOut } from "@/features/auth/data/auth-api";
 import styles from "../presentation/trip-page.module.css";
 import { useLeaveTripSession } from "./trip-session";
@@ -26,7 +25,6 @@ export function LogoutButton({
   const leave = useLeaveTripSession();
   const dialog = useRef<HTMLDialogElement>(null);
   const inFlight = useRef(false);
-  const heading = useId();
   const isPending = status === "pending";
 
   async function submitSignOut() {
@@ -64,13 +62,8 @@ export function LogoutButton({
         <p role="alert">로그아웃하지 못했어요. 다시 시도해 주세요.</p>
       )}
       {hasDraft && (
-        <dialog ref={dialog} className={paperDialog.dialog} aria-labelledby={heading}>
-          <h2 id={heading}>입력한 내용을 저장하지 않고 로그아웃할까요?</h2>
-          <form method="dialog" className={`${paperDialog.actions} ${paperDialog.stackedActions}`}>
-            <button type="submit" className={paperButton.primary}>계속 편집</button>
-            <button type="button" className={paperButton.secondary} onClick={submitSignOut}>저장하지 않고 로그아웃</button>
-          </form>
-        </dialog>
+        <PaperConfirmDialog ref={dialog} title="입력한 내용을 저장하지 않고 로그아웃할까요?"
+          cancelLabel="계속 편집" confirmLabel="저장하지 않고 로그아웃" onConfirm={submitSignOut} />
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from "react";
-import paperButton from "@/components/paper-button.module.css";
+import { PaperButton } from "@/components/paper-button";
 import paperDialog from "@/components/paper-dialog.module.css";
 import type { TripDates } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
@@ -39,12 +39,10 @@ export function PeriodChangeConfirmation({ period, count, busy, confirmLabel = "
         <strong>카드 {count}장이 여행 노트의</strong>{" "}미배정 목록으로 돌아가요.
       </p>
       <div className={paperDialog.actions}>
-        <button type="button" className={paperButton.secondary} disabled={busy} onClick={cancel}>취소</button>
-        <button type="button" className={paperButton.primary} disabled={busy}
-          data-loading={busy || undefined} onClick={onConfirm}>
-          {busy && <span className={`${paperButton.icon} ${paperButton.loadingIcon}`} aria-hidden="true" />}
+        <PaperButton variant="secondary" disabled={busy} onClick={cancel}>취소</PaperButton>
+        <PaperButton disabled={busy} loading={busy} onClick={onConfirm}>
           {busy ? "저장 중…" : confirmLabel}
-        </button>
+        </PaperButton>
       </div>
     </dialog>
   );

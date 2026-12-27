@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import paperButton from "./paper-button.module.css";
+import { PaperSpinner } from "./paper-button";
 import styles from "./paper-feedback.module.css";
 
 export function PaperPageState({ message, loading, children }: {
@@ -13,7 +13,7 @@ export function PaperPageState({ message, loading, children }: {
         <>
           <div className={styles.skeleton} aria-hidden="true"><span /><span /><span /></div>
           <p role="status">
-            <span className={`${paperButton.icon} ${paperButton.loadingIcon}`} aria-hidden="true" />
+            <PaperSpinner />
             {message}
           </p>
         </>

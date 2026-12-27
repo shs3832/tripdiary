@@ -1,7 +1,9 @@
 import { useId, useLayoutEffect, useRef } from "react";
-import paperButton from "@/components/paper-button.module.css";
+import { PaperButton } from "@/components/paper-button";
 import paperDialog from "@/components/paper-dialog.module.css";
 import type { TripDeletionState } from "../trip-deletion";
+import { TripDeleteWarning } from "./trip-delete-warning";
+import { TripSignInLink } from "./trip-sign-in-link";
 import styles from "./trip-delete-dialog.module.css";
 
 export function TripDeleteDialog({ state, hasDraft, onCancel, onConfirm, onRetry, onExit }: {
@@ -48,15 +50,11 @@ export function TripDeleteDialog({ state, hasDraft, onCancel, onConfirm, onRetry
       <div id={descriptionId}>
         {preview && (
           <>
-            <p className={paperDialog.context}>{preview.title}</p>
-            <div className={paperDialog.impact}>
-              <span className={`${paperButton.icon} ${paperDialog.warningIcon}`} aria-hidden="true" />
-              <div>
-                <strong>{preview.cardCount === 0 ? "카드 0개 · 참고 링크 없음" : `카드 ${preview.cardCount}개와 참고 링크가 함께 삭제돼요.`}</strong>
-                {preview.cardCount > 0 && <p>미배정 카드와 일정에 배치한 카드 포함</p>}
-                <p>삭제한 여행은 복구할 수 없어요.</p>
-              </div>
-            </div>
+            <TripDeleteWarning title={preview.title}>
+              <strong>{preview.cardCount === 0 ? "카드 0개 · 참고 링크 없음" : `카드 ${preview.cardCount}개와 참고 링크가 함께 삭제돼요.`}</strong>
+              {preview.cardCount > 0 && <p>미배정 카드와 일정에 배치한 카드 포함</p>}
+              <p>삭제한 여행은 복구할 수 없어요.</p>
+            </TripDeleteWarning>
             {hasDraft && <p className={styles.notice}>저장하지 않은 입력도 사라져요.</p>}
           </>
         )}
@@ -68,7 +66,7 @@ export function TripDeleteDialog({ state, hasDraft, onCancel, onConfirm, onRetry
         {state.kind === "check-error" && (
           <>
             <p className={styles.notice} role="alert">{state.message}</p>
-            {state.signIn && <a className={styles.loginLink} href="/login" target="_blank" rel="noopener">새 탭에서 로그인</a>}
+            {state.signIn && <TripSignInLink className={styles.loginLink} />}
           </>
         )}
         {state.kind === "unavailable" && (
@@ -76,21 +74,19 @@ export function TripDeleteDialog({ state, hasDraft, onCancel, onConfirm, onRetry
         )}
       </div>
       <div className={paperDialog.actions}>
-        <button ref={cancelButton} type="button" className={paperButton.secondary} disabled={busy} onClick={cancel}>취소</button>
+        <PaperButton ref={cancelButton} variant="secondary" disabled={busy} onClick={cancel}>취소</PaperButton>
         {preview && (
-          <button className={paperButton.danger} type="button" disabled={busy}
-            data-loading={deleting || undefined} onClick={onConfirm}>
-            {deleting && <span className={`${paperButton.icon} ${paperButton.loadingIcon}`} aria-hidden="true" />}
+          <PaperButton variant="danger" disabled={busy} loading={deleting} onClick={onConfirm}>
             여행 삭제
-          </button>
+          </PaperButton>
         )}
         {state.kind === "check-error" && (
-          <button type="button" className={paperButton.primary} onClick={onRetry}>
+          <PaperButton onClick={onRetry}>
             {state.reason === "unknown" ? "결과 다시 확인" : "여행 다시 확인"}
-          </button>
+          </PaperButton>
         )}
         {state.kind === "unavailable" && (
-          <button type="button" className={paperButton.primary} onClick={onExit}>내 여행으로</button>
+          <PaperButton onClick={onExit}>내 여행으로</PaperButton>
         )}
       </div>
     </dialog>

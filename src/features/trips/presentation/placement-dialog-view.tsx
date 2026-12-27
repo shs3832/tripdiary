@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { type RefObject, useEffect, useRef } from "react";
-import paperButton from "@/components/paper-button.module.css";
+import { PaperButton, PaperIconButton } from "@/components/paper-button";
 import paperDialog from "@/components/paper-dialog.module.css";
 import { formatTripWeekday, type tripDayPage } from "../trip-days";
-import { DaysPagination } from "./trip-schedule";
+import { DaysPagination } from "./days-pagination";
+import { TripSignInLink } from "./trip-sign-in-link";
 import styles from "./trip-schedule.module.css";
 
 type PlacementDialogViewProps = {
@@ -55,7 +55,7 @@ export function PlacementDialogView({
           <div className={styles.grip} aria-hidden="true" />
           <header className={styles.sheetHeader}>
             <h2 id="placement-title">{moving ? "날짜 변경" : "일정에 배치"}</h2>
-            <button type="button" aria-label="닫기" className={styles.close} ref={close} disabled={busy} onClick={onClose} />
+            <PaperIconButton variant="plain" aria-label="닫기" className={styles.close} ref={close} disabled={busy} onClick={onClose} />
           </header>
         </div>
         <div className={styles.placementBody}>
@@ -86,20 +86,19 @@ export function PlacementDialogView({
           {notice && (
             <div className={styles.notice}>
               <p role="alert">{notice.message}</p>
-              {notice.signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
+              {notice.signIn && <TripSignInLink />}
               {needsVerification && (
-                <button type="button" className={paperButton.secondary} ref={verify} disabled={busy} onClick={onVerify}>
+                <PaperButton variant="secondary" ref={verify} disabled={busy} onClick={onVerify}>
                   배치 상태 다시 확인
-                </button>
+                </PaperButton>
               )}
             </div>
           )}
           <div className={`${paperDialog.actions} ${styles.placementActions}`}>
-            <button type="button" className={paperButton.secondary} disabled={busy} onClick={onClose}>취소</button>
-            <button type="submit" className={paperButton.primary} ref={confirm} disabled={confirmDisabled} data-loading={busy || undefined}>
-              {busy && <span className={`${paperButton.icon} ${paperButton.loadingIcon}`} aria-hidden="true" />}
+            <PaperButton variant="secondary" disabled={busy} onClick={onClose}>취소</PaperButton>
+            <PaperButton type="submit" ref={confirm} disabled={confirmDisabled} loading={busy}>
               {confirmLabel}
-            </button>
+            </PaperButton>
           </div>
         </div>
       </form>

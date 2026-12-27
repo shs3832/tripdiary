@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
-import paperButton from "@/components/paper-button.module.css";
+import { PaperButton, PaperIconButton } from "@/components/paper-button";
 import type { TripPeriod } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
 import { PaperTripHeader } from "./paper-trip-header";
-import paperLayout from "./trip-create.module.css";
+import { TripSignInLink } from "./trip-sign-in-link";
+import paperLayout from "./paper-trip-layout.module.css";
 import styles from "./trip-form.module.css";
 import paperPeriod from "./trip-period-picker.module.css";
 import tripStyles from "./trip-page.module.css";
@@ -78,6 +78,7 @@ export function TripPeriodPicker({
   const feedbackMessage = feedback?.message;
   const isPaper = appearance === "paper";
   const pickerStyles = isPaper ? paperPeriod : styles;
+  const ConfirmButton = isPaper ? PaperButton : "button";
 
   useEffect(() => { heading.current?.focus(); }, []);
 
@@ -136,13 +137,13 @@ export function TripPeriodPicker({
       </div>
 
       <div className={pickerStyles.monthHeader}>
-        <button type="button" aria-label="이전 달" onClick={() => changeMonth(-1)} disabled={datesDisabled || (year === 1 && monthIndex === 0)}>
-          <span className={pickerStyles.previousMonthIcon} aria-hidden="true" />
-        </button>
+        <PaperIconButton variant="plain" aria-label="이전 달" onClick={() => changeMonth(-1)}
+          disabled={datesDisabled || (year === 1 && monthIndex === 0)}
+          icon={<span className={pickerStyles.previousMonthIcon} aria-hidden="true" />} />
         <p aria-live="polite">{year}년 {monthIndex + 1}월</p>
-        <button type="button" aria-label="다음 달" onClick={() => changeMonth(1)} disabled={datesDisabled || (year === 9999 && monthIndex === 11)}>
-          <span className={pickerStyles.nextMonthIcon} aria-hidden="true" />
-        </button>
+        <PaperIconButton variant="plain" aria-label="다음 달" onClick={() => changeMonth(1)}
+          disabled={datesDisabled || (year === 9999 && monthIndex === 11)}
+          icon={<span className={pickerStyles.nextMonthIcon} aria-hidden="true" />} />
       </div>
 
       <div className={pickerStyles.calendar} role="group" aria-label={active === "start" ? "시작일 선택" : "종료일 선택"}>
@@ -189,7 +190,7 @@ export function TripPeriodPicker({
         {feedback && (
           <div ref={feedbackRegion} className={isPaper ? `${styles.error} ${paperPeriod.feedback}` : styles.error} tabIndex={isEditing ? -1 : undefined}>
             <p role="alert">{feedback.message}</p>
-            {feedback.signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
+            {feedback.signIn && <TripSignInLink />}
             {feedback.action && (
               <button type="button" className={pickerStyles.clearDates} disabled={busy || disabled} onClick={feedback.action.onClick}>
                 {feedback.action.label}
@@ -200,13 +201,12 @@ export function TripPeriodPicker({
 
         <div className={pickerStyles.periodActions}>
           {period && !isEditing && allowClear && <button type="button" className={pickerStyles.clearDates} disabled={datesDisabled} onClick={() => onConfirm(null)}>날짜 미정으로 두기</button>}
-          <button ref={confirmButtonRef} type="button" className={isPaper ? paperButton.primary : styles.primary}
+          <ConfirmButton ref={confirmButtonRef} type="button"
+            {...(isPaper ? { loading: busy } : { className: styles.primary })}
             disabled={!canConfirm || datesDisabled || (isEditing && !hasChanges)}
-            data-loading={(isPaper && busy) || undefined}
             onClick={() => onConfirm({ startDate, endDate })}>
-            {isPaper && busy && <span className={`${paperButton.icon} ${paperButton.loadingIcon}`} aria-hidden="true" />}
             {busy ? "기간 확인 중…" : confirmLabel}
-          </button>
+          </ConfirmButton>
         </div>
       </div>
     </main>

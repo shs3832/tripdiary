@@ -5,7 +5,7 @@ import { signInMessage } from "@/features/auth/data/auth-api";
 import { WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace } from "../data/workspace-query";
 import { PeriodChangeConfirmation } from "../presentation/period-change-confirmation";
-import paperLayout from "../presentation/trip-create.module.css";
+import paperLayout from "../presentation/paper-trip-layout.module.css";
 import { TripPeriodPicker } from "../presentation/trip-period-picker";
 import { formatTripPeriod } from "../trip-summary";
 import { LogoutButton } from "./logout-button";

@@ -1,0 +1,53 @@
+a:hover > :is(.noteTitle, .cardTitle) {
+  text-decoration: underline;
+}
+
+.noteTitle {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.noteDescription {
+  overflow: hidden;
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linkCount {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 4px;
+  color: #1268c9;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.linkIcon {
+  mask-image: url("/icons/phosphor/link-simple-bold.svg");
+}
+
+.cardTitle,
+.cardMemo {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.cardTitle {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.cardMemo {
+  margin: 0;
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+}

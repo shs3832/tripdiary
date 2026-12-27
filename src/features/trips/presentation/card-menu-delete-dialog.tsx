@@ -1,24 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
-import paperButton from "@/components/paper-button.module.css";
+import { PaperButton } from "@/components/paper-button";
 import paperDialog from "@/components/paper-dialog.module.css";
 import type { CardDeleteState } from "../workspace-types";
+import { CardDeleteDetails } from "./trip-delete-warning";
+import { TripSignInLink } from "./trip-sign-in-link";
 import styles from "./trip-delete-dialog.module.css";
-
-export function CardDeleteDetails({ title, hasDraft }: { title: string; hasDraft?: boolean }) {
-  return (
-    <>
-      <p className={paperDialog.context}>{title}</p>
-      <div className={paperDialog.impact}>
-        <span className={`${paperButton.icon} ${paperDialog.warningIcon}`} aria-hidden="true" />
-        <div>
-          <strong>제목, 본문, 참고 링크가 함께 삭제돼요.</strong>
-          <p>삭제한 카드는 복구할 수 없어요.</p>
-          {hasDraft && <p>지금 편집 중인 내용도 저장되지 않아요.</p>}
-        </div>
-      </div>
-    </>
-  );
-}
 
 export function CardMenuDeleteDialog({ title, state, onCancel, onConfirm, onVerify }: {
   title: string;
@@ -58,16 +44,16 @@ export function CardMenuDeleteDialog({ title, state, onCancel, onConfirm, onVeri
         {state && "message" in state && (
           <>
             <p className={styles.notice} role="alert">{state.message}</p>
-            {state.signIn && <a className={styles.loginLink} href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</a>}
+            {state.signIn && <TripSignInLink className={styles.loginLink} />}
           </>
         )}
       </div>
       <div className={paperDialog.actions}>
-        <button ref={cancel} className={paperButton.secondary} type="button" disabled={busy} onClick={onCancel}>
+        <PaperButton ref={cancel} variant="secondary" disabled={busy} onClick={onCancel}>
           {state && !busy ? "닫기" : "취소"}
-        </button>
-        {!state && <button className={paperButton.danger} type="button" onClick={onConfirm}>카드 삭제</button>}
-        {state?.kind === "verify" && <button className={paperButton.primary} type="button" onClick={onVerify}>결과 다시 확인</button>}
+        </PaperButton>
+        {!state && <PaperButton variant="danger" onClick={onConfirm}>카드 삭제</PaperButton>}
+        {state?.kind === "verify" && <PaperButton onClick={onVerify}>결과 다시 확인</PaperButton>}
       </div>
     </dialog>
   );

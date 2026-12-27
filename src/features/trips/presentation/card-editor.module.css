@@ -7,12 +7,6 @@
   gap: 24px;
 }
 
-.form :is(.title, .description) {
-  padding-block: 12px;
-  resize: vertical;
-  overflow-wrap: anywhere;
-}
-
 .title {
   field-sizing: content;
 }
@@ -113,15 +107,9 @@
   line-height: 1.5;
 }
 
-.error {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
+.form .error,
+.deleteSection .error {
   color: #b42333;
-}
-
-.error p {
-  margin: 0;
 }
 
 .deleteSection {

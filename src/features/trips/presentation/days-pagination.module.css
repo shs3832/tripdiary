@@ -1,0 +1,26 @@
+.pagination {
+  display: flex;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #596f87;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pagination .paginationButton {
+  min-block-size: 44px;
+  gap: 4px;
+  padding-inline: 8px;
+  font-size: 13px;
+}
+
+.previousDatesIcon {
+  mask-image: url("/icons/phosphor/caret-left-bold.svg");
+}
+
+.nextDatesIcon {
+  mask-image: url("/icons/phosphor/caret-right-bold.svg");
+}

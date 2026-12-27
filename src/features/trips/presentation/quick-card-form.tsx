@@ -1,7 +1,7 @@
-import Link from "next/link";
-import paperButton from "@/components/paper-button.module.css";
+import { PaperButton } from "@/components/paper-button";
 import type { QuickCardSubmission } from "../workspace-types";
 import styles from "./quick-card-form.module.css";
+import { TripSignInLink } from "./trip-sign-in-link";
 
 type QuickCardFormProps = {
   title: string;
@@ -19,7 +19,6 @@ export function QuickCardForm({
   const hasTitleError = submission.status === "input-error" && submission.fieldError;
   const progressMessage = submission.status === "saving" ? "추가하는 중…" :
     submission.status === "refreshing" ? "목록을 불러오는 중…" : null;
-  const buttonClassName = `${paperButton.primary} ${styles.button}`;
 
   return (
     <form className={styles.form} onSubmit={(event) => {
@@ -39,14 +38,12 @@ export function QuickCardForm({
           onChange={(event) => changeTitle(event.target.value)}
         />
         {submission.status === "retry-refresh" ? (
-          <button type="button" className={buttonClassName} onClick={retryRefresh}>목록 다시 불러오기</button>
+          <PaperButton className={styles.button} onClick={retryRefresh}>목록 다시 불러오기</PaperButton>
         ) : (
-          <button type="submit" className={buttonClassName} disabled={!canSubmit || !title.trim()}
-            aria-label={progressMessage ?? undefined} data-loading={progressMessage ? true : undefined}>
-            {progressMessage ? (
-              <span className={`${paperButton.icon} ${paperButton.loadingIcon}`} aria-hidden="true" />
-            ) : submission.status === "retry-save" ? "다시 시도" : "추가"}
-          </button>
+          <PaperButton type="submit" className={styles.button} disabled={!canSubmit || !title.trim()}
+            aria-label={progressMessage ?? undefined} loading={Boolean(progressMessage)}>
+            {!progressMessage && (submission.status === "retry-save" ? "다시 시도" : "추가")}
+          </PaperButton>
         )}
       </div>
       <p id="note-title-hint" className={styles.hint} role={progressMessage ? "status" : undefined}>
@@ -56,7 +53,7 @@ export function QuickCardForm({
         <div className={styles.error}>
           <p id="note-error" role="alert">{error.message}</p>
           {"signIn" in error && error.signIn && (
-            <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>
+            <TripSignInLink />
           )}
         </div>
       )}

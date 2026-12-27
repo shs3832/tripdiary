@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import layout from "./trip-create.module.css";
+import layout from "./paper-trip-layout.module.css";
 
 export function PaperTripHeader({ back, logout, children }: {
   back: ReactNode;
@@ -14,5 +14,19 @@ export function PaperTripHeader({ back, logout, children }: {
       </header>
       <div className={layout.heading}>{children}</div>
     </div>
+  );
+}
+
+export function PaperTripFormPage({ back, logout, heading, children }: {
+  back: ReactNode;
+  logout?: ReactNode;
+  heading: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <main className={layout.page}>
+      <PaperTripHeader back={back} logout={logout}>{heading}</PaperTripHeader>
+      <div className={layout.content}>{children}</div>
+    </main>
   );
 }

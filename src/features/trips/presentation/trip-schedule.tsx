@@ -1,34 +1,15 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import paperButton from "@/components/paper-button.module.css";
+import { PaperButton, PaperButtonIcon } from "@/components/paper-button";
 import type { TripCard } from "@/types/trip";
 import { daysPerPage, formatTripWeekday, tripDayPage, type TripDays } from "../trip-days";
 import type { ScheduleFocus } from "../workspace-types";
 import { CardActions } from "./card-actions";
+import { TripSignInLink } from "./trip-sign-in-link";
+import { DaysPagination } from "./days-pagination";
+import { TripCardPreview } from "./trip-card-preview";
 import styles from "./trip-schedule.module.css";
 import type { WorkspaceCardDrag } from "./use-workspace-card-drag";
-
-export function DaysPagination({ count, page, disabled, onChange }: {
-  count: number; page: number; disabled?: boolean; onChange: (page: number) => void;
-}) {
-  const pageCount = Math.ceil(count / daysPerPage);
-  if (pageCount <= 1) return null;
-  return (
-    <nav className={styles.pagination} aria-label="여행 날짜 목록">
-      <button type="button" className={`${paperButton.secondary} ${styles.paginationButton}`}
-        disabled={disabled || page === 0} onClick={() => onChange(page - 1)}>
-        <span className={`${paperButton.icon} ${styles.previousDatesIcon}`} aria-hidden="true" />
-        이전 날짜
-      </button>
-      <span>DAY {page * daysPerPage + 1}–{Math.min((page + 1) * daysPerPage, count)}</span>
-      <button type="button" className={`${paperButton.secondary} ${styles.paginationButton}`}
-        disabled={disabled || page >= pageCount - 1} onClick={() => onChange(page + 1)}>
-        다음 날짜
-        <span className={`${paperButton.icon} ${styles.nextDatesIcon}`} aria-hidden="true" />
-      </button>
-    </nav>
-  );
-}
 
 export function TripSchedule({
   period, cards, desktop, drag, page, focusTarget, actionsDisabled, savingPlacement, placementNeedsVerification,
@@ -68,8 +49,8 @@ export function TripSchedule({
         <span className={styles.unsetIcon} aria-hidden="true" />
         <DayHeading>여행 날짜가 아직 없어요</DayHeading>
         <p>여행 기간을 정하면 날짜별 일정을 볼 수 있어요.</p>
-        <button type="button" className={paperButton.primary} ref={periodAction} disabled={actionsDisabled || savingPlacement}
-          onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 날짜 설정</button>
+        <PaperButton ref={periodAction} disabled={actionsDisabled || savingPlacement}
+          onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 날짜 설정</PaperButton>
       </div>
     );
   }
@@ -78,11 +59,11 @@ export function TripSchedule({
   return (
     <div className={`${styles.schedule} ${desktop ? styles.desktopSchedule : ""}`}>
       {!desktop && <div className={styles.scheduleActions}>
-        <button type="button" className={`${paperButton.secondary} ${styles.periodControl}`} ref={periodAction}
+        <PaperButton variant="secondary" className={styles.periodControl} ref={periodAction}
           disabled={actionsDisabled || savingPlacement} onClick={(event) => onOpenPeriod(event.currentTarget)}>
-          <span className={`${paperButton.icon} ${styles.periodIcon}`} aria-hidden="true" />
+          <PaperButtonIcon className={styles.periodIcon} />
           여행 기간 변경
-        </button>
+        </PaperButton>
       </div>}
       <DaysPagination count={period.count} page={visiblePage} disabled={savingPlacement} onChange={onPageChange} />
       {tripDayPage(period, visiblePage).map((day) => {
@@ -103,13 +84,7 @@ export function TripSchedule({
             {dayCards.length ? (
               <ul className={styles.cards} role="list" data-scheduled-cards>
                 {dayCards.map((card, index) => {
-                  const content = (
-                    <>
-                      <strong className={styles.cardTitle}>{card.title}</strong>
-                      {card.content && <p className={styles.cardMemo}>{card.content}</p>}
-                      {card.links.length > 0 && <span className={styles.linkCount}>참고 링크 {card.links.length}개</span>}
-                    </>
-                  );
+                  const content = <TripCardPreview card={card} scheduled />;
                   const handle = !actionsDisabled && (desktop || dayCards.length > 1) && (
                     <span className={styles.dragHandle} draggable={drag.enabled} aria-hidden="true"
                       title={desktop ? "끌어서 카드 이동" : "끌어서 순서 변경"}
@@ -183,10 +158,10 @@ export function ScheduleCardFeedback({ busy, message, signIn, retryLabel, retryD
   return (
     <div className={`${styles.periodNotice} ${styles.scheduleFeedback}`}>
       <p ref={alert} tabIndex={-1} role="alert">{message}</p>
-      {signIn && <Link href="/login" target="_blank" rel="noopener noreferrer">새 탭에서 로그인</Link>}
+      {signIn && <TripSignInLink />}
       {retryLabel && (
-        <button type="button" className={paperButton.secondary} ref={retry}
-          disabled={retryDisabled} onClick={onRetry}>{retryLabel}</button>
+        <PaperButton variant="secondary" ref={retry}
+          disabled={retryDisabled} onClick={onRetry}>{retryLabel}</PaperButton>
       )}
     </div>
   );

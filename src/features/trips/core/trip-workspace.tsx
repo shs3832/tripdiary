@@ -9,7 +9,7 @@ import { rememberTripDeletionResult, type TripDeletionResult } from "../data/tri
 import { workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { QuickCardForm } from "../presentation/quick-card-form";
-import paperLayout from "../presentation/trip-create.module.css";
+import paperLayout from "../presentation/paper-trip-layout.module.css";
 import { ScheduleCardFeedback, TripSchedule } from "../presentation/trip-schedule";
 import { TripWorkspaceView } from "../presentation/trip-workspace-view";
 import { useDesktopWorkspace } from "../presentation/use-desktop-workspace";

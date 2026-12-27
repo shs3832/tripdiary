@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import paperButton from "@/components/paper-button.module.css";
+import { PaperButton, PaperButtonLink, PaperButtonIcon } from "@/components/paper-button";
 import { PaperPageState } from "@/components/paper-page-state";
 import type { TripSummary } from "@/types/trip";
 import styles from "./trips-list.module.css";
@@ -40,10 +40,10 @@ export function TripsListView(state: ListProps) {
       <>
         <h1 className={styles.title}>내 여행</h1>
         <PaperPageState message="여행 목록을 불러오지 못했어요.">
-          <button type="button" className={paperButton.primary} onClick={state.onRetry}>
-            <span className={`${paperButton.icon} ${paperButton.retryIcon}`} aria-hidden="true" />
+          <PaperButton onClick={state.onRetry}>
+            <PaperButtonIcon name="retry" />
             다시 시도
-          </button>
+          </PaperButton>
         </PaperPageState>
       </>
     );
@@ -51,18 +51,17 @@ export function TripsListView(state: ListProps) {
 
   const [featuredTrip, ...remainingTrips] = state.trips;
   const createLink = (
-    <Link
+    <PaperButtonLink
       href="/trips/new"
       prefetch={false}
-      className={paperButton.primary}
+      icon={<PaperButtonIcon name="plus" />}
       onNavigate={(event) => {
         event.preventDefault();
         state.onCreate();
       }}
     >
-      <span className={`${paperButton.icon} ${paperButton.plusIcon}`} aria-hidden="true" />
       <span>새 여행{featuredTrip ? <span className={styles.desktopCreateLabel}> 만들기</span> : " 만들기"}</span>
-    </Link>
+    </PaperButtonLink>
   );
   const notice = state.notice && (
     <p className={styles.notice} role="status">{state.notice}</p>

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import paperButton from "@/components/paper-button.module.css";
+import { PaperButtonIcon } from "@/components/paper-button";
 import styles from "./trip-schedule.module.css";
 
 export function CardActions({ title, actions, onDelete }: {
@@ -42,13 +42,13 @@ export function CardActions({ title, actions, onDelete }: {
       }}>
         {actions.map(({ label, iconClassName, disabled, onSelect }) => (
           <button key={label} type="button" disabled={disabled} onClick={() => select(onSelect)}>
-            <span className={`${paperButton.icon} ${iconClassName}`} aria-hidden="true" />
+            <PaperButtonIcon className={iconClassName} />
             {label}
           </button>
         ))}
         {onDelete && (
           <button className={styles.deleteAction} type="button" onClick={() => select(onDelete)}>
-            <span className={`${paperButton.icon} ${styles.deleteIcon}`} aria-hidden="true" />
+            <PaperButtonIcon className={styles.deleteIcon} />
             삭제
           </button>
         )}

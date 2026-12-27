@@ -8,7 +8,7 @@ import { signInMessage } from "@/features/auth/data/auth-api";
 import { saveCard, workspacePath, WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { CardEditorStatus, CardEditorView } from "../presentation/card-editor-view";
-import paperLayout from "../presentation/trip-create.module.css";
+import paperLayout from "../presentation/paper-trip-layout.module.css";
 import { tripCardDayLabel } from "../trip-days";
 import type { CardEditBase, CardEditNotice, CardEditVerification } from "../workspace-types";
 import { LogoutButton } from "./logout-button";

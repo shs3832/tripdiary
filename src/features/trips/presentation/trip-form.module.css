@@ -34,10 +34,6 @@
   line-height: 1.5;
 }
 
-.form {
-  margin-top: 26px;
-}
-
 .fields {
   display: grid;
   gap: 14px;
@@ -178,7 +174,7 @@
   color: #a12626;
 }
 
-.form > .error {
+.createForm > .error {
   margin-top: 14px;
 }
 

@@ -6,7 +6,7 @@ import type { TripDeletionResult } from "../data/trip-deletion-result";
 import { WorkspaceRequestError } from "../data/workspace-api";
 import { reloadWorkspace } from "../data/workspace-query";
 import { PeriodChangeConfirmation } from "../presentation/period-change-confirmation";
-import paperLayout from "../presentation/trip-create.module.css";
+import paperLayout from "../presentation/paper-trip-layout.module.css";
 import { TripDeleteDialog } from "../presentation/trip-delete-dialog";
 import { TripPeriodPicker } from "../presentation/trip-period-picker";
 import { TripSettingsView } from "../presentation/trip-settings-view";

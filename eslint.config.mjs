@@ -3,7 +3,9 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
-function restrictLayers(files, layers, packages = []) {
+function restrictLayers(files, layers, packages = [],
+  message = "Keep dependencies pointing from routes to core and from core to views and data.",
+) {
   return {
     files,
     rules: {
@@ -11,7 +13,7 @@ function restrictLayers(files, layers, packages = []) {
         paths: packages,
         patterns: [{
           regex: `(^|/)(${layers.join("|")})(/|$)`,
-          message: "Keep dependencies pointing from routes to core and from core to views and data.",
+          message,
         }],
       }],
     },
@@ -30,6 +32,8 @@ export default defineConfig(
       "no-restricted-globals": ["error", { name: "fetch", message: "Keep HTTP requests in feature data modules." }],
     },
   },
+  restrictLayers(["src/components/**/*.{ts,tsx}"], ["app", "features"], [],
+    "Shared components cannot import app routes or feature modules."),
   restrictLayers(["src/app/**/*.{ts,tsx}"], ["data", "presentation"], ["@tanstack/react-query", "zustand"]),
   restrictLayers(["src/features/*/presentation/**/*.{ts,tsx}"], ["app", "core", "data"],
     ["@tanstack/react-query", "zustand", "next/navigation"]),
