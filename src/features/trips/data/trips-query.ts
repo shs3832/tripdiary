@@ -5,7 +5,8 @@ import { listTrips } from "./trips-api";
 export const tripsQuery = queryOptions({
   queryKey: ["trips"],
   queryFn: ({ signal }) => listTrips(signal),
-  staleTime: 30_000,
+  staleTime: 5 * 60 * 1000,
+  gcTime: 5 * 60 * 1000,
   retry: false,
   networkMode: "always",
   refetchOnWindowFocus: false,
