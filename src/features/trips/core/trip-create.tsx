@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { TripPeriod } from "@/types/trip";
 import { signInMessage } from "@/features/auth/data/auth-api";
@@ -12,6 +13,7 @@ import { submitCreation, type CreationRequest } from "./creation-request";
 import { LogoutButton } from "./logout-button";
 
 export function TripCreate() {
+  const router = useRouter();
   const [title, setTitle] = useState("");
   const [destination, setDestination] = useState("");
   const [period, setPeriod] = useState<TripPeriod | null>(null);
@@ -58,7 +60,7 @@ export function TripCreate() {
         const { id, status, fields } = result.response;
         if (id) {
           leaving.current = true;
-          window.location.replace(workspacePath(id));
+          router.replace(workspacePath(id));
         } else if (status === 401) {
           setSubmission({ status: "error", kind: "login", message: signInMessage, lockEdits: Boolean(result.pending) });
         } else {
