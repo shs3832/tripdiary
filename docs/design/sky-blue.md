@@ -33,6 +33,15 @@ Figma의 `디자인` 페이지에 개별 화면을, `디자인 시스템` 페이
 
 ![Paper 디자인 시스템의 색상과 글자, 버튼과 입력창 상태, 여행 구성 요소](paper-system.png)
 
+## TD-24 화면 용어와 안내 문구
+
+[티켓](https://app.notion.com/p/44421229f0ec8175ba4ef9e18f2a1dae) · [Figma 작업 보드](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=139-15064) · [문구 기준](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=166-255) · [프런트엔드 3b3ce86](https://github.com/shs3832/tripdiary/commit/3b3ce86a436686e1f282f8f843024195885237e6) · [백엔드 1100918](https://github.com/shs3832/tripdiary-be/commit/1100918a43506843addf6cf312eec5a65dcde2ba)
+
+- 노트와 일정의 용어를 통일하고 반복 안내를 줄였다. 입력 안내를 지운 자리에서 읽기 도구용 이름과 필드별 오류 연결을 유지했다. 기간이 줄어들 때는 서버가 알려준 이동 건수와 이동 위치를 표시한다.
+- 저장 실패, 저장 여부 미확인, 저장 후 목록 조회 실패에서 안내와 재시도 동작을 구분했다. 브라우저 점검에서 저장은 끝났는데 이전 빈 상태가 보이는 모순을 발견해, 목록을 다시 불러오는 동안과 조회에 실패했을 때 빈 상태를 숨겼다.
+- 로컬 프로덕션 빌드와 Chromium에서 모의 API를 사용했다. 320px에서 로그인·빈 여행 목록·여행 만들기를, 390px과 1280px에서 노트 빈 상태·검증 오류·저장 및 조회 실패·세션 만료·일정 이동·기간 단축·삭제를 확인했다. 400·401·503 응답을 모의했고, 목록 다시 불러오기가 저장 요청을 다시 보내지 않는지 검증했다. 실제 계정과 실기기는 별도 확인 범위다.
+- 배치와 여백을 화면 전반에서 다듬는 작업은 [TD-25](https://app.notion.com/p/44421229f0ec81178167f836e718ea0c)에서 다룬다.
+
 ## 워드마크와 상태 일러스트 1차 적용
 
 [구현 커밋 29bb729](https://github.com/shs3832/tripdiary/commit/29bb7294ceb726d139063ab3b2e331cde17e39e1) · [Figma Illustrations](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=142-21842)
