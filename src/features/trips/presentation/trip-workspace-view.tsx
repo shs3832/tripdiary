@@ -23,6 +23,8 @@ type TripWorkspaceViewProps = {
   trip: TripSummary | null;
   tripHref: string;
   notes: TripCard[];
+  hasScheduledNotes: boolean;
+  notesAwaitingRefresh: boolean;
   load: { missing: boolean; loading: boolean; error: boolean; signIn: string | null; retry: () => void };
   tabs: {
     selected: WorkspaceTab;
@@ -44,7 +46,7 @@ type TripWorkspaceViewProps = {
     onPlace: (card: TripCard, trigger: HTMLElement) => void;
   };
   placementNotice: string | null;
-  workspaceToast: string | null;
+  workspaceFeedback: { message: string; visible: boolean } | null;
   cardAdded: boolean;
   quickCardForm: ReactNode;
   logout: ReactNode;
@@ -53,8 +55,9 @@ type TripWorkspaceViewProps = {
 };
 
 export function TripWorkspaceView({
-  hidden, desktop, signingOut, trip, tripHref, notes, load, tabs, notesTabRef, scheduleTabRef, notesHeadingRef, scheduleHeadingRef,
-  drag, actions, placementNotice, workspaceToast, cardAdded,
+  hidden, desktop, signingOut, trip, tripHref, notes, hasScheduledNotes, notesAwaitingRefresh, load, tabs,
+  notesTabRef, scheduleTabRef, notesHeadingRef, scheduleHeadingRef,
+  drag, actions, placementNotice, workspaceFeedback, cardAdded,
   quickCardForm, logout, schedule, placementDialog,
 }: TripWorkspaceViewProps) {
   const { onDelete } = actions;
@@ -106,7 +109,7 @@ export function TripWorkspaceView({
       <div className={`${noteStyles.frame} ${noteStyles.workspaceContent}`}>
         {load.loading && <PaperPageState loading message="여행을 불러오는 중…" />}
         {load.missing && (
-          <PaperPageState message="여행을 찾을 수 없어요." illustration={<PaperIllustration name="not-found" />}>
+          <PaperPageState message="여행을 찾을 수 없습니다." illustration={<PaperIllustration name="not-found" />}>
             <PaperButtonLink href="/trips">내 여행으로</PaperButtonLink>
           </PaperPageState>
         )}
@@ -117,7 +120,7 @@ export function TripWorkspaceView({
           </PaperPageState>
         )}
         {load.error && (
-          <PaperPageState message="여행을 불러오지 못했어요.">
+          <PaperPageState message="여행 정보를 불러오지 못했습니다.">
             <PaperButton disabled={signingOut} onClick={load.retry}>
               <PaperButtonIcon name="retry" /> 다시 시도
             </PaperButton>
@@ -145,10 +148,12 @@ export function TripWorkspaceView({
                 <h2 id="trip-notes-title" className={desktop ? noteStyles.panelHeading : noteStyles.heading}
                   ref={notesHeadingRef} tabIndex={desktop ? -1 : undefined}>여행 노트</h2>
                 {quickCardForm}
-                <div className={noteStyles.listHeading}>
-                  <h3>미배정 노트</h3>
-                  <span>{notes.length}개</span>
-                </div>
+                {notes.length > 0 && (
+                  <div className={noteStyles.listHeading}>
+                    <h3>날짜 미정</h3>
+                    <span>{notes.length}개</span>
+                  </div>
+                )}
                 {placementNotice && (
                   <p className={scheduleStyles.periodNotice} role="alert">{placementNotice}</p>
                 )}
@@ -159,7 +164,7 @@ export function TripWorkspaceView({
                       return <li className={`${noteStyles.card} ${scheduleStyles.note}`} key={note.id}>
                         {dropZones && (
                           <span className={scheduleStyles.dragHandle} draggable={drag.enabled} aria-hidden="true"
-                            title="끌어서 일정에 배치" onDragStart={(event) => drag.start(event, note)} onDragEnd={drag.end} />
+                            onDragStart={(event) => drag.start(event, note)} onDragEnd={drag.end} />
                         )}
                         {actions.canOpenEditor ? (
                           <Link
@@ -175,26 +180,22 @@ export function TripWorkspaceView({
                           <CardActions title={note.title}
                             onDelete={onDelete && ((trigger) => onDelete(note, trigger))}
                             actions={[
-                              { label: "일정에 배치", iconClassName: scheduleStyles.placementIcon,
+                              { label: "일정에 추가", iconClassName: scheduleStyles.placementIcon,
                                 onSelect: (trigger) => actions.onPlace(note, trigger) },
                             ]} />
                         )}
                       </li>;
                     })}
                   </ul>
-                ) : (
+                ) : !notesAwaitingRefresh && (
                   <div className={noteStyles.empty}>
                     <span className={noteStyles.emptyIcon} aria-hidden="true" />
-                    <strong>아직 미배정 노트가 없어요</strong>
-                    <p>위 입력창에서 첫 카드를 추가해 보세요.</p>
+                    <strong>{hasScheduledNotes ? "모든 노트를 일정에 추가했습니다." : "아직 작성한 노트가 없습니다."}</strong>
                   </div>
                 )}
-                {dropZones && (
-                  <>
-                    <div className={noteStyles.returnDrop} data-drop-active={drag.target?.kind === "move" && drag.target.date === null || undefined}
-                      {...drag.dropArea(null)}>여기에 놓아 여행 노트로 돌려보내기</div>
-                    <p className={noteStyles.dragHint}>카드를 날짜로 드래그하거나 카드 메뉴에서 배치할 수 있어요.</p>
-                  </>
+                {dropZones && drag.activeCard && drag.activeCard.scheduledDate !== null && (
+                  <div className={noteStyles.returnDrop} data-drop-active={drag.target?.kind === "move" && drag.target.date === null || undefined}
+                    {...drag.dropArea(null)}>여기로 끌어 노트로 이동</div>
                 )}
               </section>
               <section id="schedule-panel" role={desktop ? undefined : "tabpanel"}
@@ -204,7 +205,7 @@ export function TripWorkspaceView({
                     <h2 id="trip-schedule-title" className={noteStyles.panelHeading} ref={scheduleHeadingRef} tabIndex={-1}>날짜별 일정</h2>
                     {hasPeriod && (
                       <div className={noteStyles.scheduleTools}>
-                        <p className={noteStyles.dragHint}>핸들을 잡고 날짜나 순서를 변경하세요.</p>
+                        {drag.activeCard && <p className={noteStyles.dragHint}>끌어서 날짜와 순서를 변경할 수 있습니다.</p>}
                         <PaperButton variant="secondary" className={scheduleStyles.periodControl} disabled={!actions.canPlace}
                           onClick={(event) => actions.onOpenPeriod(event.currentTarget)}>
                           <PaperButtonIcon className={scheduleStyles.periodIcon} />
@@ -217,10 +218,10 @@ export function TripWorkspaceView({
                 {schedule}
               </section>
             </div>
-            <div role="status" className={workspaceToast !== null
+            <div role="status" className={workspaceFeedback?.visible
               ? `${noteStyles.toast} ${scheduleStyles.placementToast}`
-              : cardAdded ? noteStyles.toast : undefined}>
-              {workspaceToast ?? (cardAdded ? "카드를 추가했어요." : null)}
+              : "visually-hidden"}>
+              {workspaceFeedback?.message ?? (cardAdded ? "노트를 추가했습니다." : null)}
             </div>
             {placementDialog}
           </>

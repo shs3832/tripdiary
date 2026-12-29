@@ -13,13 +13,13 @@ type WorkspaceFlow =
   | { step: "date"; card: TripCard; workspace: Workspace };
 
 export function placementMessage(day: number, firstPlacement: boolean, verified: boolean) {
-  if (verified) return `최신 일정에서 DAY ${day}에 있는 카드를 확인했어요.`;
-  return firstPlacement ? `DAY ${day}에 배치했어요.` : `DAY ${day}로 날짜를 변경했어요.`;
+  if (verified) return `DAY ${day}로 이동한 노트를 확인했습니다.`;
+  return firstPlacement ? `DAY ${day} 일정에 추가했습니다.` : `DAY ${day}로 날짜를 변경했습니다.`;
 }
 
 export function useWorkspaceFlow(
   workspace: Workspace | undefined, desktop: boolean, origin: CardEditorOrigin | null,
-  notify: (message: string | null) => void,
+  notify: (message: string | null, visible?: boolean) => void,
 ) {
   const [flow, setFlow] = useState<WorkspaceFlow | null>(null);
   const [placementNotice, setPlacementNotice] = useState<string | null>(null);
@@ -59,7 +59,7 @@ export function useWorkspaceFlow(
 
   function finishDeletion(verified: boolean) {
     if (flow?.step !== "delete") return;
-    notify(verified ? "카드가 삭제된 상태예요." : "카드를 삭제했어요.");
+    notify(verified ? "노트가 삭제된 것을 확인했습니다." : "노트를 삭제했습니다.", verified);
     if (flow.card.scheduledDate) {
       navigation.setFocusTarget({ date: flow.card.scheduledDate });
       close(null);
@@ -76,7 +76,7 @@ export function useWorkspaceFlow(
     }
     const card = latest.cards.find((card) => card.id === entry.cardId && card.scheduledDate === null);
     if (!card || !tripDays(latest.trip)) {
-      setPlacementNotice("배치할 카드나 여행 기간이 바뀌었어요. 여행 노트에서 다시 확인해 주세요.");
+      setPlacementNotice("노트 또는 여행 기간이 변경됐습니다. 여행 노트에서 다시 확인해 주세요.");
       close();
       return;
     }
@@ -90,15 +90,16 @@ export function useWorkspaceFlow(
     if (dayNumber === null) return;
 
     const firstPlacement = flow.card.scheduledDate === null;
+    const message = placementMessage(dayNumber, firstPlacement, verified);
     if (firstPlacement && !desktop) {
       navigation.setTab("notes");
-      notify(`DAY ${dayNumber}에 배치했어요.`);
+      notify(message, true);
       close("panel");
       return;
     }
 
     navigation.showCard(flow.card.id, latest.trip, dayNumber);
-    notify(placementMessage(dayNumber, firstPlacement, verified));
+    notify(message, verified);
     close(null);
   }
 

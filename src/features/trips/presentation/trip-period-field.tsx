@@ -4,12 +4,11 @@ import type { TripPeriod } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
 import styles from "./trip-form.module.css";
 
-export function TripPeriodField({ ref, period, label, emptyLabel, hint, error, onChoose, children }: {
+export function TripPeriodField({ ref, period, label, emptyLabel, error, onChoose, children }: {
   ref?: Ref<HTMLButtonElement>;
   period: TripPeriod | null;
   label: string;
   emptyLabel: string;
-  hint?: string;
   error?: string;
   onChoose: () => void;
   children?: ReactNode;
@@ -17,7 +16,6 @@ export function TripPeriodField({ ref, period, label, emptyLabel, hint, error, o
   const id = useId();
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
-  const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
 
   return (
@@ -26,7 +24,7 @@ export function TripPeriodField({ ref, period, label, emptyLabel, hint, error, o
       <button type="button" ref={ref} className={`${field.surface} ${styles.paperDateButton}`}
         data-empty={!period} aria-invalid={error ? true : undefined}
         aria-labelledby={`${labelId} ${valueId}`}
-        aria-describedby={[hint && hintId, error && errorId].filter(Boolean).join(" ") || undefined}
+        aria-describedby={error ? errorId : undefined}
         onClick={onChoose}>
         <span className={styles.paperCalendarIcon} aria-hidden="true" />
         <span id={valueId} className={styles.paperDateValue}>
@@ -34,7 +32,6 @@ export function TripPeriodField({ ref, period, label, emptyLabel, hint, error, o
         </span>
         <span className={styles.paperDateCaret} aria-hidden="true" />
       </button>
-      {hint && <p id={hintId} className={field.hint}>{hint}</p>}
       {error && <p id={errorId} className={field.error}>{error}</p>}
       {children}
     </div>

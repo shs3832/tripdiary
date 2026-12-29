@@ -24,21 +24,21 @@ export function useCardDeletion(
       const card = workspace.cards.find((item) => item.id === cardId);
       if (!card) {
         if (reason === "unknown") onDeleted(true);
-        else setState({ kind: "unavailable", message: "카드가 이미 삭제됐어요." });
+        else setState({ kind: "unavailable", message: "노트가 이미 삭제됐습니다." });
       } else if (reason === "rejected" || workspace.version !== base.version) {
         setState({ kind: "review", latest: { card, version: workspace.version } });
       } else {
-        setState({ kind: "error", message: "카드가 아직 목록에 있어요. 삭제하려면 다시 확인해 주세요." });
+        setState({ kind: "error", message: "노트가 아직 목록에 있습니다. 삭제하려면 다시 확인해 주세요." });
       }
     } catch (error) {
       const status = error instanceof WorkspaceRequestError ? error.status : null;
       if (status === 404) {
-        setState({ kind: "unavailable", message: "여행을 찾을 수 없어요." });
+        setState({ kind: "unavailable", message: "여행을 찾을 수 없습니다." });
         return;
       }
       setState({
         kind: "verify", reason, signIn: status === 401,
-        message: status === 401 ? signInMessage : "삭제 결과를 확인하지 못했어요.",
+        message: status === 401 ? signInMessage : "삭제 결과를 확인하지 못했습니다.",
       });
     }
   }
@@ -58,7 +58,7 @@ export function useCardDeletion(
       if (status === 401 || status === 400 || status === 403) {
         setState({
           kind: "error", signIn: status === 401,
-          message: status === 401 ? signInMessage : "카드를 삭제하지 못했어요.",
+          message: status === 401 ? signInMessage : "노트를 삭제하지 못했습니다.",
         });
       } else {
         await verify(status === 404 || status === 409 ? "rejected" : "unknown");

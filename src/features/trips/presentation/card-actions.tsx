@@ -33,7 +33,7 @@ export function CardActions({ title, actions, onDelete }: {
         }
       }}
     >
-      <summary aria-label={`${title} 카드 메뉴`} ref={summary}>
+      <summary aria-label={`${title} 노트 메뉴`} ref={summary}>
         <span className={styles.cardActionIcon} aria-hidden="true" />
       </summary>
       {/* WebKit blurs the summary before a button click, which would close the menu first. */}

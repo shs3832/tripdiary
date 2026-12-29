@@ -37,7 +37,7 @@ function TripResults() {
   if (data === null || (data === undefined && !isError)) return <TripsListView status="loading" />;
   if (data === undefined) return <TripsListView status="error" onRetry={() => void refetch()} />;
 
-  const notice = result === "deleted" ? "여행을 삭제했어요." : result === "unavailable" ? "해당 여행을 더 이상 열 수 없어요." : null;
+  const notice = result === "deleted" ? "여행을 삭제했습니다." : result === "unavailable" ? "해당 여행을 더 이상 열 수 없습니다." : null;
   // Enter a new document so browser Back goes through the form's beforeunload guard.
   return <TripsListView status="ready" trips={data} notice={notice}
     onRetry={isError && !isFetching ? () => void refetch() : undefined}

@@ -62,7 +62,7 @@ export function TripSettingsView({
             required value={title} onChange={onTitle} />
           <PaperTextField id="trip-destination" name="destination" label="여행지 (선택)"
             value={destination} leadingIcon={<span className={form.destinationIcon} />} onChange={onDestination} />
-          <TripPeriodField period={period} label="여행 기간" emptyLabel="날짜 미정" onChoose={onChoose}>
+          <TripPeriodField period={period} label="여행 기간 (선택)" emptyLabel="기간 선택" onChoose={onChoose}>
             {period && <button className={styles.clear} type="button" onClick={onClear}>날짜 미정으로 변경</button>}
           </TripPeriodField>
         </fieldset>
@@ -74,14 +74,14 @@ export function TripSettingsView({
             {latest && (
               <>
                 <p>{latest.title} · {latest.destination || "여행지 미정"} · {formatTripPeriod(latest.startDate, latest.endDate)}</p>
-                <button className={styles.clear} type="button" onClick={onReview}>최신 내용 확인했어요</button>
+                <button className={styles.clear} type="button" onClick={onReview}>최신 내용 확인</button>
               </>
             )}
           </div>
         )}
         <PaperButton type="submit" className={styles.save}
           disabled={!canSave} loading={busy}>
-          {busy ? "처리 중…" : "변경사항 저장"}
+          {busy ? "저장 중" : "변경사항 저장"}
         </PaperButton>
         <div className={styles.deletionEntry}>
           <button type="button" disabled={deleteDisabled} onClick={(event) => {
@@ -90,7 +90,8 @@ export function TripSettingsView({
           }}>여행 삭제</button>
         </div>
       </form>
-      <PaperConfirmDialog ref={leaveDialog} title="변경사항을 저장하지 않고 나갈까요?"
+      <PaperConfirmDialog ref={leaveDialog} title="저장하지 않고 나가시겠습니까?"
+        description="저장하지 않은 내용은 사라집니다."
         cancelLabel="계속 편집" confirmLabel="저장하지 않고 나가기" onConfirm={onDiscard} />
     </PaperTripFormPage>
   );

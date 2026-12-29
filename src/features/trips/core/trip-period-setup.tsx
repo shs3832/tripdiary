@@ -44,7 +44,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
     try {
       const latest = await reloadWorkspace(client, tripId);
       if (fromCard && !latest.cards.some((card) => card.id === cardId && card.scheduledDate === null)) {
-        setNotice({ kind: "blocked", message: "카드 상태가 바뀌었어요. 여행 노트에서 다시 확인해 주세요." });
+        setNotice({ kind: "blocked", message: "노트 상태가 변경됐습니다. 여행 노트에서 다시 확인해 주세요." });
         return;
       }
 
@@ -54,7 +54,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
           setNotice({
             kind: "review-latest",
             workspace: latest,
-            message: "저장 응답을 받지 못했어요. 최신 일정에 선택한 기간이 반영돼 있어요. 일정과 카드 상태를 확인해 주세요.",
+            message: "선택한 기간은 저장됐습니다. 최신 노트와 일정을 확인해 주세요.",
           });
         } else {
           onComplete(latest);
@@ -68,8 +68,8 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
         setNotice({
           kind: "error",
           message: check.kind === "save"
-            ? `변경한 기간이 반영되지 않았어요. 현재 기간은 ${savedPeriod}입니다. 선택한 날짜로 다시 시도할 수 있어요.`
-            : `여행 정보가 바뀌었어요. 현재 기간은 ${savedPeriod}입니다. 선택한 날짜를 다시 확인해 주세요.`,
+            ? `변경한 기간이 저장되지 않았습니다. 현재 기간은 ${savedPeriod}입니다. 선택한 날짜로 다시 시도해 주세요.`
+            : `여행 정보가 변경됐습니다. 현재 기간은 ${savedPeriod}입니다. 선택한 날짜를 다시 확인해 주세요.`,
         });
         return;
       }
@@ -77,7 +77,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
         setNotice({
           kind: "latest",
           period: { startDate, endDate },
-          message: `여행 기간이 ${formatTripPeriod(startDate, endDate)}로 설정됐어요.`,
+          message: `여행 기간이 ${formatTripPeriod(startDate, endDate)}로 설정됐습니다.`,
         });
         return;
       }
@@ -86,12 +86,12 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
       setNotice({
         kind: "error",
         message: check.kind === "save"
-          ? "여행 기간이 저장되지 않았어요. 선택한 날짜를 확인하고 다시 설정해 주세요."
-          : "여행 정보가 바뀌었어요. 선택한 날짜를 확인하고 다시 설정해 주세요.",
+          ? "여행 기간이 저장되지 않았습니다. 선택한 날짜를 확인하고 다시 설정해 주세요."
+          : "여행 정보가 변경됐습니다. 선택한 날짜를 확인하고 다시 설정해 주세요.",
       });
     } catch (error) {
       if (error instanceof WorkspaceRequestError && error.status === 404) {
-        setNotice({ kind: "blocked", message: "여행을 찾을 수 없어요. 이전 화면으로 돌아가 주세요." });
+        setNotice({ kind: "blocked", message: "여행을 찾을 수 없습니다. 이전 화면으로 돌아가 주세요." });
         return;
       }
       const signIn = error instanceof WorkspaceRequestError && error.status === 401;
@@ -99,7 +99,9 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
         kind: "verify",
         check,
         signIn,
-        message: signIn ? signInMessage : "저장된 여행 기간을 확인하지 못했어요. 선택한 날짜는 그대로예요.",
+        message: signIn ? signInMessage : check.kind === "save"
+          ? "저장 여부를 확인하지 못했습니다. 선택한 날짜는 유지됩니다."
+          : "최신 여행 기간을 불러오지 못했습니다. 선택한 날짜는 유지됩니다.",
       });
     }
   }
@@ -129,7 +131,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
     setConfirmation(null);
     if (result.kind === "confirm") {
       if (isEditing) setConfirmation({ period, unassignmentCount: result.count });
-      else setNotice({ kind: "blocked", message: "이 기간을 설정하면 일정에서 빠질 카드가 있어요. 기존 일정을 확인해 주세요." });
+      else setNotice({ kind: "blocked", message: "이 기간을 설정하면 일부 일정이 여행 노트로 이동합니다. 기존 일정을 확인해 주세요." });
     } else if (result.kind === "conflict") {
       await checkLatest({ kind: "conflict" });
     } else if (result.kind === "unknown") {
@@ -137,11 +139,11 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
     } else if (result.status === 401) {
       setNotice({ kind: "error", signIn: true, message: signInMessage });
     } else if (result.status === 404) {
-      setNotice({ kind: "blocked", message: "여행을 찾을 수 없어요. 이전 화면으로 돌아가 주세요." });
+      setNotice({ kind: "blocked", message: "여행을 찾을 수 없습니다. 이전 화면으로 돌아가 주세요." });
     } else if (result.status === 400 || result.status === 403) {
-      setNotice({ kind: "error", message: "여행 기간을 저장할 수 없어요. 선택한 날짜를 확인해 주세요." });
+      setNotice({ kind: "error", message: "여행 기간을 저장하지 못했습니다. 선택한 날짜를 확인해 주세요." });
     } else {
-      setNotice({ kind: "error", message: "여행 기간을 확인하지 못했어요. 선택한 날짜로 다시 시도해 주세요." });
+      setNotice({ kind: "error", message: "여행 기간을 확인하지 못했습니다. 선택한 날짜로 다시 시도해 주세요." });
     }
   }
 
@@ -160,7 +162,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
     feedback = {
       message: notice.message,
       action: {
-        label: fromCard ? "설정된 기간으로 배치하기" : "설정된 기간으로 일정 보기",
+        label: fromCard ? "설정된 기간으로 일정에 추가" : "설정된 기간으로 일정 보기",
         onClick: () => void run(() => checkLatest({ kind: "continue", period: notice.period })),
       },
     };

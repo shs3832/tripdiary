@@ -45,24 +45,23 @@ export function TripDeleteDialog({ state, hasDraft, onCancel, onConfirm, onRetry
       aria-labelledby={titleId} aria-describedby={descriptionId}
       onCancel={(event) => { event.preventDefault(); cancel(); }}>
       <h2 id={titleId} ref={heading} tabIndex={-1}>
-        {state.kind === "unavailable" ? "여행을 열 수 없어요" : "여행을 삭제할까요?"}
+        {state.kind === "unavailable" ? "여행을 열 수 없습니다" : "여행을 삭제하시겠습니까?"}
       </h2>
       <div id={descriptionId}>
         {preview && (
           <>
             <TripDeleteWarning title={preview.title}>
-              <strong>{preview.cardCount === 0 ? "카드 0개 · 참고 링크 없음" : `카드 ${preview.cardCount}개와 참고 링크가 함께 삭제돼요.`}</strong>
-              {preview.cardCount > 0 && <p>미배정 카드와 일정에 배치한 카드 포함</p>}
-              <p>삭제한 여행은 복구할 수 없어요.</p>
+              <strong>{preview.cardCount > 0 ? `노트 ${preview.cardCount}개와 링크가 함께 삭제됩니다.` : "함께 삭제되는 노트가 없습니다."}</strong>
+              <p>삭제한 여행은 복구할 수 없습니다.</p>
             </TripDeleteWarning>
-            {hasDraft && <p className={styles.notice}>저장하지 않은 입력도 사라져요.</p>}
+            {hasDraft && <p className={styles.notice}>저장하지 않은 내용도 사라집니다.</p>}
           </>
         )}
         {state.kind === "confirm" && state.message && <p className={styles.notice} role="status">{state.message}</p>}
         {state.kind === "checking" && (
-          <p className={styles.notice} role="status">{state.reason === "unknown" ? "삭제 결과 확인 중…" : "최신 여행 정보 확인 중…"}</p>
+          <p className={styles.notice} role="status">{state.reason === "unknown" ? "삭제 결과 확인 중" : "최신 여행 정보 확인 중…"}</p>
         )}
-        {deleting && <p className={styles.notice} role="status">여행을 삭제하는 중…</p>}
+        {deleting && <p className={styles.notice} role="status">삭제 중</p>}
         {state.kind === "check-error" && (
           <>
             <p className={styles.notice} role="alert">{state.message}</p>
@@ -70,7 +69,7 @@ export function TripDeleteDialog({ state, hasDraft, onCancel, onConfirm, onRetry
           </>
         )}
         {state.kind === "unavailable" && (
-          <p className={styles.notice}>{hasDraft ? "내 여행으로 가면 저장하지 않은 입력이 사라져요." : "내 여행에서 목록을 확인해 주세요."}</p>
+          <p className={styles.notice}>{hasDraft ? "내 여행으로 이동하면 저장하지 않은 내용이 사라집니다." : "내 여행에서 목록을 확인해 주세요."}</p>
         )}
       </div>
       <div className={paperDialog.actions}>

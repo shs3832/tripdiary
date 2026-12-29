@@ -68,8 +68,8 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
       if (!currentCard || currentCard.scheduledDate !== originalDate) {
         setNotice({
           message: moving
-            ? "이 카드의 배치 상태가 바뀌었어요. 최신 노트와 일정을 확인해 주세요."
-            : "이 카드의 상태가 다른 곳에서 변경됐어요. 최신 노트와 일정을 확인해 주세요.",
+            ? "노트의 일정이 변경됐습니다. 최신 노트와 일정을 확인해 주세요."
+            : "다른 곳에서 노트를 변경했습니다. 최신 노트와 일정을 확인해 주세요.",
           blocked: true,
         });
         return;
@@ -80,20 +80,20 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
         setSelected("");
         const originalDay = latestPeriod && originalDate ? tripDayNumber(latestPeriod, originalDate) : null;
         setPage(originalDay === null ? 0 : Math.floor((originalDay - 1) / daysPerPage));
-        setNotice({ message: latestPeriod ? "여행 기간이 변경됐어요. 날짜를 다시 선택해 주세요." : "여행 기간을 먼저 정해 주세요." });
+        setNotice({ message: latestPeriod ? "여행 기간이 변경됐습니다. 날짜를 다시 선택해 주세요." : "여행 기간을 먼저 정해 주세요." });
         return;
       }
       setPage(Math.floor((dayNumber - 1) / daysPerPage));
       setNotice({
         message: conflict || version !== latest.version
-          ? "이 여행이 다른 곳에서 변경됐어요. 선택한 날짜를 확인하고 다시 저장해 주세요."
-          : moving ? "날짜 변경이 반영되지 않았어요. 선택한 날짜를 확인하고 다시 저장해 주세요."
-            : "배치된 카드를 확인하지 못했어요. 날짜를 확인하고 다시 선택해 주세요.",
+          ? "다른 곳에서 여행을 변경했습니다. 날짜를 확인하고 다시 시도해 주세요."
+          : moving ? "날짜가 변경되지 않았습니다. 날짜를 확인하고 다시 시도해 주세요."
+            : "노트가 일정에 추가되지 않았습니다. 날짜를 확인하고 다시 시도해 주세요.",
       });
     } catch (error) {
       const signIn = error instanceof WorkspaceRequestError && error.status === 401;
       setNotice({
-        message: signIn ? signInMessage : "배치 상태를 불러오지 못했어요. 선택한 날짜를 유지했어요.",
+        message: signIn ? signInMessage : "이동 결과를 확인하지 못했습니다. 선택한 날짜는 유지됩니다.",
         signIn,
         verify: { date, conflict },
       });
@@ -113,12 +113,12 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
       if (error instanceof WorkspaceRequestError && error.status === 401) {
         setNotice({ message: signInMessage, signIn: true });
       } else if (error instanceof WorkspaceRequestError && error.status === 404 && !moving) {
-        setNotice({ message: "배치할 카드를 찾을 수 없어요. 여행 노트를 다시 확인해 주세요.", blocked: true });
+        setNotice({ message: "일정에 추가할 노트를 찾을 수 없습니다. 여행 노트를 다시 확인해 주세요.", blocked: true });
       } else if (error instanceof WorkspaceRequestError && (error.status === 400 || error.status === 403)) {
         setNotice({
           message: moving
-            ? "카드 날짜를 변경하지 못했어요. 선택한 날짜를 확인하고 다시 시도해 주세요."
-            : "카드를 배치하지 못했어요. 선택한 날짜를 확인하고 다시 시도해 주세요.",
+            ? "노트 날짜를 변경하지 못했습니다. 선택한 날짜를 확인하고 다시 시도해 주세요."
+            : "노트를 일정에 추가하지 못했습니다. 선택한 날짜를 확인하고 다시 시도해 주세요.",
         });
       } else {
         await verifyPlacement(selected, error instanceof WorkspaceRequestError && error.status === 409);
@@ -157,8 +157,8 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
       notice={notice}
       needsVerification={Boolean(notice?.verify)}
       busy={busy}
-      confirmLabel={checking ? "배치 상태 확인 중…" :
-        mutation.isPending ? (moving ? "저장 중…" : "배치하는 중…") : (moving ? "저장" : "선택")}
+      confirmLabel={checking ? "이동 결과 확인 중" :
+        mutation.isPending ? "저장 중" : (moving ? "날짜 변경" : "일정에 추가")}
       onClose={closeDialog}
       onPageChange={setPage}
       onSelectDate={(date) => { setSelected(date); setNotice(null); }}

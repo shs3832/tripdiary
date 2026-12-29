@@ -31,7 +31,7 @@ export function TripCreateShell({ children, logout, busy, canLeave }: {
         </Link>
       }
       logout={logout}
-      heading={<><h1>새 여행 만들기</h1><p>여행 이름만 있어도 시작할 수 있어요.</p></>}
+      heading={<h1>새 여행 만들기</h1>}
     >
       {children}
     </PaperTripFormPage>
@@ -112,8 +112,8 @@ export function TripCreateView({
             leadingIcon={<span className={styles.destinationIcon} />}
             onChange={onDestination}
           />
-          <TripPeriodField ref={dateButton} period={period} label="여행 날짜 (선택)"
-            emptyLabel="날짜 선택 또는 나중에 정하기" hint="날짜를 정하기 전에도 여행 노트를 작성할 수 있어요."
+          <TripPeriodField ref={dateButton} period={period} label="여행 기간 (선택)"
+            emptyLabel="기간 선택"
             error={periodError} onChoose={() => setIsChoosingPeriod(true)} />
         </fieldset>
         {error && <p className={styles.error} role="alert">{error.message}</p>}
@@ -121,7 +121,7 @@ export function TripCreateView({
         <PaperButton type="submit"
           className={styles.createSubmit}
           disabled={!title.trim() || busy || error?.kind === "check"} loading={isPending} icon={isRetry && <PaperButtonIcon name="retry" />}>
-          {isPending ? "만드는 중…" : isRetry ? "다시 시도" : "여행 만들기"}
+          {isPending ? "저장 중" : isRetry ? "다시 시도" : "여행 만들기"}
         </PaperButton>
       </form>
     </TripCreateShell>

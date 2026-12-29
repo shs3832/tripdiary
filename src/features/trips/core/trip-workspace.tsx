@@ -30,8 +30,8 @@ import { useWorkspaceUi } from "./workspace-provider";
 type ScheduleChange = { kind: "move"; date: string } | { kind: "return" } | { kind: "reorder"; beforeCardId: string | null };
 
 const scheduleRetryLabels = {
-  move: "카드 이동 다시 시도",
-  return: "여행 노트로 다시 돌리기",
+  move: "노트 이동 다시 시도",
+  return: "노트로 다시 이동",
   reorder: "순서 변경 다시 시도",
 };
 
@@ -51,15 +51,18 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const [deleteSessionExpired, setDeleteSessionExpired] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [leavingDeletedTrip, setLeavingDeletedTrip] = useState(false);
-  const [workspaceToast, setWorkspaceToast] = useState<string | null>(null);
-  const screens = useWorkspaceFlow(query.data, desktop, editorOrigin, setWorkspaceToast);
+  const [workspaceFeedback, setWorkspaceFeedback] = useState<{ message: string; visible: boolean } | null>(null);
+  function notify(message: string | null, visible = false) {
+    setWorkspaceFeedback(message ? { message, visible } : null);
+  }
+  const screens = useWorkspaceFlow(query.data, desktop, editorOrigin, notify);
   const { flow, navigation } = screens;
   const {
-    busy: savingPlacement, notice: scheduleNotice, hasRequestInFlight: hasPlacementInFlight, changePlacement, retry,
+    progress, notice: scheduleNotice, hasRequestInFlight: hasPlacementInFlight, changePlacement, retry,
   } = useScheduleCardAction(tripId, (action, latest, verified) => {
     if (action.kind === "return") {
       navigation.setFocusTarget({ date: action.originalDate });
-      setWorkspaceToast(verified ? "최신 여행 노트에서 카드를 확인했어요." : "카드를 여행 노트로 돌렸어요.");
+      notify(verified ? "여행 노트에서 이동한 노트를 확인했습니다." : "여행 노트로 이동했습니다.", verified || !desktop);
       return;
     }
     const date = action.kind === "move" ? action.date : action.originalDate;
@@ -67,16 +70,17 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
     const dayNumber = latestPeriod ? tripDayNumber(latestPeriod, date) : null;
     navigation.showCard(action.cardId, latest.trip, dayNumber);
     if (action.kind === "move" && dayNumber !== null) {
-      setWorkspaceToast(placementMessage(dayNumber, action.originalDate === null, verified));
+      notify(placementMessage(dayNumber, action.originalDate === null, verified), verified);
     } else {
-      setWorkspaceToast(verified ? "최신 일정에서 카드 순서를 확인했어요." : "카드 순서를 변경했어요.");
+      notify(verified ? "최신 일정에서 노트 순서를 확인했습니다." : "노트 순서를 변경했습니다.", verified);
     }
   });
+  const savingPlacement = progress !== null;
   const workspaceActionOpen = flow !== null || savingPlacement || signingOut;
   const quickCard = useQuickCard({
     tripId,
     workspaceActionOpen,
-    onSaveStart: () => setWorkspaceToast(null),
+    onSaveStart: () => notify(null),
   });
   const { tripMissing, canOpenEditor, canPlace, hasRequestInFlight } = quickCard;
   const choosingPeriod = flow?.step === "period";
@@ -111,7 +115,10 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   useEffect(() => {
     if (!deletionResult) return;
     const timer = window.setTimeout(() => {
-      setWorkspaceToast(deletionResult.verifiedByRead ? "카드가 삭제된 상태예요." : "카드를 삭제했어요.");
+      setWorkspaceFeedback({
+        message: deletionResult.verifiedByRead ? "노트가 삭제된 것을 확인했습니다." : "노트를 삭제했습니다.",
+        visible: deletionResult.verifiedByRead,
+      });
       focusAfterDeletion();
     }, 0);
     return () => window.clearTimeout(timer);
@@ -132,10 +139,10 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   }, [restoreCount, leave, queryClient, tripId, hasRequestInFlight, hasPlacementInFlight, workspaceActionOpen]);
 
   useEffect(() => {
-    if (workspaceToast === null) return;
-    const timer = window.setTimeout(() => setWorkspaceToast(null), 4000);
+    if (workspaceFeedback === null) return;
+    const timer = window.setTimeout(() => setWorkspaceFeedback(null), 4000);
     return () => window.clearTimeout(timer);
-  }, [workspaceToast]);
+  }, [workspaceFeedback]);
 
   const allowDelete = canPlace && !savingPlacement && !needsSignIn && scheduleNotice?.kind !== "verify";
 
@@ -173,13 +180,13 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
       }
       changePlacement({ ...action, ...common, originalDate });
     }
-    setWorkspaceToast(null);
+    notify(null);
     navigation.setFocusTarget(null);
   }
 
   function retryScheduleCardAction() {
     if (!canStartAction()) return;
-    setWorkspaceToast(null);
+    notify(null);
     retry();
   }
 
@@ -212,6 +219,8 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         trip={workspace?.trip ?? null}
         tripHref={workspacePath(tripId)}
         notes={notes}
+        hasScheduledNotes={Boolean(workspace?.cards.some((card) => card.scheduledDate !== null))}
+        notesAwaitingRefresh={submission.status === "refreshing" || submission.status === "retry-refresh"}
         load={{
           missing,
           loading: !workspace && query.isFetching,
@@ -236,7 +245,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
           onOpenPeriod: openSchedulePeriod,
         }}
         placementNotice={screens.placementNotice}
-        workspaceToast={workspaceToast}
+        workspaceFeedback={workspaceFeedback}
         cardAdded={quickCard.added}
         quickCardForm={<QuickCardForm {...quickCard.form} />}
         logout={!needsSignIn && (
@@ -251,10 +260,10 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
         schedule={workspace && (
           <>
             <ScheduleCardFeedback
-              busy={savingPlacement}
+              progress={progress}
               message={scheduleNotice?.message}
               signIn={scheduleNotice?.kind === "save" || scheduleNotice?.kind === "verify" ? scheduleNotice.signIn : undefined}
-              retryLabel={scheduleNotice?.kind === "verify" ? "배치 상태 다시 확인" :
+              retryLabel={scheduleNotice?.kind === "verify" ? "이동 결과 다시 확인" :
                 scheduleNotice?.kind === "save" ? scheduleRetryLabels[scheduleNotice.attempt.kind] : undefined}
               retryDisabled={!canPlace || workspaceActionOpen}
               onRetry={retryScheduleCardAction}
@@ -312,7 +321,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
             if (saved) {
               const latest = queryClient.getQueryData(workspaceQuery(tripId).queryKey);
               if (latest) updateTripSummary(latest.trip);
-              setWorkspaceToast("여행 설정을 저장했어요.");
+              notify("여행 설정을 저장했습니다.", true);
             }
           }}
         />

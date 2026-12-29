@@ -55,7 +55,7 @@ export function TripCreate() {
       if (result.kind === "check") {
         setSubmission({ status: "error", kind: "check", message: "내 여행에서 저장 여부를 확인해 주세요." });
       } else if (result.kind === "unknown") {
-        setSubmission({ status: "error", kind: "retry", message: "저장 결과를 확인하지 못했어요. 같은 내용으로 다시 시도해 주세요." });
+        setSubmission({ status: "error", kind: "retry", message: "저장 여부를 확인하지 못했습니다. 같은 내용으로 다시 시도해 주세요." });
       } else {
         const { id, status, fields } = result.response;
         if (id) {
@@ -66,7 +66,7 @@ export function TripCreate() {
         } else {
           setSubmission({
             status: "error", kind: result.pending ? "retry" : "input", fields,
-            message: status === 400 ? "입력한 내용을 확인해 주세요." : "현재 주소에서 여행을 만들 수 없어요.",
+            message: status === 400 ? "입력한 내용을 확인해 주세요." : "현재 주소에서 여행을 만들 수 없습니다.",
           });
         }
       }
@@ -82,9 +82,9 @@ export function TripCreate() {
       onDestination={(value) => { setDestination(value); clearInputError(); }}
       onPeriod={(value) => { setPeriod(value); clearInputError(); }}
       onSubmit={submit}
-      canLeave={() => !busy && !submitting.current && (!dirty || window.confirm("입력한 내용을 저장하지 않고 내 여행으로 돌아갈까요?"))}
+      canLeave={() => !busy && !submitting.current && (!dirty || window.confirm("저장하지 않고 나가시겠습니까? 저장하지 않은 내용은 사라집니다."))}
       logout={<LogoutButton disabled={busy} buttonClassName={layout.logoutButton}
-        confirmSignOut={() => !dirty || window.confirm("입력한 내용을 저장하지 않고 로그아웃할까요?")}
+        confirmSignOut={() => !dirty || window.confirm("로그아웃하시겠습니까? 저장하지 않은 내용은 사라집니다.")}
         onPendingChange={setSigningOut} onSignedOut={() => { leaving.current = true; }} />}
     />
   );

@@ -59,10 +59,11 @@ export function LogoutButton({
         {isPending ? "로그아웃 중…" : "로그아웃"}
       </button>
       {status === "error" && (
-        <p role="alert">로그아웃하지 못했어요. 다시 시도해 주세요.</p>
+        <p role="alert">로그아웃하지 못했습니다. 다시 시도해 주세요.</p>
       )}
       {hasDraft && (
-        <PaperConfirmDialog ref={dialog} title="입력한 내용을 저장하지 않고 로그아웃할까요?"
+        <PaperConfirmDialog ref={dialog} title="로그아웃하시겠습니까?"
+          description="저장하지 않은 내용은 사라집니다."
           cancelLabel="계속 편집" confirmLabel="저장하지 않고 로그아웃" onConfirm={submitSignOut} />
       )}
     </div>

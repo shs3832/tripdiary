@@ -29,7 +29,7 @@ export function tripDayNumber(period: TripDays, date: string): number | null {
 }
 
 export function tripCardDayLabel(trip: Pick<TripSummary, "startDate" | "endDate">, date: string | null) {
-  if (!date) return "미배정";
+  if (!date) return "날짜 미정";
   const period = tripDays(trip);
   const number = period ? tripDayNumber(period, date) : null;
   return number === null ? date : `DAY ${number} · ${dayLabel.format(Date.parse(`${date}T00:00:00Z`))}`;

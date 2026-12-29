@@ -7,7 +7,7 @@ import styles from "./login.module.css";
 export function LoginCallbackNotice() {
   return (
     <p className={styles.error} role="alert">
-      Google 로그인이 완료되지 않았어요. 다시 시도해 주세요.
+      Google 로그인이 완료되지 않았습니다. 다시 시도해 주세요.
     </p>
   );
 }
@@ -28,12 +28,12 @@ export function LoginView({ status, onLogin, callbackNotice }: {
           {isPending ? <PaperSpinner /> : (
             <Image className={styles.googleIcon} src="/paper/google-signin-g.png" alt="" width={200} height={204} unoptimized />
           )}
-          {isPending ? "Google로 이동 중…" : "Google로 계속하기"}
+          {isPending ? "Google로 이동 중…" : "Google로 로그인"}
         </button>
         {status === "idle" && callbackNotice}
         {status === "error" && (
           <p className={styles.error} role="alert">
-            Google 로그인을 시작하지 못했어요. 다시 시도해 주세요.
+            Google 로그인을 시작하지 못했습니다. 다시 시도해 주세요.
           </p>
         )}
       </div>

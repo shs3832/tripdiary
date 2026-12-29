@@ -1,4 +1,4 @@
-export const signInMessage = "로그인 세션이 만료됐어요. 새 탭에서 로그인한 뒤 다시 시도해 주세요.";
+export const signInMessage = "로그인 세션이 만료됐습니다. 새 탭에서 로그인한 뒤 이 화면으로 돌아와 다시 시도해 주세요.";
 
 export async function readTripSession(signal: AbortSignal) {
   const response = await fetch("/api/auth/get-session", { cache: "no-store", signal });

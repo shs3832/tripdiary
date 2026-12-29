@@ -9,7 +9,7 @@ import type { TripDeletionCheck, TripDeletionState } from "../trip-deletion";
 const checkMessages: Record<TripDeletionCheck, string | undefined> = {
   preview: undefined,
   changed: "여행 정보가 바뀌었어요. 최신 내용을 확인해 주세요.",
-  unknown: "여행이 아직 있어요. 삭제하려면 다시 확인해 주세요.",
+  unknown: "여행이 아직 목록에 있습니다. 삭제하려면 다시 확인해 주세요.",
 };
 
 export function useTripDeletion(
@@ -34,8 +34,8 @@ export function useTripDeletion(
         return;
       }
       const message = reason === "unknown"
-        ? "삭제 결과를 확인하지 못했어요. 입력은 유지했어요."
-        : "최신 여행 정보를 확인하지 못했어요. 입력은 유지했어요.";
+        ? "삭제 결과를 확인하지 못했습니다. 입력한 내용은 유지됩니다."
+        : "최신 여행 정보를 불러오지 못했습니다. 입력한 내용은 유지됩니다.";
       setState({ kind: "check-error", reason, signIn: status === 401,
         message: status === 401 ? signInMessage : message });
     }
@@ -62,7 +62,7 @@ export function useTripDeletion(
       const status = error instanceof WorkspaceRequestError ? error.status : null;
       if (status === 400 || status === 401 || status === 403) {
         setState({ kind: "check-error", reason: "preview", signIn: status === 401,
-          message: status === 401 ? signInMessage : "여행을 삭제하지 못했어요. 입력은 유지했어요." });
+          message: status === 401 ? signInMessage : "여행을 삭제하지 못했습니다. 입력한 내용은 유지됩니다." });
       } else {
         await readPreview(status === 409 || status === 404 ? "changed" : "unknown");
       }

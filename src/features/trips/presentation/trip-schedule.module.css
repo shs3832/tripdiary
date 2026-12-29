@@ -243,9 +243,6 @@
   white-space: nowrap;
 }
 
-.caption,
-.empty p,
-.unset p,
 .periodNotice {
   color: #596f87;
   font-size: 14px;
@@ -253,7 +250,7 @@
 }
 
 .empty {
-  margin-top: 12px;
+  margin: 12px 0 0;
   padding: 12px 16px;
   border: 1px solid #dfeaf4;
   border-radius: 12px;
@@ -277,11 +274,6 @@
 
 .unset button {
   margin-block-start: 8px;
-}
-
-.empty p,
-.unset p {
-  margin: 4px 0 0;
 }
 
 .cards {
@@ -550,12 +542,6 @@
 .notice a:focus-visible {
   outline: 2px solid #1268c9;
   outline-offset: 2px;
-}
-
-.caption {
-  margin: 4px 0 6px;
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .placementCaption {

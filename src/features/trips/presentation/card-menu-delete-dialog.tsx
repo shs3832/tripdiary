@@ -33,13 +33,13 @@ export function CardMenuDeleteDialog({ title, state, onCancel, onConfirm, onVeri
     <dialog ref={dialog} className={paperDialog.dialog} aria-labelledby="delete-title" aria-describedby="delete-description"
       onCancel={(event) => { event.preventDefault(); onCancel(); }}>
       <h2 id="delete-title" ref={heading} tabIndex={-1}>
-        {state ? "카드 삭제" : "카드를 삭제할까요?"}
+        {state ? "노트 삭제" : "노트를 삭제하시겠습니까?"}
       </h2>
       <div id="delete-description">
         {!state && <CardDeleteDetails title={title} />}
-        {busy && <p className={styles.notice} role="status">{state.kind === "deleting" ? "카드를 삭제하는 중…" : "삭제 결과 확인 중…"}</p>}
+        {busy && <p className={styles.notice} role="status">{state.kind === "deleting" ? "삭제 중" : "삭제 결과 확인 중"}</p>}
         {state?.kind === "review" && (
-          <p className={styles.notice} role="alert">여행 정보가 변경됐어요. 최신 카드 ‘{state.latest.card.title}’의 내용을 확인한 뒤 메뉴에서 다시 삭제해 주세요.</p>
+          <p className={styles.notice} role="alert">여행 정보가 변경됐습니다. 최신 노트 ‘{state.latest.card.title}’의 내용을 확인한 뒤 메뉴에서 다시 삭제해 주세요.</p>
         )}
         {state && "message" in state && (
           <>
@@ -52,7 +52,7 @@ export function CardMenuDeleteDialog({ title, state, onCancel, onConfirm, onVeri
         <PaperButton ref={cancel} variant="secondary" disabled={busy} onClick={onCancel}>
           {state && !busy ? "닫기" : "취소"}
         </PaperButton>
-        {!state && <PaperButton variant="danger" onClick={onConfirm}>카드 삭제</PaperButton>}
+        {!state && <PaperButton variant="danger" onClick={onConfirm}>노트 삭제</PaperButton>}
         {state?.kind === "verify" && <PaperButton onClick={onVerify}>결과 다시 확인</PaperButton>}
       </div>
     </dialog>

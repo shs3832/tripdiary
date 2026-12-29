@@ -91,7 +91,7 @@ export function useWorkspaceCardDrag({ version, enabled, desktop, onMove, onReor
     };
   }
 
-  return { enabled, target, start, end, dropArea };
+  return { enabled, activeCard: active?.card, target, start, end, dropArea };
 }
 
 export type WorkspaceCardDrag = ReturnType<typeof useWorkspaceCardDrag>;

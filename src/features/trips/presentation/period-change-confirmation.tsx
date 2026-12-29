@@ -33,15 +33,16 @@ export function PeriodChangeConfirmation({ period, count, busy, confirmLabel = "
   return (
     <dialog ref={dialog} className={paperDialog.dialog} aria-labelledby={titleId} aria-describedby={descriptionId}
       onCancel={(event) => { event.preventDefault(); cancel(); }}>
-      <h2 id={titleId}>여행 기간을 변경할까요?</h2>
+      <h2 id={titleId}>여행 기간을 변경하시겠습니까?</h2>
       <p className={paperDialog.context}>{formatTripPeriod(period.startDate, period.endDate)}</p>
       <p id={descriptionId} className={styles.impact}>
-        <strong>카드 {count}장이 여행 노트의</strong>{" "}미배정 목록으로 돌아가요.
+        {period.startDate ? "변경된 기간에 포함되지 않는 " : "날짜가 지정된 "}
+        <strong>일정 {count}개</strong>는 여행 노트로 이동합니다.
       </p>
       <div className={paperDialog.actions}>
         <PaperButton variant="secondary" disabled={busy} onClick={cancel}>취소</PaperButton>
         <PaperButton disabled={busy} loading={busy} onClick={onConfirm}>
-          {busy ? "저장 중…" : confirmLabel}
+          {busy ? "저장 중" : confirmLabel}
         </PaperButton>
       </div>
     </dialog>

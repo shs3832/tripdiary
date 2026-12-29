@@ -227,19 +227,6 @@
   word-break: keep-all;
 }
 
-.empty h1 {
-  margin: 0;
-  font-size: 24px;
-  line-height: 32px;
-}
-
-.emptyCopy p {
-  margin: 8px 0 0;
-  color: #596f87;
-  font-size: 16px;
-  line-height: 24px;
-}
-
 @media (min-width: 1024px) {
   .page {
     --stationery: url("/paper/stationery-desktop.svg");

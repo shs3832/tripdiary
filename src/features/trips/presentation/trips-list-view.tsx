@@ -41,7 +41,7 @@ export function TripsListView(state: ListProps) {
     return (
       <>
         <h1 className={styles.title}>내 여행</h1>
-        <PaperPageState message="여행 목록을 불러오지 못했어요.">
+        <PaperPageState message="여행 목록을 불러오지 못했습니다.">
           <PaperButton onClick={state.onRetry}>
             <PaperButtonIcon name="retry" />
             다시 시도
@@ -70,7 +70,7 @@ export function TripsListView(state: ListProps) {
       {state.notice && <p className={styles.notice} role="status">{state.notice}</p>}
       {state.onRetry && (
         <div className={styles.notice}>
-          <span role="status">여행 목록을 새로고침하지 못했어요.</span>{" "}
+          <span role="status">여행 목록을 새로고침하지 못했습니다.</span>{" "}
           <PaperButton onClick={state.onRetry}>다시 시도</PaperButton>
         </div>
       )}
@@ -82,11 +82,8 @@ export function TripsListView(state: ListProps) {
       <>
         {notices}
         <div className={styles.empty}>
+          <h1 className="visually-hidden">내 여행</h1>
           <PaperIllustration name="no-trips" />
-          <div className={styles.emptyCopy}>
-            <h1>새 여행을 만들어 볼까요?</h1>
-            <p>날짜는 나중에 정해도 괜찮아요.</p>
-          </div>
           {createLink}
         </div>
       </>

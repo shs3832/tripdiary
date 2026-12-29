@@ -39,9 +39,9 @@ export function useQuickCard({ tripId, workspaceActionOpen, onSaveStart }: {
       setSubmission({ status: "added" });
     } catch (error) {
       if (error instanceof WorkspaceRequestError && error.status === 401) {
-        setSubmission({ status: "retry-refresh", signIn: true, message: "카드를 저장했어요. " + signInMessage });
+        setSubmission({ status: "retry-refresh", signIn: true, message: "저장은 완료됐지만 목록을 불러오지 못했습니다. " + signInMessage });
       } else {
-        setSubmission({ status: "retry-refresh", message: "카드는 저장했지만 목록을 불러오지 못했어요." });
+        setSubmission({ status: "retry-refresh", message: "저장은 완료됐지만 목록을 불러오지 못했습니다." });
       }
     }
   }
@@ -68,13 +68,13 @@ export function useQuickCard({ tripId, workspaceActionOpen, onSaveStart }: {
         (request) => createCard(tripId, request));
       pendingRequest.current = result.pending;
       if (result.kind === "check") {
-        setSubmission({ status: "blocked", message: "여행 노트를 다시 열어 카드가 추가됐는지 확인해 주세요." });
+        setSubmission({ status: "blocked", message: "여행 노트를 다시 열어 노트가 추가됐는지 확인해 주세요." });
         return;
       }
       if (result.kind === "unknown") {
         setSubmission({
           status: "retry-save", lockEdits: true,
-          message: "저장 결과를 확인하지 못했어요. 같은 내용으로 다시 시도해 주세요.",
+          message: "저장 여부를 확인하지 못했습니다. 같은 내용으로 다시 시도해 주세요.",
         });
         return;
       }
@@ -95,7 +95,7 @@ export function useQuickCard({ tripId, workspaceActionOpen, onSaveStart }: {
       if (status === 400 || status === 403) {
         const message = titleError ?? (status === 400
           ? "입력한 내용을 확인해 주세요."
-          : "현재 주소에서 카드를 추가할 수 없어요.");
+          : "현재 주소에서 노트를 추가할 수 없습니다.");
         if (result.pending) {
           setSubmission({ status: "retry-save", message, lockEdits: true });
         } else {

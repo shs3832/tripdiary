@@ -17,9 +17,9 @@ export function TripDeleteWarning({ title, children }: { title: string; children
 export function CardDeleteDetails({ title, hasDraft }: { title: string; hasDraft?: boolean }) {
   return (
     <TripDeleteWarning title={title}>
-      <strong>제목, 본문, 참고 링크가 함께 삭제돼요.</strong>
-      <p>삭제한 카드는 복구할 수 없어요.</p>
-      {hasDraft && <p>지금 편집 중인 내용도 저장되지 않아요.</p>}
+      <strong>제목, 메모, 링크가 함께 삭제됩니다.</strong>
+      <p>삭제한 노트는 복구할 수 없습니다.</p>
+      {hasDraft && <p>편집 중인 내용도 저장되지 않습니다.</p>}
     </TripDeleteWarning>
   );
 }

@@ -18,7 +18,7 @@ export function TripCardPreview({ card, scheduled = false }: {
       {card.links.length > 0 && (
         <span className={styles.linkCount}>
           <PaperButtonIcon className={styles.linkIcon} />
-          참고 링크 {card.links.length}개
+          링크 {card.links.length}개
         </span>
       )}
     </>

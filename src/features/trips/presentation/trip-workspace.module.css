@@ -188,7 +188,7 @@
   display: grid;
   justify-items: center;
   gap: 8px;
-  margin-block-start: 8px;
+  margin-block-start: 16px;
   padding: 32px 12px;
   border-block-start: 1px solid #dfeaf4;
   color: #142940;
@@ -201,13 +201,6 @@
   margin-block-end: 4px;
   background: #1268c9;
   mask: url("/icons/phosphor/notebook-fill.svg") center / contain no-repeat;
-}
-
-.empty p {
-  margin: 0;
-  color: #596f87;
-  font-size: 14px;
-  line-height: 20px;
 }
 
 .toast {

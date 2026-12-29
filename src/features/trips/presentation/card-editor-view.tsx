@@ -25,7 +25,7 @@ function CardEditorShell({ back, logout, context, children }: {
 }) {
   return (
     <PaperTripFormPage back={back} logout={logout}
-      heading={<><h1>카드 편집</h1>{context && <p className={styles.context}>{context}</p>}</>}>
+      heading={<><h1>노트 편집</h1>{context && <p className={styles.context}>{context}</p>}</>}>
       {children}
     </PaperTripFormPage>
   );
@@ -46,7 +46,7 @@ export function CardEditorStatus({ workspaceHref, backLabel, status, message, on
         </Link>
       }
     >
-      {status === "loading" ? <PaperPageState loading message="카드를 불러오는 중…" /> : (
+      {status === "loading" ? <PaperPageState loading message="노트를 불러오는 중…" /> : (
         <PaperPageState message={message}
           illustration={status === "not-found" ? <PaperIllustration name="not-found" /> : undefined}>
           {onRetry && <PaperButton onClick={onRetry}>다시 시도</PaperButton>}
@@ -105,9 +105,9 @@ function LatestCardReview({ card, message, recreatesLink, onReview }: {
       <h2 id={heading}>최신 저장 내용</h2>
       <p role="alert">{message}</p>
       <dl>
-        <dt>카드 제목</dt><dd>{card.title}</dd>
-        <dt>내용</dt><dd>{card.content ?? "내용 없음"}</dd>
-        <dt>참고 링크</dt>
+        <dt>제목</dt><dd>{card.title}</dd>
+        <dt>메모</dt><dd>{card.content ?? "메모 없음"}</dd>
+        <dt>링크</dt>
         <dd>
           {card.links.length ? (
             <ul>
@@ -115,11 +115,11 @@ function LatestCardReview({ card, message, recreatesLink, onReview }: {
                 <li key={link.id}>{link.label ? `${link.label} · ${link.url}` : link.url}</li>
               ))}
             </ul>
-          ) : "참고 링크 없음"}
+          ) : "링크 없음"}
         </dd>
       </dl>
-      {recreatesLink && <p>다른 곳에서 삭제된 링크가 이 화면에서 수정됐어요. 수정한 링크는 새 링크로 저장돼요.</p>}
-      <PaperButton onClick={onReview}>최신 내용 확인했어요</PaperButton>
+      {recreatesLink && <p>다른 곳에서 삭제된 링크를 수정했습니다. 수정한 링크는 새 링크로 저장됩니다.</p>}
+      <PaperButton onClick={onReview}>최신 내용 확인</PaperButton>
     </section>
   );
 }
@@ -153,22 +153,22 @@ export function CardEditorView({
       context={`${tripTitle} · ${placementLabel}`}
     >
       <form className={styles.form} aria-busy={savePending || undefined} onSubmit={(event) => { event.preventDefault(); void onSave(); }}>
-        <PaperTextarea id="card-title" label="카드 제목" className={styles.title} rows={1}
-          value={title} readOnly={editingLocked} required hint="여행 노트와 일정에 표시되는 제목이에요."
+        <PaperTextarea id="card-title" label="제목" className={styles.title} rows={1}
+          value={title} readOnly={editingLocked} required
           aria-invalid={titleInvalid || undefined} aria-describedby={titleInvalid ? "edit-error" : undefined}
           onChange={onTitleChange} />
-        <PaperTextarea id="card-content" label="내용 (선택)" className={styles.description}
+        <PaperTextarea id="card-content" label="메모 (선택)" className={styles.description}
           value={content} readOnly={editingLocked}
           aria-invalid={contentInvalid || undefined} aria-describedby={contentInvalid ? "edit-error" : undefined}
           onChange={onContentChange} />
         <fieldset className={styles.links}>
-          <legend className={paperField.label}>참고 링크 (선택)</legend>
+          <legend className={paperField.label}>링크 (선택)</legend>
           {links.map((link, index) => {
             const number = index + 1;
             const hasError = linkError?.index === index;
             const hostname = cardLinkHostname(link.url);
             return (
-              <fieldset className={styles.linkRow} key={link.key} aria-label={`참고 링크 ${number}`}>
+              <fieldset className={styles.linkRow} key={link.key} aria-label={`링크 ${number}`}>
                 {links.length > 1 && <legend>링크 {number}</legend>}
                 <PaperTextField id={`link-url-${number}`} label="URL" ref={hasError ? invalidLink : undefined}
                   inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false}
@@ -176,7 +176,7 @@ export function CardEditorView({
                   value={link.url} readOnly={editingLocked} aria-required="true"
                   error={hasError ? linkError.message : undefined} placeholder="https://example.com"
                   onChange={(value) => onLinkChange(link.key, "url", value)} />
-                <PaperTextField id={`link-label-${number}`} label="표시 이름 (선택)" value={link.label}
+                <PaperTextField id={`link-label-${number}`} label="링크 이름 (선택)" value={link.label}
                   readOnly={editingLocked} onChange={(value) => onLinkChange(link.key, "label", value)} />
                 <div className={styles.linkActions}>
                   {hostname && (
@@ -186,14 +186,14 @@ export function CardEditorView({
                     </a>
                   )}
                   <button className={`${styles.textAction} ${styles.removeLink}`} type="button" disabled={editingLocked}
-                    aria-label={`참고 링크 ${number} 삭제`} onClick={() => onRemoveLink(link.key)}>링크 삭제</button>
+                    aria-label={`링크 ${number} 삭제`} onClick={() => onRemoveLink(link.key)}>링크 삭제</button>
                 </div>
               </fieldset>
             );
           })}
           <button className={styles.textAction} type="button" disabled={editingLocked} onClick={onAddLink}>
             <PaperButtonIcon name="plus" />
-            참고 링크 추가
+            링크 추가
           </button>
         </fieldset>
         {notice?.kind === "input" && !linkError && (
@@ -213,30 +213,31 @@ export function CardEditorView({
         )}
         {notice?.kind === "review" && (
           <LatestCardReview card={notice.latest.card} recreatesLink={reviewRecreatesLink} onReview={onReview}
-            message="이 여행이 다른 곳에서 변경됐어요. 아래 내용과 작성 중인 입력을 확인해 주세요." />
+            message="다른 곳에서 여행 또는 노트를 수정했습니다. 최신 저장 내용과 작성 중인 내용을 확인해 주세요." />
         )}
         <PaperButton disabled={!canSave} loading={savePending} type="submit">
           {saveLabel}
         </PaperButton>
       </form>
+      <span className="visually-hidden" role="status">{savePending ? saveLabel : null}</span>
 
       <div className={styles.deleteSection}>
         <button className={`${styles.textAction} ${styles.deleteTrigger}`} type="button" disabled={!deletion.canDelete}
           onClick={() => deleteDialog.current?.showModal()}>
-          카드 삭제
+          노트 삭제
         </button>
         {(deleteState?.kind === "deleting" || deleteState?.kind === "checking") && (
           <p className={styles.hint} role="status">
-            {deleteState.kind === "deleting" ? "카드를 삭제하는 중…" : "삭제 결과 확인 중…"}
+            {deleteState.kind === "deleting" ? "삭제 중" : "삭제 결과 확인 중"}
           </p>
         )}
         {deleteState?.kind === "review" && (
           <LatestCardReview card={deleteState.latest.card} recreatesLink={reviewRecreatesLink} onReview={onReview}
-            message="여행 정보가 바뀌었어요. 최신 카드 내용을 확인해 주세요." />
+            message="여행 정보가 변경됐습니다. 최신 노트 내용을 확인해 주세요." />
         )}
         {(deleteState?.kind === "error" || deleteState?.kind === "verify" || deleteState?.kind === "unavailable") && (
           <PaperInlineNotice className={styles.error}
-            message={<>{deleteState.message} {deletion.dirty && "작성한 내용은 이 화면에 남아 있어요."}</>}>
+            message={<>{deleteState.message} {deletion.dirty && "작성한 내용은 이 화면에 남아 있습니다."}</>}>
             {deleteState.signIn && <TripSignInLink variant="secondary" />}
             {deleteState.kind === "verify" && (
               <PaperButton onClick={deletion.onVerify}>결과 다시 확인</PaperButton>
@@ -245,11 +246,11 @@ export function CardEditorView({
         )}
       </div>
 
-      <PaperConfirmDialog ref={deleteDialog} title="카드를 삭제할까요?" destructive
+      <PaperConfirmDialog ref={deleteDialog} title="노트를 삭제하시겠습니까?" destructive
         description={<CardDeleteDetails title={deletion.cardTitle} hasDraft={deletion.dirty} />}
-        cancelLabel="계속 편집" cancelAutoFocus confirmLabel="카드 삭제" onConfirm={deletion.onConfirm} />
-      <PaperConfirmDialog ref={leaveDialog} title="변경사항을 저장하지 않고 나갈까요?"
-        description="지금까지 입력한 내용은 사라져요."
+        cancelLabel="계속 편집" cancelAutoFocus confirmLabel="노트 삭제" onConfirm={deletion.onConfirm} />
+      <PaperConfirmDialog ref={leaveDialog} title="저장하지 않고 나가시겠습니까?"
+        description="저장하지 않은 내용은 사라집니다."
         cancelLabel="계속 편집" confirmLabel="저장하지 않고 나가기" onConfirm={onDiscard} />
     </CardEditorShell>
   );

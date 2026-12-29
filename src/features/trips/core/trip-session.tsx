@@ -142,7 +142,7 @@ export function TripSession({ children }: { children: ReactNode }) {
   const statusView = status === "checking"
     ? <PaperPageState loading message="로그인 상태를 확인하는 중…" />
     : status === "error" ? (
-        <PaperPageState message="로그인 상태를 확인하지 못했어요.">
+        <PaperPageState message="로그인 상태를 확인하지 못했습니다.">
           <PaperButton onClick={recheck}>다시 시도</PaperButton>
         </PaperPageState>
       ) : null;

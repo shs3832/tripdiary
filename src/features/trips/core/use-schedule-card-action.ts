@@ -27,15 +27,15 @@ function isAtTarget(cards: TripCard[], attempt: ScheduleCardAction) {
 }
 
 const retryMessage = {
-  move: "카드가 아직 이동하지 않았어요. 최신 일정을 확인하고 다시 시도해 주세요.",
-  return: "카드가 원래 날짜에 있어요. 최신 일정을 확인하고 다시 시도해 주세요.",
-  reorder: "순서 변경이 반영되지 않았어요. 최신 일정을 확인하고 다시 시도해 주세요.",
+  move: "노트가 이동하지 않았습니다. 최신 일정을 확인하고 다시 시도해 주세요.",
+  return: "노트가 원래 날짜에 있습니다. 최신 일정을 확인하고 다시 시도해 주세요.",
+  reorder: "순서가 변경되지 않았습니다. 최신 일정을 확인하고 다시 시도해 주세요.",
 };
 
 const failureMessage = {
-  move: "카드를 옮기지 못했어요. 최신 일정을 확인해 주세요.",
-  return: "카드를 여행 노트로 돌리지 못했어요. 최신 일정을 확인해 주세요.",
-  reorder: "카드 순서를 바꾸지 못했어요. 최신 일정을 확인해 주세요.",
+  move: "노트를 옮기지 못했습니다. 최신 일정을 확인해 주세요.",
+  return: "노트를 여행 노트로 옮기지 못했습니다. 최신 일정을 확인해 주세요.",
+  reorder: "노트 순서를 바꾸지 못했습니다. 최신 일정을 확인해 주세요.",
 };
 
 export function useScheduleCardAction(
@@ -45,11 +45,12 @@ export function useScheduleCardAction(
   const queryClient = useQueryClient();
   const mutation = useCardPlacementMutation(tripId);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<"saving" | "checking" | null>(null);
   const inFlight = useRef(false);
   const hasRequestInFlight = useCallback(() => inFlight.current, []);
 
   async function verify(attempt: ScheduleCardAction) {
+    setProgress("checking");
     try {
       const latest = await reloadWorkspace(queryClient, tripId);
       if (isAtTarget(latest.cards, attempt)) {
@@ -71,8 +72,8 @@ export function useScheduleCardAction(
         setNotice({
           kind: "blocked",
           message: attempt.kind === "return"
-            ? "카드의 배치 상태가 바뀌었어요. 최신 노트와 일정을 확인해 주세요."
-            : "이 여행의 일정이 바뀌었어요. 최신 목록에서 이동할 위치를 다시 선택해 주세요.",
+            ? "노트의 일정이 변경됐습니다. 최신 노트와 일정을 확인해 주세요."
+            : "여행 일정이 변경됐습니다. 최신 목록에서 이동할 위치를 다시 선택해 주세요.",
         });
       }
     } catch (error) {
@@ -80,7 +81,7 @@ export function useScheduleCardAction(
       setNotice({
         kind: "verify",
         attempt,
-        message: signIn ? signInMessage : "이동 결과를 확인하지 못했어요. 배치 상태를 다시 확인해 주세요.",
+        message: signIn ? signInMessage : "이동 결과를 확인하지 못했습니다. 다시 확인해 주세요.",
         signIn,
       });
     }
@@ -107,13 +108,13 @@ export function useScheduleCardAction(
   async function run(action: (attempt: ScheduleCardAction) => Promise<void>, attempt: ScheduleCardAction) {
     if (inFlight.current) return;
     inFlight.current = true;
-    setBusy(true);
+    setProgress("saving");
     setNotice(null);
     try {
       await action(attempt);
     } finally {
       inFlight.current = false;
-      setBusy(false);
+      setProgress(null);
     }
   }
 
@@ -126,5 +127,5 @@ export function useScheduleCardAction(
     if (notice?.kind === "verify") void run(verify, notice.attempt);
   }
 
-  return { busy, notice, hasRequestInFlight, changePlacement, retry };
+  return { progress, notice, hasRequestInFlight, changePlacement, retry };
 }

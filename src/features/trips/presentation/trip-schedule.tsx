@@ -48,10 +48,9 @@ export function TripSchedule({
     return (
       <div className={styles.unset}>
         <PaperIllustration name="no-schedule" />
-        <DayHeading>여행 날짜가 아직 없어요</DayHeading>
-        <p>여행 기간을 정하면 날짜별 일정을 볼 수 있어요.</p>
+        <DayHeading>여행 기간이 아직 정해지지 않았습니다.</DayHeading>
         <PaperButton ref={periodAction} disabled={actionsDisabled || savingPlacement}
-          onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 날짜 설정</PaperButton>
+          onClick={(event) => onOpenPeriod(event.currentTarget)}>여행 기간 설정</PaperButton>
       </div>
     );
   }
@@ -80,7 +79,7 @@ export function TripSchedule({
                 <span className={styles.dayLabel}>DAY {day.number}</span>
                 <time dateTime={day.date}>{day.label} {desktop ? weekday : `(${weekday})`}</time>
               </DayHeading>
-              <span className={styles.dayCardCount}>{dayCards.length}개</span>
+              {dayCards.length > 0 && <span className={styles.dayCardCount}>{dayCards.length}개</span>}
             </div>
             {dayCards.length ? (
               <ul className={styles.cards} role="list" data-scheduled-cards>
@@ -88,7 +87,6 @@ export function TripSchedule({
                   const content = <TripCardPreview card={card} scheduled />;
                   const handle = !actionsDisabled && (desktop || dayCards.length > 1) && (
                     <span className={styles.dragHandle} draggable={drag.enabled} aria-hidden="true"
-                      title={desktop ? "끌어서 카드 이동" : "끌어서 순서 변경"}
                       onDragStart={(event) => drag.start(event, card)} onDragEnd={drag.end} />
                   );
                   return (
@@ -109,7 +107,7 @@ export function TripSchedule({
                           <CardActions title={card.title} onDelete={onDeleteCard && ((trigger) => onDeleteCard(card, trigger))} actions={[
                             { label: "날짜 변경", iconClassName: styles.moveDateIcon,
                               disabled: savingPlacement, onSelect: (trigger) => onMoveCard(card, trigger) },
-                            { label: "여행 노트로 돌리기", iconClassName: styles.returnToNotesIcon,
+                            { label: "노트로 이동", iconClassName: styles.returnToNotesIcon,
                               disabled: !canReorder, onSelect: () => onReturnCard(card) },
                             { label: "위로 이동", iconClassName: styles.moveUpIcon, disabled: !canReorder || index === 0,
                               onSelect: () => onReorderCard(card, dayCards[index - 1].id) },
@@ -123,21 +121,19 @@ export function TripSchedule({
                 })}
               </ul>
             ) : (
-              <div className={styles.empty}>
-                <strong>아직 배치한 카드가 없어요.</strong>
-                <p>{desktop ? `여기에 카드를 놓아 DAY ${day.number}에 배치할 수 있어요.` : "여행 노트에서 카드를 배치할 수 있어요."}</p>
-              </div>
+              <p className={styles.empty}>
+                {desktop && drag.activeCard ? "여기로 끌어 이동" : "일정 없음"}
+              </p>
             )}
           </section>
         );
       })}
-      {desktop && <p className={styles.caption}>카드를 옮겨도 제목, 내용, 참고 링크는 그대로 유지돼요.</p>}
     </div>
   );
 }
 
-export function ScheduleCardFeedback({ busy, message, signIn, retryLabel, retryDisabled, onRetry }: {
-  busy: boolean;
+export function ScheduleCardFeedback({ progress, message, signIn, retryLabel, retryDisabled, onRetry }: {
+  progress: "saving" | "checking" | null;
   message?: string;
   signIn?: boolean;
   retryLabel?: string;
@@ -148,12 +144,14 @@ export function ScheduleCardFeedback({ busy, message, signIn, retryLabel, retryD
   const retry = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!message || busy) return;
+    if (!message || progress) return;
     if (retry.current && !retry.current.disabled) retry.current.focus();
     else alert.current?.focus();
-  }, [busy, message, retryLabel]);
+  }, [progress, message, retryLabel]);
 
-  if (busy) return <p className={styles.periodNotice} role="status">카드 이동 상태를 확인 중이에요…</p>;
+  if (progress) return (
+    <p className={styles.periodNotice} role="status">{progress === "checking" ? "이동 결과 확인 중" : "저장 중"}</p>
+  );
   if (!message) return null;
 
   return (

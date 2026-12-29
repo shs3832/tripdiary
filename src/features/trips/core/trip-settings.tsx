@@ -108,18 +108,20 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onD
       if (attempted && matchesChanges(latest.trip, changes)) {
         finish(true);
       } else if (latest.version !== version) {
-        setNotice({ kind: "conflict", latest, message: "여행 정보가 바뀌었어요. 최신 내용을 확인해 주세요." });
+        setNotice({ kind: "conflict", latest, message: "여행 정보가 변경됐습니다. 최신 내용을 확인해 주세요." });
       } else {
-        setNotice({ kind: "error", message: "변경사항이 반영되지 않았어요. 다시 저장해 주세요." });
+        setNotice({ kind: "error", message: "저장되지 않았습니다. 다시 저장해 주세요." });
       }
     } catch (error) {
       const status = error instanceof WorkspaceRequestError ? error.status : null;
       if (status === 404) {
-        setNotice({ kind: "missing", message: "여행을 찾을 수 없어요." });
+        setNotice({ kind: "missing", message: "여행을 찾을 수 없습니다." });
         return;
       }
       setNotice({ kind: "verify", attempted, signIn: status === 401,
-        message: status === 401 ? signInMessage : "최신 여행 정보를 확인하지 못했어요. 입력은 유지했어요." });
+        message: status === 401 ? signInMessage : attempted
+          ? "저장 여부를 확인하지 못했습니다. 입력한 내용은 유지됩니다."
+          : "최신 여행 정보를 불러오지 못했습니다. 입력한 내용은 유지됩니다." });
     }
   }
 
@@ -141,9 +143,9 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onD
       setReview(null);
       if (result.kind === "saved") finish(true);
       else if (result.kind === "error") {
-        if (result.status === 404) setNotice({ kind: "missing", message: "여행을 찾을 수 없어요." });
+        if (result.status === 404) setNotice({ kind: "missing", message: "여행을 찾을 수 없습니다." });
         else if (result.status === 401) setNotice({ kind: "error", message: signInMessage, signIn: true });
-        else setNotice({ kind: "error", message: "여행 설정을 저장하지 못했어요. 입력을 확인하고 다시 시도해 주세요." });
+        else setNotice({ kind: "error", message: "여행 설정을 저장하지 못했습니다. 입력을 확인하고 다시 시도해 주세요." });
       } else await verify(result.kind === "unknown");
     } finally {
       inFlight.current = false;

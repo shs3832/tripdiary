@@ -54,16 +54,16 @@ export function PlacementDialogView({
         <div className={styles.sheetTop}>
           <div className={styles.grip} aria-hidden="true" />
           <header className={styles.sheetHeader}>
-            <h2 id="placement-title">{moving ? "날짜 변경" : "일정에 배치"}</h2>
+            <h2 id="placement-title">{moving ? "날짜 변경" : "일정에 추가"}</h2>
             <PaperIconButton variant="plain" aria-label="닫기" className={styles.close} ref={close} disabled={busy} onClick={onClose} />
           </header>
         </div>
         <div className={styles.placementBody}>
-          <p className={styles.placementCaption}>선택한 카드</p>
+          <p className={styles.placementCaption}>선택한 노트</p>
           <p className={styles.selectedCard}>{cardTitle}</p>
           {dayCount > 0 && (
             <fieldset className={styles.dateOptions} disabled={busy || notice?.blocked || needsVerification}>
-              <legend>{moving ? "옮길 날짜를 선택하세요." : "배치할 날짜를 선택하세요."}</legend>
+              <legend>{moving ? "옮길 날짜를 선택하세요." : "추가할 날짜를 선택하세요."}</legend>
               <DaysPagination count={dayCount} page={page} onChange={onPageChange} />
               {days.map((day) => (
                 <label className={styles.dateOption} key={day.date}>
@@ -81,7 +81,7 @@ export function PlacementDialogView({
         </div>
         <div className={styles.placementFooter}>
           {selectedDay && !days.some((day) => day.date === selected) && (
-            <p className={styles.placementCaption}>현재 선택은 DAY {selectedDay}입니다.</p>
+            <p className={styles.placementCaption}>선택한 날짜 · DAY {selectedDay}</p>
           )}
           {notice && (
             <div className={styles.notice}>
@@ -89,7 +89,7 @@ export function PlacementDialogView({
               {notice.signIn && <TripSignInLink />}
               {needsVerification && (
                 <PaperButton variant="secondary" ref={verify} disabled={busy} onClick={onVerify}>
-                  배치 상태 다시 확인
+                  이동 결과 다시 확인
                 </PaperButton>
               )}
             </div>
@@ -102,6 +102,7 @@ export function PlacementDialogView({
           </div>
         </div>
       </form>
+      <span className="visually-hidden" role="status">{busy ? confirmLabel : null}</span>
     </dialog>
   );
 }

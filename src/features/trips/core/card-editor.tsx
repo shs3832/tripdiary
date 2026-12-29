@@ -42,7 +42,7 @@ export function CardEditor({ tripId, cardId }: { tripId: string; cardId: string 
       workspaceHref={workspacePath(tripId)}
       backLabel={backLabel}
       status={query.isPending || query.isFetching ? "loading" : tripNotFound ? "not-found" : "error"}
-      message={tripNotFound ? "여행을 찾을 수 없어요." : "카드를 불러오지 못했어요."}
+      message={tripNotFound ? "여행을 찾을 수 없습니다." : "노트를 불러오지 못했습니다."}
       onRetry={!tripNotFound && responseStatus !== 401 ? () => void query.refetch() : undefined}
     />
   );
@@ -59,7 +59,7 @@ function LoadedEditor({ workspace, cardId, backLabel, fromWorkspace, sessionExpi
       workspaceHref={workspacePath(workspace.trip.id)}
       backLabel={backLabel}
       status="not-found"
-      message="이 여행에서 카드를 찾을 수 없어요."
+      message="이 여행에서 노트를 찾을 수 없습니다."
     />
   );
 }
@@ -127,20 +127,20 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace, sessionExpired 
       const workspace = await reloadWorkspace(client, trip.id);
       const latest = findCard(workspace, initial.card.id);
       if (!latest) {
-        setNotice({ kind: "unavailable", message: "이 여행에서 카드를 찾을 수 없어요. 작성한 내용은 이 화면에 남아 있어요." });
+        setNotice({ kind: "unavailable", message: "이 여행에서 노트를 찾을 수 없습니다. 작성한 내용은 이 화면에 남아 있습니다." });
       } else if (reason === "unknown" && latest.card.title === attempted.title &&
         latest.card.content === attempted.content && savedLinksMatch(latest.card.links, attempted.links, true)) {
         leave();
       } else if (reason === "conflict" || latest.version !== base.version) {
         setNotice({ kind: "review", latest });
       } else {
-        setNotice({ kind: "error", message: "저장된 변경사항을 확인하지 못했어요. 다시 저장해 주세요." });
+        setNotice({ kind: "error", message: "저장되지 않았습니다. 다시 저장해 주세요." });
       }
     } catch (error) {
       const signIn = error instanceof WorkspaceRequestError && error.status === 401;
       setNotice({
         kind: "verify", reason, signIn,
-        message: signIn ? signInMessage : "최신 저장 내용을 불러오지 못했어요. 작성한 내용은 유지했어요.",
+        message: signIn ? signInMessage : "저장 여부를 확인하지 못했습니다. 작성한 내용은 이 화면에 남아 있습니다.",
       });
     } finally {
       setChecking(false);
@@ -172,15 +172,16 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace, sessionExpired 
       } else if (error instanceof WorkspaceRequestError && error.status === 401) {
         setNotice({ kind: "login", message: signInMessage });
       } else if (error instanceof WorkspaceRequestError && error.status === 404) {
-        setNotice({ kind: "unavailable", message: "카드를 저장할 수 없어요. 작성한 내용은 이 화면에 남아 있어요." });
+        setNotice({ kind: "unavailable", message: "노트를 저장할 수 없습니다. 작성한 내용은 이 화면에 남아 있습니다." });
       } else if (error instanceof WorkspaceRequestError && (error.status === 400 || error.status === 403)) {
         const cardField = typeof error.fields?.title === "string" ? "title" :
           typeof error.fields?.content === "string" ? "content" : undefined;
         const linkError = Object.entries(error.fields ?? {}).find(([key, value]) =>
           /^links\.\d+\./.test(key) && typeof value === "string");
         const field = cardField ?? (linkError ? { linkIndex: Number(linkError[0].split(".")[1]) } : undefined);
+        const linksError = typeof error.fields?.links === "string" ? error.fields.links : undefined;
         const message = cardField ? String(error.fields?.[cardField]) :
-          String(linkError?.[1] ?? "변경사항을 저장하지 못했어요. 입력한 내용을 확인해 주세요.");
+          String(linkError?.[1] ?? linksError ?? "저장하지 못했습니다. 입력한 내용을 확인해 주세요.");
         setNotice({ kind: "input", message, field });
       } else {
         await verifySave("unknown", input);
@@ -250,7 +251,7 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace, sessionExpired 
       editingLocked={editingLocked}
       canSave={!busy && dirty && Boolean(title.trim()) && !needsReview && !deletion.blocksWrites}
       savePending={mutation.isPending || checking}
-      saveLabel={checking ? "저장 상태 확인 중…" : mutation.isPending ? "저장하는 중…" : "변경사항 저장"}
+      saveLabel={checking ? "저장 여부 확인 중" : mutation.isPending ? "저장 중" : "변경사항 저장"}
       leaveDialog={leaveDialog}
       onRequestLeave={requestLeave}
       onDiscard={discardChanges}
