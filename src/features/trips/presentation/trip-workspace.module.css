@@ -1,10 +1,11 @@
 .workspace {
   --workspace-gutter: 20px;
+  --floating-shadow: 0 4px 12px rgb(20 41 64 / 10%);
   --workspace-width: 720px;
 
   min-block-size: 100svh;
-  background: #f7f8f9;
-  color: #203f4c;
+  background: #fff;
+  color: #142940;
 }
 
 .workspace .frame {
@@ -14,7 +15,7 @@
 
 .toolbar {
   position: sticky;
-  z-index: 2;
+  z-index: 3;
   inset-block-start: 0;
   background: rgb(227 244 255 / 96%);
   color: #142940;
@@ -79,6 +80,23 @@
   line-height: 24px;
 }
 
+.periodControl {
+  min-block-size: 44px;
+  margin: -10px 0 -10px 12px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #1268c9;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.periodControl:disabled {
+  color: #596f87;
+  cursor: default;
+}
+
 .intro .settings {
   flex: none;
   color: #142940;
@@ -119,7 +137,7 @@
 }
 
 .notes {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 .heading {
@@ -149,7 +167,6 @@
   display: flex;
   margin-block-start: 24px;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
 }
 
@@ -161,9 +178,14 @@
 }
 
 .card {
-  align-items: start;
   border-block-end: 1px solid #dfeaf4;
   color: #142940;
+}
+
+.card[data-dragging] {
+  box-sizing: border-box;
+  block-size: var(--lift-height);
+  background: #f4faff;
 }
 
 .cardLink {
@@ -173,7 +195,7 @@
   min-block-size: 44px;
   gap: 4px;
   align-content: center;
-  padding: 10px 4px;
+  padding-block: 10px;
   border-radius: 8px;
   color: inherit;
   text-decoration: none;
@@ -233,21 +255,25 @@
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
-  gap: 22px;
+  column-gap: 32px;
   margin-top: 32px;
 }
 
 .columns > section {
   min-width: 0;
   margin: 0;
-  padding: 22px;
-  border: 1px solid #d4e3e8;
-  border-radius: 16px;
-  background: #fff;
+}
+
+.columns > section + section {
+  padding-inline-start: 32px;
+  border-inline-start: 1px solid #dfeaf4;
 }
 
 .panelHeading {
-  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
   font-size: 22px;
   line-height: 1.4;
 }
@@ -257,67 +283,19 @@
   outline-offset: 3px;
 }
 
-.notes .panelHeading {
-  margin-bottom: 18px;
+.returnDrop {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px dashed #8499a4;
+  border-radius: 12px;
+  background: #f1f7f9;
+  font-size: 14px;
+  font-weight: 700;
 }
 
-.panelHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-
-.scheduleTools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-
-.panelHeader .dragHint {
-  margin: 0;
-}
-
-.returnDrop,
-.dragHint {
-  display: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .columns .card:has(> span[draggable]) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding-inline-start: 4px;
-  }
-
-  .columns .card:has(> span[draggable]) .cardLink {
-    padding-inline-start: 4px;
-  }
-
-  .returnDrop {
-    display: block;
-    margin-top: 14px;
-    padding: 16px;
-    border: 1px dashed #8499a4;
-    border-radius: 12px;
-    background: #f1f7f9;
-    font-size: 14px;
-    font-weight: 700;
-  }
-
-  .returnDrop[data-drop-active] {
-    outline: 2px solid #225a78;
-    background: #e5f2f7;
-  }
-
-  .dragHint {
-    display: block;
-    margin: 16px 0 0;
-    color: #4b626c;
-    font-size: 13px;
-    line-height: 1.5;
-  }
+.returnDrop[data-drop-active] {
+  outline: 2px solid #1268c9;
+  background: #e4f3ff;
 }
 
 @media (max-width: 767px) {

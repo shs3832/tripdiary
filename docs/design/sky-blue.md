@@ -97,7 +97,7 @@ Figma의 `디자인` 페이지에 개별 화면을, `디자인 시스템` 페이
 
 ### 여행 화면 구성 요소 6개
 
-- `Trip/QuickAdd`는 56px 안에 한 줄 입력과 추가 행동을 둔다. 입력한 내용은 날짜가 없어도 노트에 남긴다.
+- `Trip/QuickAdd`는 탭 또는 제목 20px 아래에 배치한다. 한 줄일 때 44px인 입력란 아래에 12px를 띄우고 전체 너비의 44px ‘노트 추가’ 버튼을 둔다. 목록 위는 24px를 띄운다. [TD-25 간격 비교](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=176-1480)
 - `Trip/NoteCard/Default`와 `Trip/NoteCard/WithLink`는 링크 유무에 맞춰 고른다. 링크가 없으면 해당 줄도 생략한다.
 - `Navigation/Tabs/Schedule`은 모바일에서 일정이 선택된 예시다. `Trip/DayHeader` 아래에 `Trip/ScheduleCard`를 배치한다. 일정을 배정해도 원래 제목과 메모를 유지한다.
 
@@ -113,6 +113,12 @@ Figma의 `디자인` 페이지에 개별 화면을, `디자인 시스템` 페이
 
 좁은 화면에서는 여행 노트와 일정을 탭으로 전환한다. 1024px 이상에서는 노트와 일정을 좌우 35:65로 배치한다. 카드 이동, 기간 미정, 메뉴 동작은 [PC 여행 작업공간과 카드 이동](../desktop-workspace.md)을 따른다. 시안의 예시 사진과 문구만으로 새 기능을 추가하거나 기존 조작을 없애지 않는다.
 
+### TD-25 · 작업공간 카드 조작
+
+- [일정 순서 변경](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=176-1792)에서 핸들은 44×44px 영역 중앙에 둔다. 호버 배경은 `#EBF5FF`, 드래그 배경은 `#D4EBFF`이며 크기는 32×32px, 모서리 반경은 8px이다. PC는 핸들 배경과 본문 사이를, 모바일은 핸들과 더보기 터치 영역 사이를 12px 띄운다.
+- 같은 날짜에서 끌면 카드 한 장 높이의 빈칸이 목적지에 표시된다. 목록 밖에 놓거나 Esc를 누르면 취소한다. PC에서 다른 날짜로 이동할 때는 날짜 영역을 강조하고 해당 날짜의 끝에 추가한다.
+- [일정 메뉴](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=139-18621)와 [노트 메뉴](https://www.figma.com/design/6gpz2AmOnS88zmHxMp6TQ7/Trip-Diary?node-id=139-17597)는 너비 191px, 안쪽 여백 8px, 항목 높이 40px로 맞춘다. 드래그 카드와 메뉴에는 같은 그림자 `0 4px 12px rgb(20 41 64 / 10%)`를 쓴다.
+
 ## 기능 아이콘
 
 디자인 시스템의 ‘Phosphor · 아이콘 카탈로그’에는 여행과 지도, 날짜와 일정, 노트와 기록, 장소와 활동, 버튼과 탐색, 계정과 상태에 쓸 추천 아이콘 48개가 있다. 카드 아래의 영문 이름으로 공식 목록에서 같은 모양을 찾을 수 있다. [카탈로그 미리보기](paper-icons.png) · [Phosphor 전체 목록](https://phosphoricons.com/)
@@ -121,7 +127,7 @@ Figma의 `디자인` 페이지에 개별 화면을, `디자인 시스템` 페이
 - 아이콘 크기는 버튼·링크 16px, 탭·목록 20px, 단독 조작 24px을 기준으로 한다. 단독 버튼의 터치 영역은 44×44px 이상 확보하고 동작을 설명하는 이름을 붙인다.
 - 버튼 아이콘은 글자와 같은 색을 쓰고 8px 띄운다. 예를 들어 ‘새 여행 만들기’는 16px `plus` Bold와 네이비 `#142940`를 쓴다.
 - 최신 Paper 시안의 노트 탭과 작업공간 제목에는 `notebook` Fill을, 일정에는 `calendar-dots` Fill을 쓴다. 날짜 선택에는 `calendar-blank`, 여행지에는 `map-pin`, 여행 설정에는 `gear` Fill을 쓴다.
-- 카드 메뉴는 `dots-three` Bold, 이동 손잡이는 `dots-six-vertical` Bold, 참고 링크는 `link-simple` Bold를 쓴다. 달력의 월 이동은 `caret-left`와 `caret-right`, 카드의 위아래 이동은 `arrow-up`과 `arrow-down`을 쓴다. [아이콘 적용 예시](paper-icons-applied.png)
+- 카드 메뉴는 `dots-three` Bold, 이동 손잡이는 가로 두 줄(B안), 참고 링크는 `link-simple` Bold를 쓴다. 달력의 월 이동은 `caret-left`와 `caret-right`, 카드의 위아래 이동은 `arrow-up`과 `arrow-down`을 쓴다. [아이콘 적용 예시](paper-icons-applied.png)
 - 원본 SVG는 Phosphor Icons의 에셋이다. [원본 저장소](https://github.com/phosphor-icons/core) · [MIT 라이선스](phosphor-license.txt)
 
 ## 클레이 아이콘

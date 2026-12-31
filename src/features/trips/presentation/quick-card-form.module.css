@@ -5,45 +5,39 @@
 
 .entry {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) fit-content(48%);
-  align-items: center;
-  gap: 4px;
-  padding: 5px;
-  border: 1px solid #b3cde5;
-  border-radius: 14px;
-  background: #fff;
-}
-
-.entry:has(textarea:focus) {
-  outline: 2px solid #1268c9;
-  outline-offset: -2px;
-}
-
-.entry:has(textarea[aria-invalid="true"]) {
-  border-color: #b42333;
-  outline-offset: 2px;
-}
-
-.entry:has(textarea:read-only) {
-  background: #f1f5f9;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
 .entry textarea {
   box-sizing: border-box;
   inline-size: 100%;
-  min-inline-size: 0;
   min-block-size: 44px;
   max-block-size: 220px;
-  padding: 10px 8px 10px 10px;
+  padding: 9px 12px;
   resize: vertical;
   field-sizing: content;
-  border: 0;
-  outline: 0;
-  background: transparent;
+  border: 1px solid #b3cde5;
+  border-radius: 12px;
+  background: #fff;
   color: #142940;
   font: inherit;
   font-size: 16px;
   line-height: 24px;
+}
+
+.entry textarea:focus {
+  outline: 2px solid #1268c9;
+  outline-offset: -2px;
+}
+
+.entry textarea[aria-invalid="true"] {
+  border-color: #b42333;
+  outline-offset: 2px;
+}
+
+.entry textarea:read-only {
+  background: #f1f5f9;
 }
 
 .entry textarea::placeholder,
@@ -53,14 +47,8 @@
 }
 
 .entry .button {
-  min-inline-size: 72px;
   min-block-size: 44px;
   padding-inline: 8px;
-  border-radius: 10px;
-  font-size: 15px;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 .error {

@@ -1,4 +1,4 @@
-import { PaperButton } from "@/components/paper-button";
+import { PaperButton, PaperButtonIcon } from "@/components/paper-button";
 import type { QuickCardSubmission } from "../workspace-types";
 import styles from "./quick-card-form.module.css";
 import { TripSignInLink } from "./trip-sign-in-link";
@@ -41,8 +41,9 @@ export function QuickCardForm({
           <PaperButton className={styles.button} onClick={retryRefresh}>목록 다시 불러오기</PaperButton>
         ) : (
           <PaperButton type="submit" className={styles.button} disabled={!canSubmit || !title.trim()}
+            icon={<PaperButtonIcon name={submission.status === "retry-save" ? "retry" : "plus"} />}
             loading={Boolean(progressMessage)}>
-            {progressMessage ?? (submission.status === "retry-save" ? "다시 시도" : "추가")}
+            {progressMessage ?? (submission.status === "retry-save" ? "다시 시도" : "노트 추가")}
           </PaperButton>
         )}
       </div>

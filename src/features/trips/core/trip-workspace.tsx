@@ -97,6 +97,7 @@ export function TripWorkspace({ tripId }: { tripId: string }) {
   const notes = workspace?.cards.filter((card) => card.scheduledDate === null) ?? [];
   const drag = useWorkspaceCardDrag({
     version: workspace?.version ?? "",
+    page: navigation.schedule.page,
     enabled: Boolean(period) && canPlace && !workspaceActionOpen && scheduleNotice?.kind !== "verify",
     desktop,
     onMove: (card, date) => changeScheduledCard(card, date === null ? { kind: "return" } : { kind: "move", date }),

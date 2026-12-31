@@ -1,97 +1,136 @@
-import { type DragEvent, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import type { TripCard } from "@/types/trip";
 
-type OrderTarget = { cardId: string; edge: "before" | "after" };
-type DropTarget = { kind: "move"; date: string | null } | ({ kind: "reorder"; date: string } & OrderTarget);
-type Drag = { card: TripCard; version: string; target?: DropTarget };
+type DropTarget =
+  | { kind: "move"; date: string | null }
+  | { kind: "reorder"; beforeCardId: string | null };
 
-const cardType = "application/x-trip-diary-card";
+type Drag = { card: TripCard; target: DropTarget | null };
 
-function orderTarget(event: DragEvent<HTMLElement>, cards: TripCard[], draggedId: string): OrderTarget | null {
-  const list = event.currentTarget.querySelector("[data-scheduled-cards]");
-  if (!(event.target instanceof Node) || !list?.contains(event.target)) return null;
-  let lastCard: TripCard | undefined;
-  for (const [index, card] of cards.entries()) {
-    if (card.id === draggedId) continue;
-    const row = list.children.item(index);
-    if (!row) continue;
+function targetAt(x: number, y: number, card: TripCard, desktop: boolean): DropTarget | null {
+  const hit = document.elementFromPoint(x, y);
+  const zone = hit?.closest<HTMLElement>("[data-drop-date]");
+  if (!zone) return null;
+  const date = zone.dataset.dropDate || null;
+  if (date !== card.scheduledDate) return desktop ? { kind: "move", date } : null;
+
+  const list = hit?.closest("[data-scheduled-cards]");
+  if (!date || !list) return null;
+  // DOM order stays unchanged while CSS moves the gap. Ignore the lifted row.
+  for (const row of list.querySelectorAll<HTMLElement>("[data-card-id]")) {
+    const id = row.dataset.cardId;
+    if (!id || id === card.id) continue;
     const bounds = row.getBoundingClientRect();
-    if (event.clientY < bounds.top + bounds.height / 2) return { cardId: card.id, edge: "before" };
-    lastCard = card;
+    if (y < bounds.top + bounds.height / 2) {
+      return { kind: "reorder", beforeCardId: id };
+    }
   }
-  return lastCard ? { cardId: lastCard.id, edge: "after" } : null;
+  return { kind: "reorder", beforeCardId: null };
 }
 
-function sameTarget(previous: DropTarget | undefined, next: DropTarget) {
-  if (!previous || previous.date !== next.date || previous.kind !== next.kind) return false;
-  return previous.kind === "move" || (next.kind === "reorder" &&
-    previous.cardId === next.cardId && previous.edge === next.edge);
+function sameTarget(a: DropTarget | null, b: DropTarget | null) {
+  if (!a || !b) return a === b;
+  return a.kind === "move" ? b.kind === "move" && a.date === b.date
+    : b.kind === "reorder" && a.beforeCardId === b.beforeCardId;
 }
 
-export function useWorkspaceCardDrag({ version, enabled, desktop, onMove, onReorder }: {
+export function useWorkspaceCardDrag({ version, page, enabled, desktop, onMove, onReorder }: {
   version: string;
+  page: number;
   enabled: boolean;
   desktop: boolean;
   onMove: (card: TripCard, date: string | null) => void;
   onReorder: (card: TripCard, beforeCardId: string | null) => void;
 }) {
   const [drag, setDrag] = useState<Drag | null>(null);
-  const active = enabled && drag?.version === version ? drag : null;
-  const target = active?.target;
+  const cancel = useRef<(() => void) | null>(null);
+  // Changing pages can remove the handle before it receives lostpointercapture.
+  useEffect(() => () => cancel.current?.(), [version, page, enabled, desktop]);
 
-  function start(event: DragEvent<HTMLElement>, card: TripCard) {
-    if (!enabled || (!desktop && card.scheduledDate === null)) return;
-    event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData(cardType, card.id);
-    setDrag({ card, version });
+  function start(event: PointerEvent<HTMLElement>, card: TripCard) {
+    if (!enabled || !event.isPrimary || event.button !== 0 || cancel.current) return;
+    const handle: HTMLElement = event.currentTarget;
+    const row = handle.closest("li");
+    if (!row) return;
+    const { pointerId, clientX: startX, clientY: startY } = event;
+    const bounds = row.getBoundingClientRect();
+    const style = row.style;
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    let x = startX, y = startY;
+    let lifted = false;
+    let target: DropTarget | null = null;
+    let frame = 0;
+
+    function end() {
+      controller.abort();
+      cancelAnimationFrame(frame);
+      if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
+      if (lifted) {
+        for (const key of ["width", "height", "x", "y"]) style.removeProperty("--lift-" + key);
+      }
+      cancel.current = null;
+      setDrag(null);
+    }
+
+    function updateTarget() {
+      const next = targetAt(x, y, card, desktop);
+      if (!sameTarget(target, next)) {
+        target = next;
+        setDrag({ card, target });
+      }
+    }
+
+    function scroll() {
+      frame = 0;
+      const speed = y < 96 ? -10 : y > window.innerHeight - 48 ? 10 : 0;
+      if (!speed || y < 0 || y >= window.innerHeight) return;
+      const previous = window.scrollY;
+      window.scrollBy(0, speed);
+      if (window.scrollY !== previous) {
+        frame = requestAnimationFrame(scroll);
+      }
+    }
+
+    handle.setPointerCapture(pointerId);
+    cancel.current = end;
+    handle.addEventListener("pointermove", (move) => {
+      if (move.pointerId !== pointerId) return;
+      x = move.clientX;
+      y = move.clientY;
+      if (!lifted) {
+        if (Math.hypot(x - startX, y - startY) < 5) return;
+        lifted = true;
+        style.setProperty("--lift-width", bounds.width + "px");
+        style.setProperty("--lift-height", bounds.height + "px");
+        setDrag({ card, target: null });
+      }
+      style.setProperty("--lift-x", bounds.left + x - startX + "px");
+      style.setProperty("--lift-y", bounds.top + y - startY + "px");
+      updateTarget();
+      if (!frame) frame = requestAnimationFrame(scroll);
+    }, options);
+    handle.addEventListener("pointerup", (up) => {
+      if (up.pointerId !== pointerId) return;
+      const drop = lifted && targetAt(up.clientX, up.clientY, card, desktop);
+      end();
+      if (!drop) return;
+      if (drop.kind === "move") onMove(card, drop.date);
+      else onReorder(card, drop.beforeCardId);
+    }, options);
+    handle.addEventListener("lostpointercapture", end, options);
+    handle.addEventListener("pointercancel", end, options);
+    window.addEventListener("scroll", () => {
+      if (lifted) updateTarget();
+    }, options);
+    window.addEventListener("blur", end, options);
+    window.addEventListener("resize", end, options);
+    window.addEventListener("keydown", (key) => {
+      if (key.key === "Escape") end();
+    }, options);
   }
 
-  function end() {
-    setDrag(null);
-  }
-
-  function targetAt(event: DragEvent<HTMLElement>, card: TripCard, date: string | null, cards: TripCard[]): DropTarget | null {
-    if (card.scheduledDate !== date) return desktop ? { kind: "move", date } : null;
-    if (date === null) return null;
-    const order = orderTarget(event, cards, card.id);
-    return order && { kind: "reorder", date, ...order };
-  }
-
-  function clearTarget(date: string | null) {
-    setDrag((previous) => previous?.target?.date === date ? { ...previous, target: undefined } : previous);
-  }
-
-  function dropArea(date: string | null, cards: TripCard[] = []) {
-    return {
-      onDragOver(event: DragEvent<HTMLElement>) {
-        if (!active) return;
-        const next = targetAt(event, active.card, date, cards);
-        if (!next) {
-          if (target?.date === date) clearTarget(date);
-          return;
-        }
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "move";
-        if (!sameTarget(target, next)) setDrag({ ...active, target: next });
-      },
-      onDragLeave(event: DragEvent<HTMLElement>) {
-        if (!target || target.date !== date) return;
-        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
-        clearTarget(date);
-      },
-      onDrop(event: DragEvent<HTMLElement>) {
-        if (!active || event.dataTransfer.getData(cardType) !== active.card.id) return;
-        const next = targetAt(event, active.card, date, cards);
-        if (!next) return;
-        event.preventDefault();
-        end();
-        if (next.kind === "move") onMove(active.card, next.date);
-        else onReorder(active.card, next.edge === "before" ? next.cardId : null);
-      },
-    };
-  }
-
-  return { enabled, activeCard: active?.card, target, start, end, dropArea };
+  return { enabled, activeCard: drag?.card, target: drag?.target, start };
 }
 
 export type WorkspaceCardDrag = ReturnType<typeof useWorkspaceCardDrag>;

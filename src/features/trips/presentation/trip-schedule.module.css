@@ -64,20 +64,14 @@
   mask-image: url("/icons/phosphor/calendar-dots-fill.svg");
 }
 
-.note {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-}
-
 .cardActions {
   position: relative;
-  margin-inline-end: 4px;
+  margin-inline-end: 6px;
   -webkit-tap-highlight-color: transparent;
 }
 
 .cardActions[open] {
-  z-index: 1;
+  z-index: 2;
 }
 
 .cardActions summary {
@@ -118,21 +112,22 @@
   position: absolute;
   inset-inline-end: 0;
   inset-block-start: calc(100% + 4px);
-  inline-size: max-content;
-  min-inline-size: min(192px, calc(100vw - 48px));
-  max-inline-size: calc(100vw - 48px);
-  padding: 4px;
-  border: 1px solid #b3cde5;
+  inline-size: min(191px, calc(100vw - 48px));
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: 1px solid #b3cde5;
+  outline-offset: -1px;
+  box-shadow: var(--floating-shadow);
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 2px 0 2px #dfeaf4;
   color: #142940;
 }
 
 .cardActionMenu button {
   display: flex;
   inline-size: 100%;
-  min-block-size: 48px;
+  min-block-size: 40px;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
@@ -190,13 +185,7 @@
 }
 
 .schedule {
-  margin-top: 24px;
-}
-
-.scheduleActions {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
+  margin-top: 20px;
 }
 
 .day + .day {
@@ -277,6 +266,10 @@
 }
 
 .cards {
+  display: flex;
+  flex-direction: column;
+  --row-gap: 16px;
+  gap: var(--row-gap);
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
@@ -284,17 +277,20 @@
 
 .card {
   --card-title-center: 23px;
+  min-block-size: 80px;
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 8px;
+  box-sizing: border-box;
   margin-inline-start: 24px;
   color: #142940;
 }
 
-.card:not(:last-child) {
-  border-block-end: 1px solid #dfeaf4;
+.card:not([data-last])::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--row-gap) / -2);
+  block-size: 1px;
+  background: #dfeaf4;
+  content: "";
 }
 
 .timelineMarker {
@@ -317,9 +313,9 @@
   content: "";
 }
 
-.card:not(:last-child) .timelineMarker::after {
+.card:not([data-last]) .timelineMarker::after {
   position: absolute;
-  inset-block: 0 calc(-1 * var(--card-title-center));
+  inset-block: 0 calc(-1 * var(--card-title-center) - var(--row-gap));
   inset-inline-start: 5px;
   inline-size: 2px;
   background: #b3cde5;
@@ -345,10 +341,7 @@
 .cardControls {
   display: flex;
   align-items: center;
-}
-
-.desktopSchedule {
-  margin-top: 12px;
+  gap: 12px;
 }
 
 .desktopSchedule .empty {
@@ -356,76 +349,124 @@
   border-style: dashed;
 }
 
-.desktopSchedule .day {
-  padding: 12px 16px 16px;
-  border: 1px solid #dfeaf4;
-  border-radius: 12px;
-  background: #f4faff;
-}
-
 .desktopSchedule .day + .day {
-  margin-top: 12px;
+  margin-top: 24px;
 }
 
 .desktopSchedule .day[data-drop-active] {
+  border-radius: 12px;
   outline: 2px solid #1268c9;
   background: #e4f3ff;
 }
 
+.rowBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 6px;
+  padding-inline-start: 12px;
+}
+
+.rowBody:has(> .dragHandle) {
+  padding-inline-start: 6px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
 .dragHandle {
-  display: none;
+  display: grid;
+  grid-template: 1fr / 1fr;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  color: #596f87;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .desktopSchedule .card:has(> .dragHandle) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 4px;
-  }
-
-  .dragHandle {
-    display: grid;
-    width: 32px;
-    height: 44px;
-    place-items: center;
-    user-select: none;
-  }
-
-  .dragHandle[draggable="true"] {
-    cursor: grab;
-  }
-
-  .dragHandle[draggable="false"] {
-    opacity: 0.5;
-  }
-
-  .dragHandle::before {
-    width: 12px;
-    height: 18px;
-    background: radial-gradient(circle, #4b626c 1px, transparent 1.5px) 0 0 / 6px 6px;
-    content: "";
-  }
+.dragHandle[data-enabled="true"] {
+  cursor: grab;
+  touch-action: none;
 }
 
-.card[data-drop-edge]::before {
-  position: absolute;
-  inset-inline: 0;
-  z-index: 1;
-  height: 3px;
-  border-radius: 3px;
-  background: #1268c9;
-  pointer-events: none;
+.dragHandle[data-enabled="false"] {
+  opacity: 0.5;
+}
+
+.dragHandle::before,
+.dragHandle::after {
+  grid-area: 1 / 1;
   content: "";
 }
 
-.card[data-drop-edge="before"]::before {
-  inset-block-start: -2px;
+.dragHandle::before {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 8px;
 }
 
-.card[data-drop-edge="after"]::before {
-  inset-block-end: -2px;
+.dragHandle::after {
+  inline-size: 14px;
+  block-size: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translateY(-3px);
+  box-shadow: 0 6px currentColor;
 }
 
-.card:focus {
+@media (hover: hover) {
+  .dragHandle[data-enabled="true"]:hover {
+    color: #1268c9;
+  }
+
+  .dragHandle[data-enabled="true"]:hover::before {
+    background: #ebf5ff;
+  }
+}
+
+.dragHandle[data-enabled="true"]:active,
+[data-dragging] > .rowBody .dragHandle {
+  color: #1268c9;
+}
+
+[data-dragging] > .rowBody .dragHandle::before,
+.dragHandle[data-enabled="true"]:active::before {
+  background: #d4ebff;
+}
+
+[data-dragging] > .rowBody {
+  position: fixed;
+  z-index: 4;
+  left: clamp(4px, calc(var(--lift-x) + 24px), 100% - var(--lift-width) - 4px);
+  top: calc(var(--lift-y) + 16px);
+  inline-size: var(--lift-width);
+  block-size: var(--lift-height);
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #fff;
+  outline: 1px solid #6bb9f6;
+  outline-offset: -1px;
+  box-shadow: var(--floating-shadow);
+  pointer-events: none;
+}
+
+.card[data-dragging] {
+  block-size: var(--lift-height);
+}
+
+.card[data-placeholder]::before {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed #3b9ff9;
+  border-radius: 12px;
+  background: #eef8ff;
+  content: "";
+}
+
+.card[data-placeholder] .timelineMarker::before {
+  background: #1268c9;
+}
+
+.cards:not(:has([data-dragging])) .card:focus {
   outline: 2px solid #1268c9;
   outline-offset: 2px;
 }
@@ -451,16 +492,6 @@
 .scheduleFeedback a,
 .scheduleFeedback button {
   margin: 8px 8px 0 0;
-}
-
-.periodControl {
-  min-block-size: 44px;
-  padding-inline: 12px;
-  font-size: 14px;
-}
-
-.periodIcon {
-  mask-image: url("/icons/phosphor/calendar-blank-fill.svg");
 }
 
 .sheet {

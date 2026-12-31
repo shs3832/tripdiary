@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { PaperButton, PaperButtonIcon } from "@/components/paper-button";
+import { PaperButton } from "@/components/paper-button";
 import { PaperIllustration } from "@/components/paper-illustration";
 import type { TripCard } from "@/types/trip";
 import { daysPerPage, formatTripWeekday, tripDayPage, type TripDays } from "../trip-days";
@@ -8,6 +8,7 @@ import type { ScheduleFocus } from "../workspace-types";
 import { CardActions } from "./card-actions";
 import { TripSignInLink } from "./trip-sign-in-link";
 import { DaysPagination } from "./days-pagination";
+import { schedulePreview } from "./schedule-preview";
 import { TripCardPreview } from "./trip-card-preview";
 import styles from "./trip-schedule.module.css";
 import type { WorkspaceCardDrag } from "./use-workspace-card-drag";
@@ -58,21 +59,16 @@ export function TripSchedule({
   const visiblePage = Math.min(page, Math.ceil(period.count / daysPerPage) - 1);
   return (
     <div className={`${styles.schedule} ${desktop ? styles.desktopSchedule : ""}`}>
-      {!desktop && <div className={styles.scheduleActions}>
-        <PaperButton variant="secondary" className={styles.periodControl} ref={periodAction}
-          disabled={actionsDisabled || savingPlacement} onClick={(event) => onOpenPeriod(event.currentTarget)}>
-          <PaperButtonIcon className={styles.periodIcon} />
-          여행 기간 변경
-        </PaperButton>
-      </div>}
       <DaysPagination count={period.count} page={visiblePage} disabled={savingPlacement} onChange={onPageChange} />
       {tripDayPage(period, visiblePage).map((day) => {
         const dayCards = cards.filter(({ scheduledDate }) => scheduledDate === day.date);
+        const preview = drag.target?.kind === "reorder" && drag.activeCard?.scheduledDate === day.date
+          ? schedulePreview(dayCards, drag.activeCard.id, drag.target.beforeCardId) : null;
         const weekday = formatTripWeekday(day.date, desktop ? "long" : "short");
         return (
           <section key={day.date} className={styles.day} aria-labelledby={`day-${day.date}`}
             data-drop-active={drag.target?.kind === "move" && drag.target.date === day.date || undefined}
-            {...drag.dropArea(day.date, dayCards)}>
+            data-drop-date={day.date}>
             <div className={styles.dayHeading}>
               <DayHeading id={`day-${day.date}`} tabIndex={-1}
                 ref={focusTarget && "date" in focusTarget && focusTarget.date === day.date ? originalDay : undefined}>
@@ -84,38 +80,45 @@ export function TripSchedule({
             {dayCards.length ? (
               <ul className={styles.cards} role="list" data-scheduled-cards>
                 {dayCards.map((card, index) => {
+                  const position = preview?.get(card.id) ?? index;
+                  const dragging = drag.activeCard?.id === card.id;
                   const content = <TripCardPreview card={card} scheduled />;
                   const handle = !actionsDisabled && (desktop || dayCards.length > 1) && (
-                    <span className={styles.dragHandle} draggable={drag.enabled} aria-hidden="true"
-                      onDragStart={(event) => drag.start(event, card)} onDragEnd={drag.end} />
+                    <span className={styles.dragHandle} data-enabled={drag.enabled} aria-hidden="true"
+                      onPointerDown={(event) => drag.start(event, card)} />
                   );
                   return (
                     <li key={card.id} className={styles.card} tabIndex={-1}
-                      data-drop-edge={drag.target?.kind === "reorder" && drag.target.cardId === card.id ? drag.target.edge : undefined}
+                      data-card-id={card.id} data-dragging={dragging || undefined}
+                      data-last={position === dayCards.length - 1 || undefined}
+                      data-placeholder={dragging && preview ? true : undefined}
+                      style={preview ? { order: position } : undefined}
                       ref={focusTarget && "cardId" in focusTarget && focusTarget.cardId === card.id ? movedCard : undefined}>
                       <span className={styles.timelineMarker} aria-hidden="true" />
-                      {desktop && handle}
-                      {editCard ? (
-                        <Link className={styles.cardContent} href={`${editCard.tripHref}/cards/${encodeURIComponent(card.id)}/edit`}
-                          onNavigate={() => editCard.onOpen(card)}>
-                          {content}
-                        </Link>
-                      ) : <div className={styles.cardContent}>{content}</div>}
-                      {!actionsDisabled && (
-                        <div className={styles.cardControls}>
-                          {!desktop && handle}
-                          <CardActions title={card.title} onDelete={onDeleteCard && ((trigger) => onDeleteCard(card, trigger))} actions={[
-                            { label: "날짜 변경", iconClassName: styles.moveDateIcon,
-                              disabled: savingPlacement, onSelect: (trigger) => onMoveCard(card, trigger) },
-                            { label: "노트로 이동", iconClassName: styles.returnToNotesIcon,
-                              disabled: !canReorder, onSelect: () => onReturnCard(card) },
-                            { label: "위로 이동", iconClassName: styles.moveUpIcon, disabled: !canReorder || index === 0,
-                              onSelect: () => onReorderCard(card, dayCards[index - 1].id) },
-                            { label: "아래로 이동", iconClassName: styles.moveDownIcon, disabled: !canReorder || index === dayCards.length - 1,
-                              onSelect: () => onReorderCard(card, dayCards[index + 2]?.id ?? null) },
-                          ]} />
-                        </div>
-                      )}
+                      <div className={styles.rowBody}>
+                        {desktop && handle}
+                        {editCard ? (
+                          <Link className={styles.cardContent} href={`${editCard.tripHref}/cards/${encodeURIComponent(card.id)}/edit`}
+                            onNavigate={() => editCard.onOpen(card)}>
+                            {content}
+                          </Link>
+                        ) : <div className={styles.cardContent}>{content}</div>}
+                        {!actionsDisabled && (
+                          <div className={styles.cardControls}>
+                            {!desktop && handle}
+                            <CardActions title={card.title} onDelete={onDeleteCard && ((trigger) => onDeleteCard(card, trigger))} actions={[
+                              { label: "날짜 변경", iconClassName: styles.moveDateIcon,
+                                disabled: savingPlacement, onSelect: (trigger) => onMoveCard(card, trigger) },
+                              { label: "노트로 이동", iconClassName: styles.returnToNotesIcon,
+                                disabled: !canReorder, onSelect: () => onReturnCard(card) },
+                              { label: "위로 이동", iconClassName: styles.moveUpIcon, disabled: !canReorder || index === 0,
+                                onSelect: () => onReorderCard(card, dayCards[index - 1].id) },
+                              { label: "아래로 이동", iconClassName: styles.moveDownIcon, disabled: !canReorder || index === dayCards.length - 1,
+                                onSelect: () => onReorderCard(card, dayCards[index + 2]?.id ?? null) },
+                            ]} />
+                          </div>
+                        )}
+                      </div>
                     </li>
                   );
                 })}

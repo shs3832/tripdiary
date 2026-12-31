@@ -100,6 +100,12 @@ export function TripWorkspaceView({
               <p>
                 {trip.destination && <>{trip.destination} · </>}
                 {formatTripPeriod(trip.startDate, trip.endDate)}
+                {hasPeriod && (
+                  <button type="button" className={noteStyles.periodControl} aria-label="여행 기간 변경"
+                    disabled={!actions.canPlace} onClick={(event) => actions.onOpenPeriod(event.currentTarget)}>
+                    기간 변경
+                  </button>
+                )}
               </p>
             )}
           </div>
@@ -146,7 +152,10 @@ export function TripWorkspaceView({
               <section className={noteStyles.notes} id="notes-panel" role={desktop ? undefined : "tabpanel"}
                 aria-labelledby={desktop ? "trip-notes-title" : "notes-tab"} hidden={!desktop && tabs.selected !== "notes"}>
                 <h2 id="trip-notes-title" className={desktop ? noteStyles.panelHeading : noteStyles.heading}
-                  ref={notesHeadingRef} tabIndex={desktop ? -1 : undefined}>여행 노트</h2>
+                  ref={notesHeadingRef} tabIndex={desktop ? -1 : undefined}>
+                  {desktop && <span className={`${scheduleStyles.tabIcon} ${scheduleStyles.notesTabIcon}`} aria-hidden="true" />}
+                  여행 노트
+                </h2>
                 {quickCardForm}
                 {notes.length > 0 && (
                   <div className={noteStyles.listHeading}>
@@ -161,29 +170,32 @@ export function TripWorkspaceView({
                   <ul className={noteStyles.list} role="list">
                     {notes.map((note) => {
                       const content = <TripCardPreview card={note} />;
-                      return <li className={`${noteStyles.card} ${scheduleStyles.note}`} key={note.id}>
-                        {dropZones && (
-                          <span className={scheduleStyles.dragHandle} draggable={drag.enabled} aria-hidden="true"
-                            onDragStart={(event) => drag.start(event, note)} onDragEnd={drag.end} />
-                        )}
-                        {actions.canOpenEditor ? (
-                          <Link
-                            className={noteStyles.cardLink}
-                            href={`${tripHref}/cards/${encodeURIComponent(note.id)}/edit`}
-                            aria-label={note.title}
-                            onNavigate={() => actions.onOpenEditor(note.id)}
-                          >
-                            {content}
-                          </Link>
-                        ) : <div className={noteStyles.cardLink}>{content}</div>}
-                        {actions.canPlace && (
-                          <CardActions title={note.title}
-                            onDelete={onDelete && ((trigger) => onDelete(note, trigger))}
-                            actions={[
-                              { label: "일정에 추가", iconClassName: scheduleStyles.placementIcon,
-                                onSelect: (trigger) => actions.onPlace(note, trigger) },
-                            ]} />
-                        )}
+                      return <li className={noteStyles.card} key={note.id}
+                        data-dragging={drag.activeCard?.id === note.id || undefined}>
+                        <div className={scheduleStyles.rowBody}>
+                          {dropZones && (
+                            <span className={scheduleStyles.dragHandle} data-enabled={drag.enabled} aria-hidden="true"
+                              onPointerDown={(event) => drag.start(event, note)} />
+                          )}
+                          {actions.canOpenEditor ? (
+                            <Link
+                              className={noteStyles.cardLink}
+                              href={`${tripHref}/cards/${encodeURIComponent(note.id)}/edit`}
+                              aria-label={note.title}
+                              onNavigate={() => actions.onOpenEditor(note.id)}
+                            >
+                              {content}
+                            </Link>
+                          ) : <div className={noteStyles.cardLink}>{content}</div>}
+                          {actions.canPlace && (
+                            <CardActions title={note.title}
+                              onDelete={onDelete && ((trigger) => onDelete(note, trigger))}
+                              actions={[
+                                { label: "일정에 추가", iconClassName: scheduleStyles.placementIcon,
+                                  onSelect: (trigger) => actions.onPlace(note, trigger) },
+                              ]} />
+                          )}
+                        </div>
                       </li>;
                     })}
                   </ul>
@@ -195,25 +207,16 @@ export function TripWorkspaceView({
                 )}
                 {dropZones && drag.activeCard && drag.activeCard.scheduledDate !== null && (
                   <div className={noteStyles.returnDrop} data-drop-active={drag.target?.kind === "move" && drag.target.date === null || undefined}
-                    {...drag.dropArea(null)}>여기로 끌어 노트로 이동</div>
+                    data-drop-date="">여기로 끌어 노트로 이동</div>
                 )}
               </section>
               <section id="schedule-panel" role={desktop ? undefined : "tabpanel"}
                 aria-labelledby={desktop ? "trip-schedule-title" : "schedule-tab"} hidden={!desktop && tabs.selected !== "schedule"}>
                 {desktop && (
-                  <div className={noteStyles.panelHeader}>
-                    <h2 id="trip-schedule-title" className={noteStyles.panelHeading} ref={scheduleHeadingRef} tabIndex={-1}>날짜별 일정</h2>
-                    {hasPeriod && (
-                      <div className={noteStyles.scheduleTools}>
-                        {drag.activeCard && <p className={noteStyles.dragHint}>끌어서 날짜와 순서를 변경할 수 있습니다.</p>}
-                        <PaperButton variant="secondary" className={scheduleStyles.periodControl} disabled={!actions.canPlace}
-                          onClick={(event) => actions.onOpenPeriod(event.currentTarget)}>
-                          <PaperButtonIcon className={scheduleStyles.periodIcon} />
-                          여행 기간 변경
-                        </PaperButton>
-                      </div>
-                    )}
-                  </div>
+                  <h2 id="trip-schedule-title" className={noteStyles.panelHeading} ref={scheduleHeadingRef} tabIndex={-1}>
+                    <span className={`${scheduleStyles.tabIcon} ${scheduleStyles.scheduleTabIcon}`} aria-hidden="true" />
+                    날짜별 일정
+                  </h2>
                 )}
                 {schedule}
               </section>
