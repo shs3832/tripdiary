@@ -124,6 +124,29 @@
   padding-block: 28px 48px;
 }
 
+@media (width < 1024px) {
+  .plainBanner {
+    border-block-end: 1px solid #e4edf5;
+    background: #fff;
+  }
+
+  .plainBanner::before {
+    display: none;
+  }
+
+  .plainBanner .heading {
+    padding-block: 4px 16px;
+  }
+
+  .plainBanner .heading h1 {
+    letter-spacing: -0.035em;
+  }
+
+  .plainBanner + .content {
+    padding-block-start: 20px;
+  }
+}
+
 @media (min-width: 1024px) {
   .banner {
     --stationery: url("/paper/stationery-desktop.svg");

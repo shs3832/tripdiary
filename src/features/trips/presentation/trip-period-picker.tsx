@@ -21,8 +21,8 @@ function dateValue(year: number, month: number, day: number) {
   return [String(year).padStart(4, "0"), String(month).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
 }
 
-function displayDate(value: string) {
-  return value ? value.replaceAll("-", ".") : "날짜 선택";
+function displayDate(value: string, compact: boolean) {
+  return value ? value.replaceAll("-", ".") : compact ? "—" : "날짜 선택";
 }
 
 export function TripPeriodPicker({
@@ -31,6 +31,7 @@ export function TripPeriodPicker({
   currentPeriod,
   onCancel,
   onConfirm,
+  headingLabel,
   backLabel = "새 여행 만들기",
   confirmLabel = "날짜 선택 완료",
   confirmButtonRef,
@@ -46,6 +47,7 @@ export function TripPeriodPicker({
   currentPeriod?: TripPeriod | null;
   onCancel: () => void;
   onConfirm: (period: TripPeriod | null) => void;
+  headingLabel?: string;
   backLabel?: string;
   confirmLabel?: string;
   confirmButtonRef?: RefObject<HTMLButtonElement | null>;
@@ -121,18 +123,18 @@ export function TripPeriodPicker({
   const logout = renderLogout?.(isEditing ? hasChanges : Boolean(startDate));
   const title = (
     <>
-      <h1 ref={heading} tabIndex={-1}>{isEditing ? "여행 기간 변경" : "여행 기간 설정"}</h1>
-      <p className={isPaper ? undefined : styles.intro}>여행 시작일과 종료일을 선택해 주세요.</p>
+      <h1 ref={heading} tabIndex={-1}>{headingLabel ?? (isEditing ? "여행 기간 변경" : "여행 기간 설정")}</h1>
+      <p className={isPaper ? paperPeriod.instructions : styles.intro}>여행 시작일과 종료일을 선택해 주세요.</p>
     </>
   );
   const calendar = (
     <>
       <div className={pickerStyles.dateFields} aria-label="여행 기간" role="group">
         <button type="button" aria-pressed={active === "start"} disabled={datesDisabled} onClick={() => chooseField("start")}>
-          <span>시작일</span><strong>{displayDate(startDate)}</strong>
+          <span>시작일</span><strong>{displayDate(startDate, isPaper)}</strong>
         </button>
         <button type="button" aria-pressed={active === "end"} disabled={datesDisabled || !startDate} onClick={() => chooseField("end")}>
-          <span>종료일</span><strong>{displayDate(endDate)}</strong>
+          <span>종료일</span><strong>{displayDate(endDate, isPaper)}</strong>
         </button>
       </div>
 
@@ -153,10 +155,14 @@ export function TripPeriodPicker({
           const day = index + 1;
           const date = dateValue(year, monthIndex + 1, day);
           const isBoundary = date === startDate || date === endDate;
+          const weekday = (firstWeekday + index) % 7;
+          const inRange = canConfirm && date >= startDate && date <= endDate;
           return (
             <button type="button" key={date} aria-label={`${year}년 ${monthIndex + 1}월 ${day}일`}
               aria-pressed={isBoundary} disabled={datesDisabled || (active === "end" && date < startDate)}
               className={date > startDate && date < endDate ? pickerStyles.inPeriod : undefined}
+              data-range-before={inRange && date > startDate && day > 1 && weekday > 0 || undefined}
+              data-range-after={inRange && date < endDate && day < lastDay && weekday < 6 || undefined}
               onClick={() => selectDate(date)}>{day}</button>
           );
         })}
@@ -177,7 +183,7 @@ export function TripPeriodPicker({
       <div className={isPaper ? paperPeriod.periodContent : `${styles.content} ${styles.periodContent}`}>
         <div className={pickerStyles.periodBody}>
           {isPaper ? (
-            <PaperTripHeader back={back} logout={logout}>{title}</PaperTripHeader>
+            <PaperTripHeader back={back} logout={logout} plainOnMobile>{title}</PaperTripHeader>
           ) : (
             <>
               <header className={`${tripStyles.header} ${tripStyles.actionHeader}`}>{back}{logout}</header>

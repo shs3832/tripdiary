@@ -34,10 +34,10 @@ type PaperTextFieldProps = Omit<ComponentPropsWithRef<"input">, "onChange" | "de
 
 export function PaperTextField({
   id, label, value, required, hint, error, leadingIcon, className, onChange,
-  "aria-invalid": invalid, "aria-describedby": describedBy, ...props
+  "aria-invalid": invalid, "aria-describedby": describedBy, "aria-required": ariaRequired, ...props
 }: PaperTextFieldProps) {
   return (
-    <Field id={id} label={label} required={required} hint={hint} error={error}>
+    <Field id={id} label={label} required={required || ariaRequired === true || ariaRequired === "true"} hint={hint} error={error}>
       <div className={styles.control}>
         <input
           {...props}
@@ -45,6 +45,7 @@ export function PaperTextField({
           className={`${styles.surface} ${styles.input} ${leadingIcon ? styles.withIcon : ""} ${className ?? ""}`}
           required={required}
           value={value}
+          aria-required={ariaRequired}
           aria-invalid={error ? true : invalid}
           aria-describedby={descriptionIds({ id, hint, error }, describedBy)}
           onChange={(event) => onChange(event.target.value)}

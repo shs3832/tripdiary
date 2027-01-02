@@ -78,13 +78,6 @@
   border-color: #a12626;
 }
 
-.destinationIcon {
-  inline-size: 100%;
-  block-size: 100%;
-  background: currentColor;
-  mask: url("/icons/phosphor/map-pin-fill.svg") center / contain no-repeat;
-}
-
 .paperDateButton {
   display: flex;
   align-items: center;
@@ -110,6 +103,7 @@
 }
 
 .paperCalendarIcon,
+.paperDesktopCalendar,
 .paperDateCaret {
   inline-size: 16px;
   block-size: 16px;
@@ -121,11 +115,56 @@
 }
 
 .paperCalendarIcon {
+  mask-image: url("/trip-creation/calendar.svg");
+}
+
+.paperDesktopCalendar {
   mask-image: url("/icons/phosphor/calendar-blank-fill.svg");
 }
 
 .paperDateCaret {
   mask-image: url("/icons/phosphor/caret-right-bold.svg");
+}
+
+.paperDesktopDate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paperDateFields {
+  display: none;
+}
+
+@media (width < 1024px) {
+  .paperDateButton.paperDateButton {
+    padding: 0;
+  }
+
+  .paperDesktopDate,
+  .paperDateCaret {
+    display: none;
+  }
+
+  .paperDateFields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    text-align: start;
+  }
+
+  .paperDateFields > span {
+    display: flex;
+    min-block-size: 50px;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .paperDateFields > span + span {
+    border-inline-start: 1px solid #b3cde5;
+  }
 }
 
 .dateButton {

@@ -12,6 +12,10 @@
   line-height: 20px;
 }
 
+.label > span {
+  color: #b42333;
+}
+
 .control {
   position: relative;
   min-inline-size: 0;

@@ -50,30 +50,26 @@
   gap: 8px;
 }
 
-.impact {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-block-start: 16px;
-  padding: 12px;
-  border-radius: 12px;
-  background: #fff4eb;
-  color: #596f87;
-  font-size: 14px;
-  line-height: 20px;
+@media (width < 1024px) {
+  .dialog {
+    inline-size: min(calc(100% - 36px), 354px);
+    box-shadow: 0 12px 32px rgb(20 41 64 / 14%);
+    overflow-wrap: anywhere;
+  }
+
+  .dialog h2 {
+    font-size: 20px;
+    letter-spacing: -0.025em;
+  }
+
+  .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.impact strong {
-  color: #b42333;
-  font-weight: 600;
-}
-
-.impact p {
-  margin: 4px 0 0;
-}
-
-.warningIcon {
-  margin-block-start: 2px;
-  color: #b42333;
-  mask-image: url("/icons/phosphor/warning-circle-fill.svg");
+@media (350px <= width < 1024px) {
+  .actions.stackedActions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 }

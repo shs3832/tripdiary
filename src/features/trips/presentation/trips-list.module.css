@@ -128,7 +128,7 @@
 }
 
 @media (hover: hover) {
-  .tripCard:hover h2 {
+  .tripCard:hover :is(h2, h3) {
     color: #1268c9;
   }
 }
@@ -169,7 +169,7 @@
   word-break: keep-all;
 }
 
-.tripInfo h2 {
+.tripInfo :is(h2, h3) {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
@@ -225,6 +225,179 @@
   padding-block: 32px clamp(56px, 24svh, 216px);
   text-align: center;
   word-break: keep-all;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.coverDestination,
+.otherTripsTitle {
+  display: none;
+}
+
+.emptyPageTitle {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (width < 1024px) {
+  .page::before {
+    block-size: 314px;
+    background:
+      var(--stationery) center top / min(100%, 720px) auto no-repeat,
+      linear-gradient(#e3f3ff, #fbfdff);
+  }
+
+  .page:has(.empty)::before {
+    background: none;
+  }
+
+  .page:has(.empty) .header {
+    background: #fff;
+  }
+
+  .headerContent button {
+    padding-inline: 0;
+    border-color: transparent;
+    background: transparent;
+    color: #596f87;
+    font-weight: 500;
+  }
+
+  .content {
+    padding-block-start: 18px;
+    padding-block-end: 20px;
+  }
+
+  .tripLayout {
+    gap: 24px;
+    margin-block-start: 20px;
+  }
+
+  .otherTripsTitle {
+    display: block;
+    margin: 0 0 16px;
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .tripList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 0;
+    border: 0;
+  }
+
+  .tripList li + li {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .tripCard:not(.featured) {
+    block-size: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    align-items: stretch;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid #d9e7f3;
+    background: #fff;
+  }
+
+  .tripCard:not(.featured) .cover {
+    aspect-ratio: 7 / 4;
+    border-radius: 0;
+  }
+
+  .tripCard:not(.featured) .cover img {
+    inline-size: 58px;
+  }
+
+  .tripCard:not(.featured) .tripInfo {
+    padding: 12px;
+  }
+
+  .tripCard:not(.featured) .tripInfo h3 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .tripCard:not(.featured) .chevron,
+  .tripInfo .destination {
+    display: none;
+  }
+
+  .featured {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    isolation: isolate;
+    padding: 8px 8px 16px;
+    border: 1px solid #d9e7f3;
+    background: linear-gradient(#fff, #f8fcff);
+    box-shadow: 0 9px 26px rgb(32 73 112 / 9%);
+  }
+
+  .featured .cover {
+    position: relative;
+    aspect-ratio: 14 / 9;
+    border-radius: 14px;
+  }
+
+  .featured .tripInfo {
+    padding-inline-start: 4px;
+  }
+
+  .featured .chevron {
+    justify-self: center;
+    background-color: #1268c9;
+  }
+
+  .coverDestination {
+    position: absolute;
+    inset: 12px auto auto 12px;
+    display: flex;
+    max-inline-size: calc(100% - 48px);
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .coverDestination .pin {
+    inline-size: 16px;
+    block-size: 16px;
+    background-color: #1268c9;
+  }
+
+  .empty {
+    flex: none;
+    gap: 12px;
+    padding-block: 72px 24px;
+  }
+
+  .emptyPageTitle {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    clip-path: none;
+    font-size: 28px;
+    line-height: 36px;
+  }
 }
 
 @media (min-width: 1024px) {

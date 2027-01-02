@@ -13,8 +13,8 @@ type WorkspaceFlow =
   | { step: "date"; card: TripCard; workspace: Workspace };
 
 export function placementMessage(day: number, firstPlacement: boolean, verified: boolean) {
-  if (verified) return `DAY ${day}로 이동한 노트를 확인했습니다.`;
-  return firstPlacement ? `DAY ${day} 일정에 추가했습니다.` : `DAY ${day}로 날짜를 변경했습니다.`;
+  if (verified) return `${day}일차로 이동한 노트를 확인했습니다.`;
+  return firstPlacement ? `${day}일차 일정에 추가했습니다.` : `${day}일차로 날짜를 변경했습니다.`;
 }
 
 export function useWorkspaceFlow(

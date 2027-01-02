@@ -85,6 +85,46 @@
   word-break: keep-all;
 }
 
+@media (width < 1024px) {
+  .page {
+    padding: 24px;
+    background: linear-gradient(180deg, #d0eaff, #f8fbff);
+  }
+
+  .page::before,
+  .diary {
+    display: none;
+  }
+
+  .content {
+    inline-size: min(100%, 328px);
+  }
+
+  .content h1 {
+    margin: 0;
+  }
+
+  .content h1 img {
+    inline-size: clamp(172px, 49vw, 200px);
+  }
+
+  .tagline {
+    color: inherit;
+    font-size: 17px;
+    font-weight: 570;
+    letter-spacing: -0.025em;
+  }
+
+  .googleButton {
+    min-block-size: 52px;
+    margin-block-start: 24px;
+    padding-inline: 16px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgb(13 43 45 / 10%);
+    font: 600 15px / 20px var(--font-pretendard), sans-serif;
+  }
+}
+
 @media (min-width: 1024px) {
   .page {
     --stationery: url("/paper/stationery-desktop.svg");

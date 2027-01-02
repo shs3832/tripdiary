@@ -4,11 +4,10 @@ import type { TripPeriod } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
 import styles from "./trip-form.module.css";
 
-export function TripPeriodField({ ref, period, label, emptyLabel, error, onChoose, children }: {
+export function TripPeriodField({ ref, period, label, error, onChoose, children }: {
   ref?: Ref<HTMLButtonElement>;
   period: TripPeriod | null;
   label: string;
-  emptyLabel: string;
   error?: string;
   onChoose: () => void;
   children?: ReactNode;
@@ -26,9 +25,19 @@ export function TripPeriodField({ ref, period, label, emptyLabel, error, onChoos
         aria-labelledby={`${labelId} ${valueId}`}
         aria-describedby={error ? errorId : undefined}
         onClick={onChoose}>
-        <span className={styles.paperCalendarIcon} aria-hidden="true" />
         <span id={valueId} className={styles.paperDateValue}>
-          {period ? formatTripPeriod(period.startDate, period.endDate) : emptyLabel}
+          <span className={styles.paperDesktopDate}>
+            <span className={styles.paperDesktopCalendar} aria-hidden="true" />
+            {period ? formatTripPeriod(period.startDate, period.endDate) : "기간 선택"}
+          </span>
+          <span className={styles.paperDateFields}>
+            <span><span className={styles.paperCalendarIcon} aria-hidden="true" />
+              {period ? <time dateTime={period.startDate}>{period.startDate.replaceAll("-", ".")}</time> : "시작일"}
+            </span>
+            <span><span className={styles.paperCalendarIcon} aria-hidden="true" />
+              {period ? <time dateTime={period.endDate}>{period.endDate.replaceAll("-", ".")}</time> : "종료일"}
+            </span>
+          </span>
         </span>
         <span className={styles.paperDateCaret} aria-hidden="true" />
       </button>

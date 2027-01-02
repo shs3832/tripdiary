@@ -6,6 +6,7 @@ import { PaperIllustration } from "@/components/paper-illustration";
 import { PaperPageState } from "@/components/paper-page-state";
 import { PaperWordmark } from "@/components/paper-wordmark";
 import type { TripCard, TripSummary } from "@/types/trip";
+import { formatTripSchedulePeriod } from "../trip-days";
 import { formatTripPeriod } from "../trip-summary";
 import type { WorkspaceTab } from "../workspace-types";
 import { CardActions } from "./card-actions";
@@ -82,7 +83,19 @@ export function TripWorkspaceView({
             </Link>
           </div>
           <div className={noteStyles.headerActions}>
-            {!desktop && settings}
+            {!desktop && settings && (
+              <details className={noteStyles.tripMenu} onKeyDown={(event) => {
+                if (event.key !== "Escape" || !event.currentTarget.open) return;
+                event.preventDefault();
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }}>
+                <summary aria-label="여행 메뉴">
+                  <PaperButtonIcon className={noteStyles.tripMenuIcon} />
+                </summary>
+                <div className={noteStyles.tripMenuItems}>{settings}</div>
+              </details>
+            )}
             {logout}
           </div>
         </div>
@@ -97,16 +110,18 @@ export function TripWorkspaceView({
           <div className={noteStyles.tripIdentity}>
             <h1>{trip?.title ?? "여행 노트"}</h1>
             {trip && (
-              <p>
-                {trip.destination && <>{trip.destination} · </>}
-                {formatTripPeriod(trip.startDate, trip.endDate)}
+              <div className={noteStyles.tripMeta}>
+                <span>
+                  {desktop && trip.destination && <>{trip.destination} · </>}
+                  {desktop ? formatTripPeriod(trip.startDate, trip.endDate) : formatTripSchedulePeriod(trip.startDate, trip.endDate)}
+                </span>
                 {hasPeriod && (
                   <button type="button" className={noteStyles.periodControl} aria-label="여행 기간 변경"
                     disabled={!actions.canPlace} onClick={(event) => actions.onOpenPeriod(event.currentTarget)}>
                     기간 변경
                   </button>
                 )}
-              </p>
+              </div>
             )}
           </div>
           {desktop && settings}
@@ -138,14 +153,12 @@ export function TripWorkspaceView({
               <button type="button" role="tab" id="notes-tab" ref={notesTabRef} aria-controls="notes-panel"
                 aria-selected={tabs.selected === "notes"} tabIndex={tabs.selected === "notes" ? 0 : -1}
                 onKeyDown={tabs.onKeyDown} onClick={() => tabs.onChange("notes")}>
-                <span className={`${scheduleStyles.tabIcon} ${scheduleStyles.notesTabIcon}`} aria-hidden="true" />
-                여행 노트
+                <span className={scheduleStyles.tabLabel}>여행 노트</span>
               </button>
               <button type="button" role="tab" id="schedule-tab" ref={scheduleTabRef} aria-controls="schedule-panel"
                 aria-selected={tabs.selected === "schedule"} tabIndex={tabs.selected === "schedule" ? 0 : -1}
                 onKeyDown={tabs.onKeyDown} onClick={() => tabs.onChange("schedule")}>
-                <span className={`${scheduleStyles.tabIcon} ${scheduleStyles.scheduleTabIcon}`} aria-hidden="true" />
-                일정
+                <span className={scheduleStyles.tabLabel}>일정</span>
               </button>
             </div>}
             <div className={desktop ? noteStyles.columns : undefined} inert={signingOut}>
@@ -160,7 +173,7 @@ export function TripWorkspaceView({
                 {notes.length > 0 && (
                   <div className={noteStyles.listHeading}>
                     <h3>날짜 미정</h3>
-                    <span>{notes.length}개</span>
+                    {desktop && <span>{notes.length}개</span>}
                   </div>
                 )}
                 {placementNotice && (
@@ -201,7 +214,10 @@ export function TripWorkspaceView({
                   </ul>
                 ) : !notesAwaitingRefresh && (
                   <div className={noteStyles.empty}>
-                    <span className={noteStyles.emptyIcon} aria-hidden="true" />
+                    {desktop ? <span className={noteStyles.emptyIcon} aria-hidden="true" /> : (
+                      <Image className={noteStyles.emptyIllustration}
+                        src="/paper/illustrations/no-notes.png" width={176} height={128} alt="" />
+                    )}
                     <strong>{hasScheduledNotes ? "모든 노트를 일정에 추가했습니다." : "아직 작성한 노트가 없습니다."}</strong>
                   </div>
                 )}

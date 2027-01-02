@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef } from "react";
 import { PaperButton } from "@/components/paper-button";
 import paperDialog from "@/components/paper-dialog.module.css";
 import type { TripDeletionState } from "../trip-deletion";
-import { TripDeleteWarning } from "./trip-delete-warning";
+import { deletionTitle } from "./trip-delete-warning";
 import { TripSignInLink } from "./trip-sign-in-link";
 import styles from "./trip-delete-dialog.module.css";
 
@@ -45,15 +45,17 @@ export function TripDeleteDialog({ state, hasDraft, onCancel, onConfirm, onRetry
       aria-labelledby={titleId} aria-describedby={descriptionId}
       onCancel={(event) => { event.preventDefault(); cancel(); }}>
       <h2 id={titleId} ref={heading} tabIndex={-1}>
-        {state.kind === "unavailable" ? "여행을 열 수 없습니다" : "여행을 삭제하시겠습니까?"}
+        {preview ? deletionTitle(preview.title) :
+          state.kind === "unavailable" ? "여행을 열 수 없습니다" : "여행 삭제"}
       </h2>
       <div id={descriptionId}>
         {preview && (
           <>
-            <TripDeleteWarning title={preview.title}>
-              <strong>{preview.cardCount > 0 ? `노트 ${preview.cardCount}개와 링크가 함께 삭제됩니다.` : "함께 삭제되는 노트가 없습니다."}</strong>
-              <p>삭제한 여행은 복구할 수 없습니다.</p>
-            </TripDeleteWarning>
+            <p className={paperDialog.context}>
+              {preview.cardCount > 0
+                ? `노트 ${preview.cardCount}개와 링크도 삭제되며 복구할 수 없습니다.`
+                : "삭제한 여행은 복구할 수 없습니다."}
+            </p>
             {hasDraft && <p className={styles.notice}>저장하지 않은 내용도 사라집니다.</p>}
           </>
         )}

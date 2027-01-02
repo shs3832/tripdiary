@@ -28,16 +28,23 @@
 }
 
 .tabs button[aria-selected="true"] {
-  color: #1268c9;
+  color: #142940;
 }
 
-.tabs button[aria-selected="true"]::after {
+.tabLabel {
+  position: relative;
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+}
+
+.tabs button[aria-selected="true"] .tabLabel::after {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: -1px;
-  block-size: 3px;
-  border-radius: 2px;
-  background: #3b9ff9;
+  inset-block-end: -9px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: currentColor;
   content: "";
 }
 
@@ -583,12 +590,31 @@
 }
 
 .selectedCard {
-  margin: 4px 0 20px;
+  margin: 4px 0 16px;
   font-size: 16px;
   font-weight: 700;
   line-height: 24px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.selectedCard:has(+ .currentPlacement) {
+  margin-block-end: 4px;
+}
+
+.currentPlacement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 16px;
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.placementCalendarIcon {
+  mask-image: url("/trip-creation/calendar.svg");
 }
 
 .placementForm {
@@ -652,23 +678,141 @@
 }
 
 .dateOptionNumber {
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: #e4f3ff;
   color: #1268c9;
-  white-space: nowrap;
-}
-
-.currentDate {
-  color: #596f87;
   font-size: 12px;
+  line-height: 16px;
   white-space: nowrap;
-}
-
-.dateOption:has(.currentDate) {
-  background: #f4faff;
 }
 
 .dateOption:has(input:checked) {
   border-color: #1268c9;
   background: #f4faff;
+}
+
+@media (width < 1024px) {
+  .sheet {
+    --sheet-inline-padding: 22px;
+    inline-size: 100%;
+  }
+
+  .sheetTop {
+    padding-block-start: 10px;
+  }
+
+  .dateOption {
+    min-block-size: 52px;
+    gap: 10px;
+  }
+
+  .dateOption input[type="radio"] {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+
+  .cardActions {
+    margin-inline-end: 0;
+  }
+
+  .cardActions summary {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+
+  .cardActionMenu button {
+    font-size: 14px;
+  }
+
+  .schedule .day {
+    border: 1px solid #dae9f5;
+    border-radius: 17px;
+  }
+
+  .schedule .day + .day {
+    margin-block-start: 16px;
+    padding-block-start: 0;
+    border-block-start: 1px solid #dae9f5;
+  }
+
+  .dayHeading {
+    min-block-size: 50px;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border-block-end: 1px solid #e8f0f7;
+    border-radius: 16px 16px 0 0;
+    background: linear-gradient(100deg, #eaf6ff, #f7fbff);
+  }
+
+  .dayHeading :is(h2, h3) {
+    gap: 8px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .dayLabel {
+    padding: 3px 8px;
+    border: 1px solid #dfeaf4;
+    background: #fff;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .schedule .empty {
+    margin: 0;
+    padding: 12px;
+    border: 0;
+    background: transparent;
+    color: #596f87;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .cards {
+    --row-gap: 8px;
+    margin: 0;
+    padding: 6px 8px 8px 12px;
+  }
+
+  .card {
+    --card-title-center: 19px;
+    min-block-size: 0;
+    margin-inline-start: 18px;
+  }
+
+  .card > .rowBody {
+    padding-inline-start: 0;
+  }
+
+  .cardContent {
+    padding-block: 6px;
+  }
+
+  .timelineMarker {
+    inset-inline-start: -18px;
+  }
+
+  .timelineMarker::before {
+    inset-block-start: -3px;
+    inline-size: 7px;
+    block-size: 7px;
+  }
+
+  .card:not([data-last]) .timelineMarker::after {
+    inset-inline-start: 4px;
+    inline-size: 1px;
+  }
+
+  .cardControls {
+    gap: 0;
+    margin-block-start: 2px;
+  }
+
+  .cardControls .dragHandle {
+    inline-size: 26px;
+    block-size: 32px;
+  }
 }
 
 .dateOption:has(input:focus-visible) {

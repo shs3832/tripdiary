@@ -21,7 +21,7 @@ export function LoginView({ status, onLogin, callbackNotice }: {
   return (
     <main className={styles.page}>
       <div className={styles.content}>
-        <Image className={styles.diary} src="/paper/clay-diary.png" alt="" width={180} height={180} preload />
+        <Image className={styles.diary} src="/paper/clay-diary.png" alt="" width={180} height={180} />
         <h1><PaperWordmark variant="login" /></h1>
         <p className={styles.tagline}>여행 계획과 기록을 한 권에</p>
         <button className={styles.googleButton} type="button" onClick={onLogin} disabled={isPending} aria-busy={isPending || undefined}>

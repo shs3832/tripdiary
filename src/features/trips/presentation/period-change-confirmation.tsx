@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef } from "react";
 import { PaperButton } from "@/components/paper-button";
 import paperDialog from "@/components/paper-dialog.module.css";
-import type { TripDates } from "@/types/trip";
-import { formatTripPeriod } from "../trip-summary";
+import type { TripDates, TripSummary } from "@/types/trip";
+import { formatTripSchedulePeriod } from "../trip-days";
 import styles from "./period-change-confirmation.module.css";
 
-export function PeriodChangeConfirmation({ period, count, busy, confirmLabel = "기간 변경", onCancel, onConfirm }: {
+export function PeriodChangeConfirmation({ previous, period, count, busy, confirmLabel = "기간 변경", onCancel, onConfirm }: {
+  previous: Pick<TripSummary, "startDate" | "endDate"> | null;
   period: TripDates;
   count: number;
   confirmLabel?: string;
@@ -34,11 +35,13 @@ export function PeriodChangeConfirmation({ period, count, busy, confirmLabel = "
     <dialog ref={dialog} className={paperDialog.dialog} aria-labelledby={titleId} aria-describedby={descriptionId}
       onCancel={(event) => { event.preventDefault(); cancel(); }}>
       <h2 id={titleId}>여행 기간을 변경하시겠습니까?</h2>
-      <p className={paperDialog.context}>{formatTripPeriod(period.startDate, period.endDate)}</p>
-      <p id={descriptionId} className={styles.impact}>
-        {period.startDate ? "변경된 기간에 포함되지 않는 " : "날짜가 지정된 "}
-        <strong>일정 {count}개</strong>는 여행 노트로 이동합니다.
-      </p>
+      <div id={descriptionId}>
+        <dl className={styles.periods}>
+          <div><dt>기존</dt><dd>{formatTripSchedulePeriod(previous?.startDate ?? null, previous?.endDate ?? null)}</dd></div>
+          <div><dt>변경</dt><dd><strong>{formatTripSchedulePeriod(period.startDate, period.endDate)}</strong></dd></div>
+        </dl>
+        {count > 0 && <p className={styles.impact}><strong>일정 {count}개</strong>가 여행 노트로 이동합니다.</p>}
+      </div>
       <div className={paperDialog.actions}>
         <PaperButton variant="secondary" disabled={busy} onClick={cancel}>취소</PaperButton>
         <PaperButton disabled={busy} loading={busy} onClick={onConfirm}>

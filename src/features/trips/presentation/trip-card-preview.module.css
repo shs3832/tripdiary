@@ -40,6 +40,17 @@ a:hover > :is(.noteTitle, .cardTitle) {
   white-space: pre-wrap;
 }
 
+@media (width < 1024px) {
+  .noteDescription {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .noteTitle ~ .linkCount {
+    color: #596f87;
+  }
+}
+
 .cardTitle {
   font-size: 18px;
   line-height: 26px;

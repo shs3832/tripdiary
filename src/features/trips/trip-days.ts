@@ -2,6 +2,7 @@ import type { TripSummary } from "@/types/trip";
 
 const dayMs = 86_400_000;
 const dayLabel = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "UTC" });
+const shortDayLabel = new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", timeZone: "UTC" });
 const weekdays = {
   short: new Intl.DateTimeFormat("ko-KR", { weekday: "short", timeZone: "UTC" }),
   long: new Intl.DateTimeFormat("ko-KR", { weekday: "long", timeZone: "UTC" }),
@@ -15,6 +16,17 @@ export function formatTripWeekday(date: string, format: keyof typeof weekdays) {
   return weekdays[format].format(Date.parse(`${date}T00:00:00Z`));
 }
 
+export function formatTripDay(date: string) {
+  return dayLabel.format(Date.parse(`${date}T00:00:00Z`));
+}
+
+export function formatTripSchedulePeriod(startDate: string | null, endDate: string | null) {
+  if (!startDate || !endDate) return "날짜 미정";
+  const format = (date: string) =>
+    `${shortDayLabel.format(Date.parse(`${date}T00:00:00Z`))} (${formatTripWeekday(date, "short")})`;
+  return startDate === endDate ? format(startDate) : `${format(startDate)} – ${format(endDate)}`;
+}
+
 export function tripDays({ startDate, endDate }: Pick<TripSummary, "startDate" | "endDate">): TripDays | null {
   if (!startDate || !endDate) return null;
   const start = Date.parse(`${startDate}T00:00:00Z`);
@@ -26,13 +38,6 @@ export function tripDays({ startDate, endDate }: Pick<TripSummary, "startDate" |
 export function tripDayNumber(period: TripDays, date: string): number | null {
   const number = (Date.parse(`${date}T00:00:00Z`) - period.start) / dayMs + 1;
   return number >= 1 && number <= period.count ? number : null;
-}
-
-export function tripCardDayLabel(trip: Pick<TripSummary, "startDate" | "endDate">, date: string | null) {
-  if (!date) return "날짜 미정";
-  const period = tripDays(trip);
-  const number = period ? tripDayNumber(period, date) : null;
-  return number === null ? date : `DAY ${number} · ${dayLabel.format(Date.parse(`${date}T00:00:00Z`))}`;
 }
 
 export function tripDayPage(period: TripDays, page: number) {

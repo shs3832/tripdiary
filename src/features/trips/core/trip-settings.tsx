@@ -179,7 +179,7 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onD
   if (choosing) {
     return (
       <TripPeriodPicker appearance="paper"
-        period={period} backLabel="여행 설정" allowClear={false} disabled={busy}
+        period={period} backLabel="여행 설정" headingLabel="여행 기간 변경" allowClear={false} disabled={busy}
         renderLogout={logout} onCancel={() => setChoosing(false)}
         onConfirm={(next) => { setPeriod(next); setChoosing(false); }} />
     );
@@ -203,7 +203,7 @@ export function TripSettings({ initial, hasQuickDraft, onClose, onSignedOut, onD
           onCancel={dismissDeletion} onConfirm={deletion.confirm} onRetry={deletion.retry} onExit={deletion.exitUnavailable} />
       )}
       {review && (
-        <PeriodChangeConfirmation period={review.dates} count={review.count} busy={busy}
+        <PeriodChangeConfirmation previous={trip} period={review.dates} count={review.count} busy={busy}
           confirmLabel="변경사항 저장" onCancel={() => setReview(null)} onConfirm={submit} />
       )}
     </>

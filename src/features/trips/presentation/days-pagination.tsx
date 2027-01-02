@@ -14,7 +14,7 @@ export function DaysPagination({ count, page, disabled, onChange }: {
         <PaperButtonIcon className={styles.previousDatesIcon} />
         이전 날짜
       </PaperButton>
-      <span>DAY {page * daysPerPage + 1}–{Math.min((page + 1) * daysPerPage, count)}</span>
+      <span>{page * daysPerPage + 1}–{Math.min((page + 1) * daysPerPage, count)}일차</span>
       <PaperButton variant="secondary" className={styles.paginationButton}
         disabled={disabled || page>= pageCount - 1} onClick={() => onChange(page + 1)}>
         다음 날짜

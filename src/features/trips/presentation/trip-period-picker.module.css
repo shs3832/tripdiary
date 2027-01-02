@@ -291,3 +291,145 @@
     border-block-start: 1px solid #b3cde5;
   }
 }
+
+@media (width < 1024px) {
+  .instructions,
+  .periodSummary {
+    display: none;
+  }
+
+  .calendarContent {
+    padding-block-start: 16px;
+  }
+
+  .dateFields {
+    gap: 0;
+    border: 1px solid #b3cde5;
+    border-radius: 12px;
+  }
+
+  .dateFields button {
+    min-block-size: 60px;
+    gap: 2px;
+    border: 0;
+    border-radius: 11px 0 0 11px;
+  }
+
+  .dateFields button + button {
+    border-inline-start: 1px solid #dfeaf4;
+    border-radius: 0 11px 11px 0;
+  }
+
+  .dateFields button[aria-pressed="true"] {
+    background: #edf7ff;
+  }
+
+  .dateFields button:disabled:not([aria-pressed="true"]) {
+    background: #fff;
+  }
+
+  .dateFields span {
+    font-size: 13px;
+  }
+
+  .dateFields strong {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .monthHeader {
+    margin-block-start: 16px;
+  }
+
+  .monthHeader p {
+    font-size: 19px;
+  }
+
+  .previousMonthIcon,
+  .nextMonthIcon {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+
+  .calendar {
+    row-gap: 0;
+  }
+
+  .weekday {
+    font-size: 13px;
+    line-height: 24px;
+  }
+
+  .calendar button {
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .calendar button::before {
+    z-index: -2;
+    inset: 4px 0;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .calendar button:is([data-range-before], [data-range-after])::before {
+    background: #e4f3ff;
+  }
+
+  .calendar button[aria-pressed="true"]:not([data-range-before], [data-range-after])::before {
+    background: transparent;
+  }
+
+  .calendar button.inPeriod:not([data-range-before], [data-range-after])::before {
+    inset: 4px 0;
+    inline-size: min(100%, 36px);
+    margin-inline: auto;
+    border-radius: 50%;
+    background: #e4f3ff;
+  }
+
+  .calendar button[data-range-after]:not([data-range-before])::before {
+    border-radius: 18px 0 0 18px;
+  }
+
+  .calendar button[data-range-before]:not([data-range-after])::before {
+    border-radius: 0 18px 18px 0;
+  }
+
+  .calendar button[aria-pressed="true"][data-range-after]::before {
+    inset-inline-start: 50%;
+    border-radius: 0;
+  }
+
+  .calendar button[aria-pressed="true"][data-range-before]::before {
+    inset-inline-end: 50%;
+    border-radius: 0;
+  }
+
+  .calendar button[aria-pressed="true"]::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    inline-size: min(100%, 36px);
+    block-size: 36px;
+    margin: auto;
+    border-radius: 50%;
+    background: #83cbff;
+    content: "";
+  }
+
+  .periodActions {
+    margin-block-start: auto;
+    padding-block-start: 8px;
+  }
+
+  .clearDates {
+    grid-row: 2;
+    text-decoration: none;
+  }
+}

@@ -37,6 +37,7 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
   const tripId = workspace.trip.id;
   const mutation = useCardPlacementMutation(tripId);
   const { period, version } = selection;
+  const originalDay = period && originalDate ? tripDayNumber(period, originalDate) : null;
   const visiblePage = period ? Math.min(page, Math.ceil(period.count / daysPerPage) - 1) : 0;
   const days = period ? tripDayPage(period, visiblePage) : [];
   const selectedDay = period && selected && selected !== originalDate ? tripDayNumber(period, selected) : null;
@@ -149,6 +150,7 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
       dialog={dialog}
       cardTitle={card.title}
       originalDate={originalDate}
+      originalDay={originalDay}
       days={days}
       dayCount={period?.count ?? 0}
       page={visiblePage}
@@ -158,7 +160,7 @@ export function PlacementDialog({ workspace, card, onClose, onPlaced }: {
       needsVerification={Boolean(notice?.verify)}
       busy={busy}
       confirmLabel={checking ? "이동 결과 확인 중" :
-        mutation.isPending ? "저장 중" : (moving ? "날짜 변경" : "일정에 추가")}
+        mutation.isPending ? "저장 중" : moving ? "저장" : "추가"}
       onClose={closeDialog}
       onPageChange={setPage}
       onSelectDate={(date) => { setSelected(date); setNotice(null); }}

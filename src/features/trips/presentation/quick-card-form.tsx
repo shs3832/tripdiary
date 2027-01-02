@@ -25,18 +25,19 @@ export function QuickCardForm({
       event.preventDefault();
       void addCard();
     }}>
-      <label className="visually-hidden" htmlFor="note-title">노트 제목</label>
+      <label className={styles.label} htmlFor="note-title">이번 여행에서 하고 싶은 것은?</label>
       <div className={styles.entry}>
         <textarea
           id="note-title"
           rows={1}
           value={title}
-          placeholder="예: 차탄 해변 산책"
+          placeholder="예: 김녕 해변 산책"
           aria-describedby={hasTitleError ? "note-error" : undefined}
           aria-invalid={hasTitleError || undefined}
           readOnly={!canSubmit || (submission.status === "retry-save" && submission.lockEdits)}
           onChange={(event) => changeTitle(event.target.value)}
         />
+        {hasTitleError && error && <p className={styles.error} id="note-error" role="alert">{error.message}</p>}
         {submission.status === "retry-refresh" ? (
           <PaperButton className={styles.button} onClick={retryRefresh}>목록 다시 불러오기</PaperButton>
         ) : (
@@ -48,7 +49,7 @@ export function QuickCardForm({
         )}
       </div>
       <span className="visually-hidden" role="status">{progressMessage}</span>
-      {error && (
+      {error && !hasTitleError && (
         <div className={styles.error}>
           <p id="note-error" role="alert">{error.message}</p>
           {"signIn" in error && error.signIn && (

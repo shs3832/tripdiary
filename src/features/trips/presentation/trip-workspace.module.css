@@ -73,11 +73,62 @@
   line-height: 36px;
 }
 
-.tripIdentity p {
+.tripMeta {
   margin: 8px 0 0;
   color: #596f87;
   font-size: 15px;
   line-height: 24px;
+}
+
+.tripMenu {
+  position: relative;
+}
+
+.tripMenu summary {
+  display: grid;
+  inline-size: 44px;
+  block-size: 44px;
+  box-sizing: border-box;
+  place-items: center;
+  border: 1px solid #dfeaf4;
+  border-radius: 12px;
+  background: #f5fbff;
+  color: #596f87;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tripMenu summary::-webkit-details-marker {
+  display: none;
+}
+
+.tripMenu summary:focus-visible {
+  outline: 2px solid #1268c9;
+  outline-offset: 2px;
+}
+
+.tripMenuIcon {
+  mask-image: url("/icons/phosphor/dots-three-bold.svg");
+}
+
+.tripMenuItems {
+  position: absolute;
+  inset: calc(100% + 4px) 0 auto auto;
+  display: grid;
+  min-inline-size: 150px;
+  padding: 6px;
+  border: 1px solid #dfeaf4;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--floating-shadow);
+}
+
+.tripMenuItems .settings {
+  justify-content: start;
+}
+
+.tripMenuItems :is(.settings, .settingsLabel) {
+  display: inline-flex;
 }
 
 .periodControl {
@@ -308,7 +359,79 @@
     block-size: 24px;
   }
 
-  .headerActions .settingsLabel {
-    display: none;
+}
+
+@media (width < 1024px) {
+  .intro {
+    padding-block: 13px 17px;
+  }
+
+  .tripIdentity h1 {
+    font-size: 29px;
+    letter-spacing: -0.035em;
+  }
+
+  .tripMeta {
+    display: flex;
+    min-block-size: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .periodControl {
+    flex: none;
+    margin: 0;
+    padding-inline: 12px;
+    border: 1px solid #b3cde5;
+    border-radius: 12px;
+    background: #fff;
+    color: #142940;
+  }
+
+  .listHeading h3 {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .list {
+    display: grid;
+    gap: 12px;
+    border: 0;
+  }
+
+  .card {
+    padding: 12px;
+    border: 1px solid #dfeaf4;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .card > div {
+    padding-inline-start: 0;
+  }
+
+  .cardLink {
+    align-content: start;
+    padding-block: 0;
+  }
+
+  .empty {
+    min-block-size: 220px;
+    align-content: start;
+    gap: 10px;
+    margin-block-start: 32px;
+    padding: 20px 12px;
+    border: 1px solid #dfeaf4;
+    border-radius: 22px;
+    background: linear-gradient(136deg, #f8fcff, #ebf7ff);
+  }
+
+  .emptyIllustration {
+    inline-size: min(100%, 176px);
+    block-size: 128px;
+    object-fit: contain;
   }
 }

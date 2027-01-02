@@ -62,7 +62,7 @@ export function TripsListView(state: ListProps) {
         state.onCreate();
       }}
     >
-      <span>새 여행{featuredTrip ? <span className={styles.desktopCreateLabel}> 만들기</span> : " 만들기"}</span>
+      <span>새 여행<span className={styles.desktopCreateLabel}> 만들기</span></span>
     </PaperButtonLink>
   );
   const notices = (
@@ -81,8 +81,9 @@ export function TripsListView(state: ListProps) {
     return (
       <>
         {notices}
+        <h1 className={styles.emptyPageTitle}>내 여행</h1>
         <div className={styles.empty}>
-          <h1 className="visually-hidden">내 여행</h1>
+          <h2 className={styles.emptyTitle}>아직 만든 여행이 없습니다.</h2>
           <PaperIllustration name="no-trips" />
           {createLink}
         </div>
@@ -100,11 +101,14 @@ export function TripsListView(state: ListProps) {
       <div className={styles.tripLayout}>
         <TripCard trip={featuredTrip} featured />
         {remainingTrips.length > 0 && (
-          <ul className={styles.tripList} aria-label="다른 여행" role="list">
-            {remainingTrips.map((trip) => (
-              <li key={trip.id}><TripCard trip={trip} /></li>
-            ))}
-          </ul>
+          <section aria-labelledby="other-trips">
+            <h2 className={styles.otherTripsTitle} id="other-trips">다른 여행</h2>
+            <ul className={styles.tripList} role="list">
+              {remainingTrips.map((trip) => (
+                <li key={trip.id}><TripCard trip={trip} /></li>
+              ))}
+            </ul>
+          </section>
         )}
       </div>
     </>
@@ -112,6 +116,7 @@ export function TripsListView(state: ListProps) {
 }
 
 function TripCard({ trip, featured = false }: { trip: TripSummary; featured?: boolean }) {
+  const Title = featured ? "h2" : "h3";
   return (
     <Link
       href={`/trips/${encodeURIComponent(trip.id)}`}
@@ -120,9 +125,15 @@ function TripCard({ trip, featured = false }: { trip: TripSummary; featured?: bo
     >
       <span className={styles.cover}>
         <Image src="/paper/clay-diary.png" alt="" width={120} height={120} />
+        {featured && trip.destination && (
+          <span className={styles.coverDestination}>
+            <span className={styles.pin} aria-hidden="true" />
+            {trip.destination}
+          </span>
+        )}
       </span>
       <div className={styles.tripInfo}>
-        <h2>{trip.title}</h2>
+        <Title>{trip.title}</Title>
         {trip.destination && (
           <p className={styles.destination}>
             <span className={styles.pin} aria-hidden="true" />

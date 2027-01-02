@@ -16,7 +16,7 @@ export function PaperPageState({ message, loading, illustration, children }: {
       {loading ? (
         <>
           <div className={styles.skeleton} aria-hidden="true"><span /><span /><span /></div>
-          <p role="status">
+          <p className={styles.loadingStatus} role="status">
             <PaperSpinner />
             {message}
           </p>

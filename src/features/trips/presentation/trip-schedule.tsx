@@ -72,10 +72,10 @@ export function TripSchedule({
             <div className={styles.dayHeading}>
               <DayHeading id={`day-${day.date}`} tabIndex={-1}
                 ref={focusTarget && "date" in focusTarget && focusTarget.date === day.date ? originalDay : undefined}>
-                <span className={styles.dayLabel}>DAY {day.number}</span>
+                <span className={styles.dayLabel}>{day.number}일차</span>
                 <time dateTime={day.date}>{day.label} {desktop ? weekday : `(${weekday})`}</time>
               </DayHeading>
-              {dayCards.length > 0 && <span className={styles.dayCardCount}>{dayCards.length}개</span>}
+              {desktop && dayCards.length > 0 && <span className={styles.dayCardCount}>{dayCards.length}개</span>}
             </div>
             {dayCards.length ? (
               <ul className={styles.cards} role="list" data-scheduled-cards>

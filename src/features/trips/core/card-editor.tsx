@@ -9,7 +9,7 @@ import { saveCard, workspacePath, WorkspaceRequestError } from "../data/workspac
 import { reloadWorkspace, workspaceQuery } from "../data/workspace-query";
 import { CardEditorStatus, CardEditorView } from "../presentation/card-editor-view";
 import paperLayout from "../presentation/paper-trip-layout.module.css";
-import { tripCardDayLabel } from "../trip-days";
+import { tripDayNumber, tripDays } from "../trip-days";
 import type { CardEditBase, CardEditNotice, CardEditVerification } from "../workspace-types";
 import { LogoutButton } from "./logout-button";
 import { useLeaveTripSession } from "./trip-session";
@@ -107,6 +107,9 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace, sessionExpired 
     workspacePath(trip.id), fromWorkspace, dirty, busy, leaveDialog, deleteDialog,
   );
   const canDelete = !busy && !needsReview && !deletion.blocksWrites;
+  const period = tripDays(trip);
+  const scheduledDate = base.card.scheduledDate;
+  const scheduledDay = period && scheduledDate ? tripDayNumber(period, scheduledDate) : null;
 
   function finishDeletion(verifiedByRead: boolean) {
     setCardDeletionResult({ tripId: trip.id, verifiedByRead });
@@ -240,11 +243,13 @@ function CardEditForm({ initial, trip, backLabel, fromWorkspace, sessionExpired 
   return (
     <CardEditorView
       tripTitle={trip.title}
-      placementLabel={tripCardDayLabel(trip, base.card.scheduledDate)}
+      scheduledDate={scheduledDate}
+      scheduledDay={scheduledDay}
       backLabel={backLabel}
       title={title}
       content={content}
       links={links}
+      savedLinks={base.card.links}
       notice={notice}
       reviewRecreatesLink={reviewRecreatesLink}
       busy={busy}

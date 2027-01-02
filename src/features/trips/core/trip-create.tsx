@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { TripPeriod } from "@/types/trip";
+import { PaperConfirmDialog } from "@/components/paper-confirm-dialog";
 import { signInMessage } from "@/features/auth/data/auth-api";
 import { createTrip } from "../data/trips-api";
 import { workspacePath } from "../data/workspace-api";
@@ -21,6 +22,7 @@ export function TripCreate() {
   const pending = useRef<CreationRequest | null>(null);
   const submitting = useRef(false);
   const leaving = useRef(false);
+  const leaveDialog = useRef<HTMLDialogElement>(null);
   const [signingOut, setSigningOut] = useState(false);
   const busy = submission.status === "pending" || signingOut;
   const dirty = Boolean(title.trim() || destination.trim() || period);
@@ -40,8 +42,26 @@ export function TripCreate() {
     if (submission.status === "error" && submission.kind === "input") setSubmission({ status: "idle" });
   }
 
+  function canLeave() {
+    if (busy || submitting.current) return false;
+    if (!dirty) return true;
+    leaveDialog.current?.showModal();
+    return false;
+  }
+
+  function discard() {
+    leaving.current = true;
+    leaveDialog.current?.close();
+    router.push("/trips");
+  }
+
   async function submit() {
-    if (submitting.current || busy || !title.trim() || (submission.status === "error" && submission.kind === "check")) return;
+    if (submitting.current || busy || (submission.status === "error" && submission.kind === "check")) return;
+    if (!title.trim()) {
+      setSubmission({ status: "error", kind: "input", message: "여행 이름을 입력해 주세요.",
+        fields: { title: "여행 이름을 입력해 주세요." } });
+      return;
+    }
     const body = JSON.stringify({
       title: title.trim(),
       ...(destination.trim() ? { destination: destination.trim() } : {}),
@@ -75,17 +95,20 @@ export function TripCreate() {
     }
   }
 
-  return (
+  return <>
     <TripCreateView
       title={title} destination={destination} period={period} submission={submission} busy={busy}
       onTitle={(value) => { setTitle(value); clearInputError(); }}
       onDestination={(value) => { setDestination(value); clearInputError(); }}
       onPeriod={(value) => { setPeriod(value); clearInputError(); }}
       onSubmit={submit}
-      canLeave={() => !busy && !submitting.current && (!dirty || window.confirm("저장하지 않고 나가시겠습니까? 저장하지 않은 내용은 사라집니다."))}
+      canLeave={canLeave}
       logout={<LogoutButton disabled={busy} buttonClassName={layout.logoutButton}
-        confirmSignOut={() => !dirty || window.confirm("로그아웃하시겠습니까? 저장하지 않은 내용은 사라집니다.")}
+        hasDraft={dirty}
         onPendingChange={setSigningOut} onSignedOut={() => { leaving.current = true; }} />}
     />
-  );
+    <PaperConfirmDialog ref={leaveDialog} title="저장하지 않고 나가시겠습니까?"
+      description="저장하지 않은 내용은 사라집니다."
+      cancelLabel="계속 편집" cancelAutoFocus confirmLabel="저장하지 않고 나가기" onConfirm={discard} />
+  </>;
 }

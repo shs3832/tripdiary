@@ -183,7 +183,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
         period={initialPeriod ?? null}
         currentPeriod={currentPeriod}
         backLabel={fromCard ? "여행 노트" : "일정"}
-        confirmLabel={isEditing ? "이 기간으로 변경" : "이 기간으로 설정"}
+        confirmLabel={isEditing ? "기간 변경" : "날짜 선택 완료"}
         confirmButtonRef={confirmButton}
         busy={pending === "period"}
         disabled={pending === "logout"}
@@ -207,6 +207,7 @@ export function TripPeriodSetup({ tripId, cardId, initialPeriod, initialVersion,
       />
       {confirmation && (
         <PeriodChangeConfirmation
+          previous={currentPeriod ?? null}
           period={confirmation.period}
           count={confirmation.unassignmentCount}
           busy={pending === "period"}

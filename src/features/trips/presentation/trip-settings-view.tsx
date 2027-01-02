@@ -53,6 +53,7 @@ export function TripSettingsView({
         </button>
       }
       logout={logout}
+      plainOnMobile
       heading={<><h1 ref={heading} tabIndex={-1}>여행 설정</h1><p className={styles.savedTitle}>{savedTitle}</p></>}
     >
       <form className={styles.settings} aria-busy={busy}
@@ -60,9 +61,9 @@ export function TripSettingsView({
         <fieldset className={`${form.fields} ${styles.fields}`} disabled={disabled}>
           <PaperTextField id="trip-title" name="title" label="여행 이름"
             required value={title} onChange={onTitle} />
-          <PaperTextField id="trip-destination" name="destination" label="여행지 (선택)"
-            value={destination} leadingIcon={<span className={form.destinationIcon} />} onChange={onDestination} />
-          <TripPeriodField period={period} label="여행 기간 (선택)" emptyLabel="기간 선택" onChoose={onChoose}>
+          <PaperTextField id="trip-destination" name="destination" label="여행지"
+            value={destination} onChange={onDestination} />
+          <TripPeriodField period={period} label="여행 기간" onChoose={onChoose}>
             {period && <button className={styles.clear} type="button" onClick={onClear}>날짜 미정으로 변경</button>}
           </TripPeriodField>
         </fieldset>

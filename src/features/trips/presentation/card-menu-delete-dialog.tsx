@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { PaperButton } from "@/components/paper-button";
 import paperDialog from "@/components/paper-dialog.module.css";
 import type { CardDeleteState } from "../workspace-types";
-import { CardDeleteDetails } from "./trip-delete-warning";
+import { CardDeleteDetails, deletionTitle } from "./trip-delete-warning";
 import { TripSignInLink } from "./trip-sign-in-link";
 import styles from "./trip-delete-dialog.module.css";
 
@@ -33,10 +33,10 @@ export function CardMenuDeleteDialog({ title, state, onCancel, onConfirm, onVeri
     <dialog ref={dialog} className={paperDialog.dialog} aria-labelledby="delete-title" aria-describedby="delete-description"
       onCancel={(event) => { event.preventDefault(); onCancel(); }}>
       <h2 id="delete-title" ref={heading} tabIndex={-1}>
-        {state ? "노트 삭제" : "노트를 삭제하시겠습니까?"}
+        {state ? "노트 삭제" : deletionTitle(title)}
       </h2>
       <div id="delete-description">
-        {!state && <CardDeleteDetails title={title} />}
+        {!state && <CardDeleteDetails />}
         {busy && <p className={styles.notice} role="status">{state.kind === "deleting" ? "삭제 중" : "삭제 결과 확인 중"}</p>}
         {state?.kind === "review" && (
           <p className={styles.notice} role="alert">여행 정보가 변경됐습니다. 최신 노트 ‘{state.latest.card.title}’의 내용을 확인한 뒤 메뉴에서 다시 삭제해 주세요.</p>

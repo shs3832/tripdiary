@@ -64,7 +64,7 @@ export function LogoutButton({
       {hasDraft && (
         <PaperConfirmDialog ref={dialog} title="로그아웃하시겠습니까?"
           description="저장하지 않은 내용은 사라집니다."
-          cancelLabel="계속 편집" confirmLabel="저장하지 않고 로그아웃" onConfirm={submitSignOut} />
+          cancelLabel="계속 편집" confirmLabel="로그아웃" onConfirm={submitSignOut} />
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useRef } from "react";
-import { PaperButton, PaperIconButton } from "@/components/paper-button";
+import { PaperButton, PaperButtonIcon, PaperIconButton } from "@/components/paper-button";
 import paperDialog from "@/components/paper-dialog.module.css";
-import { formatTripWeekday, type tripDayPage } from "../trip-days";
+import { formatTripDay, formatTripWeekday, type tripDayPage } from "../trip-days";
 import { DaysPagination } from "./days-pagination";
 import { TripSignInLink } from "./trip-sign-in-link";
 import styles from "./trip-schedule.module.css";
@@ -10,6 +10,7 @@ type PlacementDialogViewProps = {
   dialog: RefObject<HTMLDialogElement | null>;
   cardTitle: string;
   originalDate: string | null;
+  originalDay: number | null;
   days: ReturnType<typeof tripDayPage>;
   dayCount: number;
   page: number;
@@ -27,10 +28,11 @@ type PlacementDialogViewProps = {
 };
 
 export function PlacementDialogView({
-  dialog, cardTitle, originalDate, days, dayCount, page, selected, selectedDay, notice, needsVerification, busy,
+  dialog, cardTitle, originalDate, originalDay, days, dayCount, page, selected, selectedDay, notice, needsVerification, busy,
   confirmLabel, onClose, onPageChange, onSelectDate, onConfirm, onVerify,
 }: PlacementDialogViewProps) {
   const moving = originalDate !== null;
+  const options = days.filter((day) => day.date !== originalDate);
   const confirmDisabled = !selectedDay || busy || notice?.blocked || needsVerification;
   const confirm = useRef<HTMLButtonElement>(null);
   const verify = useRef<HTMLButtonElement>(null);
@@ -59,21 +61,29 @@ export function PlacementDialogView({
           </header>
         </div>
         <div className={styles.placementBody}>
-          <p className={styles.placementCaption}>선택한 노트</p>
           <p className={styles.selectedCard}>{cardTitle}</p>
+          {originalDate && (
+            <p className={styles.currentPlacement}>
+              <PaperButtonIcon className={styles.placementCalendarIcon} />
+              {originalDay && <span>{originalDay}일차 ·</span>}
+              <time dateTime={originalDate}>{formatTripDay(originalDate)} ({formatTripWeekday(originalDate, "short")})</time>
+            </p>
+          )}
           {dayCount > 0 && (
             <fieldset className={styles.dateOptions} disabled={busy || notice?.blocked || needsVerification}>
-              <legend>{moving ? "옮길 날짜를 선택하세요." : "추가할 날짜를 선택하세요."}</legend>
+              <legend>{moving ? "옮길 날짜" : "배치할 날짜"}</legend>
               <DaysPagination count={dayCount} page={page} onChange={onPageChange} />
-              {days.map((day) => (
+              {options.length === 0 && <p className={styles.placementCaption}>
+                {dayCount === 1 ? "옮길 수 있는 날짜가 없습니다." : "이 페이지에 옮길 수 있는 날짜가 없습니다."}
+              </p>}
+              {options.map((day) => (
                 <label className={styles.dateOption} key={day.date}>
                   <input type="radio" name="placement-date" value={day.date} checked={selected === day.date}
-                    disabled={day.date === originalDate} onChange={() => onSelectDate(day.date)} />
+                    onChange={() => onSelectDate(day.date)} />
                   <span className={styles.dateOptionText}>
-                    <span className={styles.dateOptionNumber}>DAY {day.number}</span>
+                    <span className={styles.dateOptionNumber}>{day.number}일차</span>
                     <time dateTime={day.date}>{day.label} ({formatTripWeekday(day.date, "short")})</time>
                   </span>
-                  {day.date === originalDate && <small className={styles.currentDate}>현재 날짜</small>}
                 </label>
               ))}
             </fieldset>
@@ -81,7 +91,7 @@ export function PlacementDialogView({
         </div>
         <div className={styles.placementFooter}>
           {selectedDay && !days.some((day) => day.date === selected) && (
-            <p className={styles.placementCaption}>선택한 날짜 · DAY {selectedDay}</p>
+            <p className={styles.placementCaption}>선택한 날짜 · {selectedDay}일차</p>
           )}
           {notice && (
             <div className={styles.notice}>

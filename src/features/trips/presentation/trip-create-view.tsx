@@ -31,6 +31,7 @@ export function TripCreateShell({ children, logout, busy, canLeave }: {
         </Link>
       }
       logout={logout}
+      plainOnMobile
       heading={<h1>새 여행 만들기</h1>}
     >
       {children}
@@ -55,11 +56,16 @@ export function TripCreateView({
 }) {
   const [isChoosingPeriod, setIsChoosingPeriod] = useState(false);
   const dateButton = useRef<HTMLButtonElement>(null);
+  const titleField = useRef<HTMLInputElement>(null);
   const restoreDateFocus = useRef(false);
   const isPending = submission.status === "pending";
   const error = submission.status === "error" ? submission : null;
   const periodError = error?.fields?.startDate || error?.fields?.endDate;
   const isRetry = error?.kind === "retry";
+
+  useEffect(() => {
+    if (error?.fields?.title) titleField.current?.focus();
+  }, [error]);
 
   useEffect(() => {
     if (!isChoosingPeriod && restoreDateFocus.current) {
@@ -89,39 +95,38 @@ export function TripCreateView({
 
   return (
     <TripCreateShell busy={busy} logout={logout} canLeave={canLeave}>
-      <form className={styles.createForm} onSubmit={(event) => { event.preventDefault(); onSubmit(); }} aria-busy={isPending}>
+      <form className={styles.createForm} noValidate onSubmit={(event) => { event.preventDefault(); onSubmit(); }} aria-busy={isPending}>
         <fieldset className={styles.fields}
           disabled={busy || error?.kind === "retry" || error?.kind === "check" || error?.lockEdits}>
           <PaperTextField
+            ref={titleField}
             id="trip-title"
             name="title"
             label="여행 이름"
             required
             value={title}
-            placeholder="예: 제주 여행"
+            placeholder="예: 제주에서 천천히"
             error={error?.fields?.title}
             onChange={onTitle}
           />
           <PaperTextField
             id="trip-destination"
             name="destination"
-            label="여행지 (선택)"
+            label="여행지"
             value={destination}
-            placeholder="예: 제주도"
+            placeholder="예: 제주"
             error={error?.fields?.destination}
-            leadingIcon={<span className={styles.destinationIcon} />}
             onChange={onDestination}
           />
-          <TripPeriodField ref={dateButton} period={period} label="여행 기간 (선택)"
-            emptyLabel="기간 선택"
+          <TripPeriodField ref={dateButton} period={period} label="여행 기간"
             error={periodError} onChoose={() => setIsChoosingPeriod(true)} />
         </fieldset>
-        {error && <p className={styles.error} role="alert">{error.message}</p>}
-        {error?.kind === "login" && <TripSignInLink className={styles.loginLink} label="로그인 화면 열기" />}
+        {error && !error.fields?.title && !error.fields?.destination && !periodError && <p className={styles.error} role="alert">{error.message}</p>}
+        {error?.kind === "login" && <TripSignInLink className={styles.loginLink} />}
         <PaperButton type="submit"
           className={styles.createSubmit}
-          disabled={!title.trim() || busy || error?.kind === "check"} loading={isPending} icon={isRetry && <PaperButtonIcon name="retry" />}>
-          {isPending ? "저장 중" : isRetry ? "다시 시도" : "여행 만들기"}
+          disabled={busy || error?.kind === "check"} loading={isPending} icon={isRetry && <PaperButtonIcon name="retry" />}>
+          {isPending ? "여행 만드는 중…" : isRetry ? "다시 시도" : "여행 만들기"}
         </PaperButton>
       </form>
     </TripCreateShell>

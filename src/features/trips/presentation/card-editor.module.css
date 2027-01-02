@@ -1,5 +1,46 @@
-.context {
+.tripContext {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 20px;
+  padding-block-end: 16px;
+  border-block-end: 1px solid #dfeaf4;
   overflow-wrap: anywhere;
+}
+
+.contextCover {
+  display: grid;
+  inline-size: 52px;
+  block-size: 52px;
+  place-items: center;
+  border-radius: 10px;
+  background: #e4f3ff;
+}
+
+.tripContext strong {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.tripContext p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.contextDay {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #e4f3ff;
+  color: #1268c9;
+  font-size: 12px;
+  font-weight: 650;
 }
 
 .form {
@@ -55,7 +96,7 @@
   gap: 8px;
 }
 
-.linkActions a,
+.savedLinks a,
 .textAction {
   display: inline-flex;
   min-inline-size: 0;
@@ -67,6 +108,23 @@
   font-weight: 600;
   line-height: 20px;
   overflow-wrap: anywhere;
+}
+
+.savedLinks {
+  margin-block-start: 20px;
+  padding-block: 12px;
+  border-block: 1px solid #dfeaf4;
+}
+
+.savedLinks h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.savedLinks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .textAction {
@@ -139,6 +197,7 @@
 }
 
 .form :is(a, button):focus-visible,
+.savedLinks a:focus-visible,
 .deleteTrigger:focus-visible {
   outline: 2px solid #1268c9;
   outline-offset: 3px;
@@ -172,4 +231,38 @@
 .review ul {
   margin: 0;
   padding-inline-start: 20px;
+}
+
+.recovery p {
+  display: grid;
+  gap: 4px;
+}
+
+.recovery span:not([aria-hidden]) {
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.recovery :is(a, button) {
+  inline-size: 100%;
+}
+
+@media (width < 1024px) {
+  .form {
+    gap: 18px;
+  }
+
+  .tripContext {
+    margin-block-end: 16px;
+  }
+
+  .tripContext strong,
+  .form :is(input, textarea) {
+    overflow-wrap: anywhere;
+  }
+
+  .form textarea {
+    resize: none;
+  }
 }

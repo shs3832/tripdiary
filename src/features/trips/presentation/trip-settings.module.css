@@ -91,3 +91,19 @@
   justify-self: start;
   color: #1268c9;
 }
+
+@media (width < 1024px) {
+  .savedTitle {
+    display: none;
+  }
+
+  .settings .fields {
+    gap: 20px;
+  }
+
+  .deletionEntry {
+    margin-block-start: 24px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid #dfeaf4;
+  }
+}

@@ -1,8 +1,30 @@
+.periods {
+  margin: 12px 0 0;
+  color: #596f87;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.periods div {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  padding-block: 8px;
+}
+
+.periods div + div {
+  border-block-start: 1px solid #e8eff5;
+}
+
+.periods dd {
+  margin: 0;
+}
+
+.periods strong {
+  color: #142940;
+}
+
 .impact {
-  margin: 16px 0 0;
-  padding: 12px;
-  border-radius: 12px;
-  background: #f4faff;
+  margin: 10px 0 0;
   color: #596f87;
   font-size: 14px;
   line-height: 24px;
