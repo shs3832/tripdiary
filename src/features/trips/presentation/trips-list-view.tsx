@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PaperButton, PaperButtonLink, PaperButtonIcon } from "@/components/paper-button";
+import { PaperButton, PaperButtonLink, PaperButtonIcon, PaperSpinner } from "@/components/paper-button";
 import { PaperIllustration } from "@/components/paper-illustration";
 import { PaperPageState } from "@/components/paper-page-state";
 import { PaperWordmark } from "@/components/paper-wordmark";
@@ -29,7 +29,7 @@ export function TripsListShell({ logout, children }: { logout: ReactNode; childr
 type ListProps =
   | { status: "loading" }
   | { status: "error"; onRetry: () => void }
-  | { status: "ready"; trips: TripSummary[]; notice: string | null; onCreate: () => void; onRetry?: () => void };
+  | { status: "ready"; trips: TripSummary[]; notice: string | null; refreshing: boolean; onCreate: () => void; onRetry?: () => void };
 
 export function TripsListView(state: ListProps) {
   if (state.status === "loading") {
@@ -86,6 +86,7 @@ export function TripsListView(state: ListProps) {
       <>
         {notices}
         <h1 className={styles.emptyPageTitle}>내 여행</h1>
+        <TripsRefreshStatus refreshing={state.refreshing} />
         <div className={styles.empty}>
           <h2 className={styles.emptyTitle}>아직 만든 여행이 없습니다.</h2>
           <PaperIllustration name="no-trips" />
@@ -102,20 +103,33 @@ export function TripsListView(state: ListProps) {
         {createLink}
       </div>
       {notices}
-      <div className={styles.tripLayout}>
-        <TripCard trip={featuredTrip} featured />
-        {remainingTrips.length > 0 && (
-          <section aria-labelledby="other-trips">
-            <h2 className={styles.otherTripsTitle} id="other-trips">다른 여행</h2>
-            <ul className={styles.tripList} role="list">
-              {remainingTrips.map((trip) => (
-                <li key={trip.id}><TripCard trip={trip} /></li>
-              ))}
-            </ul>
-          </section>
-        )}
+      <div className={styles.tripRegion}>
+        <div className={styles.tripLayout} inert={state.refreshing}>
+          <TripCard trip={featuredTrip} featured />
+          {remainingTrips.length > 0 && (
+            <section aria-labelledby="other-trips">
+              <h2 className={styles.otherTripsTitle} id="other-trips">다른 여행</h2>
+              <ul className={styles.tripList} role="list">
+                {remainingTrips.map((trip) => (
+                  <li key={trip.id}><TripCard trip={trip} /></li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+        <div className={state.refreshing ? styles.refreshOverlay : undefined}>
+          <TripsRefreshStatus refreshing={state.refreshing} />
+        </div>
       </div>
     </>
+  );
+}
+
+function TripsRefreshStatus({ refreshing }: { refreshing: boolean }) {
+  return (
+    <p className={refreshing ? styles.refreshStatus : "visually-hidden"} role="status">
+      {refreshing && <><PaperSpinner />갱신 중…</>}
+    </p>
   );
 }
 

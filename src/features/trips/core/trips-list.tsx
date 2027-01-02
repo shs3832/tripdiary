@@ -40,6 +40,7 @@ function TripResults() {
   const notice = result === "deleted" ? "여행을 삭제했습니다." : result === "unavailable" ? "해당 여행을 더 이상 열 수 없습니다." : null;
   // Enter a new document so browser Back goes through the form's beforeunload guard.
   return <TripsListView status="ready" trips={data} notice={notice}
+    refreshing={isFetching}
     onRetry={isError && !isFetching ? () => void refetch() : undefined}
     onCreate={() => window.location.assign("/trips/new")} />;
 }
