@@ -8,6 +8,7 @@ import { PaperPageState } from "@/components/paper-page-state";
 import { readTripSession } from "@/features/auth/data/auth-api";
 import { clearTripDeletionResult } from "../data/trip-deletion-result";
 import { TripCreateShell } from "../presentation/trip-create-view";
+import { TripsListLoading } from "../presentation/trips-list-view";
 
 const TripSessionContext = createContext<{
   listClient: QueryClient;
@@ -140,7 +141,7 @@ export function TripSession({ children }: { children: ReactNode }) {
   }, [recheck]);
 
   const statusView = status === "checking"
-    ? <PaperPageState loading message="로그인 상태를 확인하는 중…" />
+    ? pathname === "/trips" ? <TripsListLoading /> : <PaperPageState loading message="로그인 상태를 확인하는 중…" />
     : status === "error" ? (
         <PaperPageState message="로그인 상태를 확인하지 못했습니다.">
           <PaperButton onClick={recheck}>다시 시도</PaperButton>

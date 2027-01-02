@@ -8,6 +8,10 @@ import { PaperWordmark } from "@/components/paper-wordmark";
 import type { TripSummary } from "@/types/trip";
 import styles from "./trips-list.module.css";
 
+export function TripsListLoading() {
+  return <PaperPageState loading loadingIndicator="spinner" message="내 여행을 불러오는 중입니다." />;
+}
+
 export function TripsListShell({ logout, children }: { logout: ReactNode; children: ReactNode }) {
   return (
     <main className={styles.page}>
@@ -32,7 +36,7 @@ export function TripsListView(state: ListProps) {
     return (
       <>
         <h1 className={styles.title}>내 여행</h1>
-        <PaperPageState loading message="여행을 불러오는 중…" />
+        <TripsListLoading />
       </>
     );
   }

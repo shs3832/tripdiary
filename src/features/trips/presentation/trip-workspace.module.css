@@ -26,26 +26,10 @@
   padding-block: 8px;
 }
 
-.toolbarStart,
-.headerActions {
+.toolbarStart {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.toolbarStart {
   gap: 24px;
-}
-
-.headerActions .settings {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding-inline: 12px;
-}
-
-.headerActions .settings:enabled {
-  border-color: transparent;
-  background: transparent;
 }
 
 .settingsIcon {
@@ -81,38 +65,35 @@
 }
 
 .tripMenu {
-  position: relative;
+  flex: none;
 }
 
-.tripMenu summary {
-  display: grid;
-  inline-size: 44px;
-  block-size: 44px;
-  box-sizing: border-box;
-  place-items: center;
-  border: 1px solid #dfeaf4;
-  border-radius: 12px;
-  background: #f5fbff;
-  color: #596f87;
-  cursor: pointer;
-  list-style: none;
+.workspaceBanner:has(.tripMenuTrigger[aria-expanded="true"]) {
+  z-index: 2;
 }
 
-.tripMenu summary::-webkit-details-marker {
-  display: none;
-}
-
-.tripMenu summary:focus-visible {
-  outline: 2px solid #1268c9;
-  outline-offset: 2px;
+.tripMenu .tripMenuTrigger {
+  min-block-size: 44px;
+  padding-inline: 12px;
+  gap: 6px;
+  color: #142940;
+  font-size: 14px;
 }
 
 .tripMenuIcon {
-  mask-image: url("/icons/phosphor/dots-three-bold.svg");
+  inline-size: 12px;
+  block-size: 12px;
+  mask-image: url("/icons/phosphor/caret-right-bold.svg");
+  transform: rotate(90deg);
+}
+
+.tripMenuTrigger[aria-expanded="true"] .tripMenuIcon {
+  transform: rotate(-90deg);
 }
 
 .tripMenuItems {
   position: absolute;
+  z-index: 1;
   inset: calc(100% + 4px) 0 auto auto;
   display: grid;
   min-inline-size: 150px;
@@ -123,12 +104,13 @@
   box-shadow: var(--floating-shadow);
 }
 
-.tripMenuItems .settings {
+.tripMenuItems > button {
   justify-content: start;
-}
-
-.tripMenuItems :is(.settings, .settingsLabel) {
-  display: inline-flex;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border-color: transparent;
+  color: #142940;
+  font-size: 14px;
 }
 
 .periodControl {
@@ -349,18 +331,6 @@
   background: #e4f3ff;
 }
 
-@media (max-width: 767px) {
-  .headerActions .settings {
-    padding-inline: 8px;
-  }
-
-  .headerActions .settingsIcon {
-    inline-size: 24px;
-    block-size: 24px;
-  }
-
-}
-
 @media (width < 1024px) {
   .intro {
     padding-block: 13px 17px;
@@ -371,24 +341,22 @@
     letter-spacing: -0.035em;
   }
 
-  .tripMeta {
+  .tripTitle {
+    position: relative;
     display: flex;
-    min-block-size: 44px;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 8px;
-    font-size: 14px;
-    line-height: 20px;
+    gap: 12px;
   }
 
-  .periodControl {
-    flex: none;
-    margin: 0;
-    padding-inline: 12px;
-    border: 1px solid #b3cde5;
-    border-radius: 12px;
-    background: #fff;
-    color: #142940;
+  .tripTitle:has(.tripMenu) h1 {
+    min-inline-size: 0;
+    padding-block-start: 4px;
+  }
+
+  .tripMeta {
+    font-size: 14px;
+    line-height: 20px;
   }
 
   .listHeading h3 {
@@ -403,7 +371,7 @@
   }
 
   .card {
-    padding: 12px;
+    padding-inline: 12px;
     border: 1px solid #dfeaf4;
     border-radius: 12px;
     background: #fff;
@@ -413,9 +381,13 @@
     padding-inline-start: 0;
   }
 
+  .card > div > details {
+    margin-block-start: 8px;
+  }
+
   .cardLink {
     align-content: start;
-    padding-block: 0;
+    padding-block: 12px;
   }
 
   .empty {

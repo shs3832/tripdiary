@@ -12,6 +12,7 @@ import type { WorkspaceTab } from "../workspace-types";
 import { CardActions } from "./card-actions";
 import { TripSignInLink } from "./trip-sign-in-link";
 import { TripCardPreview } from "./trip-card-preview";
+import { TripSettingsMenu } from "./trip-settings-menu";
 import paperLayout from "./paper-trip-layout.module.css";
 import scheduleStyles from "./trip-schedule.module.css";
 import noteStyles from "./trip-workspace.module.css";
@@ -64,7 +65,7 @@ export function TripWorkspaceView({
   const { onDelete } = actions;
   const hasPeriod = Boolean(trip?.startDate && trip.endDate);
   const dropZones = desktop && hasPeriod;
-  const settings = trip && (
+  const settings = desktop && trip && (
     <PaperButton variant="secondary" className={noteStyles.settings} aria-label="여행 설정"
       disabled={!actions.canPlace || signingOut} onClick={(event) => actions.onSettings(event.currentTarget)}>
       <PaperButtonIcon className={noteStyles.settingsIcon} />
@@ -82,25 +83,10 @@ export function TripWorkspaceView({
               <span className={paperLayout.backIcon} aria-hidden="true" /> 내 여행
             </Link>
           </div>
-          <div className={noteStyles.headerActions}>
-            {!desktop && settings && (
-              <details className={noteStyles.tripMenu} onKeyDown={(event) => {
-                if (event.key !== "Escape" || !event.currentTarget.open) return;
-                event.preventDefault();
-                event.currentTarget.open = false;
-                event.currentTarget.querySelector("summary")?.focus();
-              }}>
-                <summary aria-label="여행 메뉴">
-                  <PaperButtonIcon className={noteStyles.tripMenuIcon} />
-                </summary>
-                <div className={noteStyles.tripMenuItems}>{settings}</div>
-              </details>
-            )}
-            {logout}
-          </div>
+          {logout}
         </div>
       </header>
-      <div className={paperLayout.banner} inert={signingOut}>
+      <div className={`${paperLayout.banner} ${noteStyles.workspaceBanner}`} inert={signingOut}>
         <div className={`${noteStyles.frame} ${noteStyles.intro}`}>
           {desktop && trip && (
             <div className={noteStyles.cover}>
@@ -108,14 +94,20 @@ export function TripWorkspaceView({
             </div>
           )}
           <div className={noteStyles.tripIdentity}>
-            <h1>{trip?.title ?? "여행 노트"}</h1>
+            <div className={noteStyles.tripTitle}>
+              <h1>{trip?.title ?? "여행 노트"}</h1>
+              {!desktop && trip && (
+                <TripSettingsMenu hasPeriod={hasPeriod} disabled={!actions.canPlace || signingOut}
+                  onSettings={actions.onSettings} onOpenPeriod={actions.onOpenPeriod} />
+              )}
+            </div>
             {trip && (
               <div className={noteStyles.tripMeta}>
                 <span>
                   {desktop && trip.destination && <>{trip.destination} · </>}
                   {desktop ? formatTripPeriod(trip.startDate, trip.endDate) : formatTripSchedulePeriod(trip.startDate, trip.endDate)}
                 </span>
-                {hasPeriod && (
+                {desktop && hasPeriod && (
                   <button type="button" className={noteStyles.periodControl} aria-label="여행 기간 변경"
                     disabled={!actions.canPlace} onClick={(event) => actions.onOpenPeriod(event.currentTarget)}>
                     기간 변경
@@ -124,7 +116,7 @@ export function TripWorkspaceView({
               </div>
             )}
           </div>
-          {desktop && settings}
+          {settings}
         </div>
       </div>
       <div className={`${noteStyles.frame} ${noteStyles.workspaceContent}`}>

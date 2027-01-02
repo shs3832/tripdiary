@@ -303,11 +303,8 @@
   }
 
   .tripCard:not(.featured) {
+    display: block;
     block-size: 100%;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    gap: 0;
-    align-items: stretch;
     box-sizing: border-box;
     overflow: hidden;
     border: 1px solid #d9e7f3;
@@ -315,8 +312,10 @@
   }
 
   .tripCard:not(.featured) .cover {
+    inline-size: 100%;
     aspect-ratio: 7 / 4;
     border-radius: 0;
+    overflow: hidden;
   }
 
   .tripCard:not(.featured) .cover img {
