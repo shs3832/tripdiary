@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { TripPeriod } from "@/types/trip";
-import { PaperConfirmDialog } from "@/components/paper-confirm-dialog";
 import { signInMessage } from "@/features/auth/data/auth-api";
 import { createTrip } from "../data/trips-api";
 import { workspacePath } from "../data/workspace-api";
@@ -95,7 +94,7 @@ export function TripCreate() {
     }
   }
 
-  return <>
+  return (
     <TripCreateView
       title={title} destination={destination} period={period} submission={submission} busy={busy}
       onTitle={(value) => { setTitle(value); clearInputError(); }}
@@ -103,12 +102,11 @@ export function TripCreate() {
       onPeriod={(value) => { setPeriod(value); clearInputError(); }}
       onSubmit={submit}
       canLeave={canLeave}
+      leaveDialog={leaveDialog}
+      onDiscard={discard}
       logout={<LogoutButton disabled={busy} buttonClassName={layout.logoutButton}
         hasDraft={dirty}
         onPendingChange={setSigningOut} onSignedOut={() => { leaving.current = true; }} />}
     />
-    <PaperConfirmDialog ref={leaveDialog} title="저장하지 않고 나가시겠습니까?"
-      description="저장하지 않은 내용은 사라집니다."
-      cancelLabel="계속 편집" cancelAutoFocus confirmLabel="저장하지 않고 나가기" onConfirm={discard} />
-  </>;
+  );
 }

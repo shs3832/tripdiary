@@ -14,6 +14,7 @@ import type { CardLink, TripCard } from "@/types/trip";
 import type { CardDeleteState, CardEditNotice } from "../workspace-types";
 import { formatTripDay, formatTripWeekday } from "../trip-days";
 import { CardDeleteDetails, deletionTitle } from "./trip-delete-warning";
+import { TripDraftConfirmDialog } from "./trip-draft-confirm-dialog";
 import { TripSignInLink } from "./trip-sign-in-link";
 import styles from "./card-editor.module.css";
 import { PaperTripFormPage } from "./paper-trip-header";
@@ -288,9 +289,7 @@ export function CardEditorView({
       <PaperConfirmDialog ref={deleteDialog} title={deletionTitle(deletion.cardTitle)} destructive
         description={<CardDeleteDetails hasDraft={deletion.dirty} />}
         cancelLabel="취소" cancelAutoFocus confirmLabel="노트 삭제" onConfirm={deletion.onConfirm} />
-      <PaperConfirmDialog ref={leaveDialog} title="저장하지 않고 나가시겠습니까?"
-        description="저장하지 않은 내용은 사라집니다."
-        cancelLabel="계속 편집" confirmLabel="저장하지 않고 나가기" onConfirm={onDiscard} />
+      <TripDraftConfirmDialog ref={leaveDialog} onConfirm={onDiscard} />
     </CardEditorShell>
   );
 }

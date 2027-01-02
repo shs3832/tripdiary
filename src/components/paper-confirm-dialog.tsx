@@ -3,7 +3,7 @@ import { PaperButton } from "./paper-button";
 import styles from "./paper-dialog.module.css";
 
 export function PaperConfirmDialog({
-  ref, title, description, cancelLabel, cancelAutoFocus, confirmLabel, destructive, onConfirm,
+  ref, title, description, cancelLabel, cancelAutoFocus, confirmLabel, destructive, emphasizeConfirm, onConfirm,
 }: {
   ref: Ref<HTMLDialogElement>;
   title: string;
@@ -12,10 +12,12 @@ export function PaperConfirmDialog({
   cancelAutoFocus?: boolean;
   confirmLabel: string;
   destructive?: boolean;
+  emphasizeConfirm?: boolean;
   onConfirm: () => void;
 }) {
   const titleId = useId();
   const descriptionId = useId();
+  const emphasizeCancel = !destructive && !emphasizeConfirm;
 
   return (
     <dialog ref={ref} className={styles.dialog} aria-labelledby={titleId}
@@ -25,10 +27,10 @@ export function PaperConfirmDialog({
         <p id={descriptionId} className={styles.context}>{description}</p>
       ) : description && <div id={descriptionId}>{description}</div>}
       <form method="dialog" className={destructive ? styles.actions : `${styles.actions} ${styles.stackedActions}`}>
-        <PaperButton type="submit" variant="secondary" autoFocus={cancelAutoFocus}>
+        <PaperButton type="submit" variant={emphasizeCancel ? "primary" : "secondary"} autoFocus={cancelAutoFocus}>
           {cancelLabel}
         </PaperButton>
-        <PaperButton variant={destructive ? "danger" : "primary"} onClick={onConfirm}>
+        <PaperButton variant={destructive ? "danger" : emphasizeCancel ? "secondary" : "primary"} onClick={onConfirm}>
           {confirmLabel}
         </PaperButton>
       </form>

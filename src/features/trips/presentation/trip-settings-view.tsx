@@ -1,9 +1,9 @@
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { PaperButton } from "@/components/paper-button";
-import { PaperConfirmDialog } from "@/components/paper-confirm-dialog";
 import { PaperTextField } from "@/components/paper-text-field";
 import type { TripPeriod, TripSummary } from "@/types/trip";
 import { formatTripPeriod } from "../trip-summary";
+import { TripDraftConfirmDialog } from "./trip-draft-confirm-dialog";
 import { TripPeriodField } from "./trip-period-field";
 import { TripSignInLink } from "./trip-sign-in-link";
 import { PaperTripFormPage } from "./paper-trip-header";
@@ -91,9 +91,7 @@ export function TripSettingsView({
           }}>여행 삭제</button>
         </div>
       </form>
-      <PaperConfirmDialog ref={leaveDialog} title="저장하지 않고 나가시겠습니까?"
-        description="저장하지 않은 내용은 사라집니다."
-        cancelLabel="계속 편집" confirmLabel="저장하지 않고 나가기" onConfirm={onDiscard} />
+      <TripDraftConfirmDialog ref={leaveDialog} onConfirm={onDiscard} />
     </PaperTripFormPage>
   );
 }

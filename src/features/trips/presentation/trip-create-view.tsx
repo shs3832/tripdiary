@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { PaperButton, PaperButtonIcon } from "@/components/paper-button";
 import { PaperTextField } from "@/components/paper-text-field";
 import type { TripPeriod } from "@/types/trip";
+import { TripDraftConfirmDialog } from "./trip-draft-confirm-dialog";
 import { TripPeriodField } from "./trip-period-field";
 import { TripSignInLink } from "./trip-sign-in-link";
 import type { TripCreationState } from "../workspace-types";
@@ -41,6 +42,7 @@ export function TripCreateShell({ children, logout, busy, canLeave }: {
 
 export function TripCreateView({
   title, destination, period, submission, busy, logout, onTitle, onDestination, onPeriod, onSubmit, canLeave,
+  leaveDialog, onDiscard,
 }: {
   title: string;
   destination: string;
@@ -53,6 +55,8 @@ export function TripCreateView({
   onPeriod: (period: TripPeriod | null) => void;
   onSubmit: () => void;
   canLeave: () => boolean;
+  leaveDialog: RefObject<HTMLDialogElement | null>;
+  onDiscard: () => void;
 }) {
   const [isChoosingPeriod, setIsChoosingPeriod] = useState(false);
   const dateButton = useRef<HTMLButtonElement>(null);
@@ -129,6 +133,7 @@ export function TripCreateView({
           {isPending ? "여행 만드는 중…" : isRetry ? "다시 시도" : "여행 만들기"}
         </PaperButton>
       </form>
+      <TripDraftConfirmDialog ref={leaveDialog} cancelAutoFocus onConfirm={onDiscard} />
     </TripCreateShell>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { PaperConfirmDialog } from "@/components/paper-confirm-dialog";
 import { signOut } from "@/features/auth/data/auth-api";
+import { TripDraftConfirmDialog } from "../presentation/trip-draft-confirm-dialog";
 import styles from "../presentation/trip-page.module.css";
 import { useTripSession } from "./trip-session";
 
@@ -62,9 +62,7 @@ export function LogoutButton({
         <p role="alert">로그아웃하지 못했습니다. 다시 시도해 주세요.</p>
       )}
       {hasDraft && (
-        <PaperConfirmDialog ref={dialog} title="로그아웃하시겠습니까?"
-          description="저장하지 않은 내용은 사라집니다."
-          cancelLabel="계속 편집" confirmLabel="로그아웃" onConfirm={submitSignOut} />
+        <TripDraftConfirmDialog ref={dialog} action="logout" onConfirm={submitSignOut} />
       )}
     </div>
   );
